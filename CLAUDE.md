@@ -65,7 +65,7 @@ Sin verificación no se puede comprar ni vender (`crear_pedido` y `activar_vende
 - **Créditos de fotos**: Cuenta → Ayuda y reglas → "Créditos de fotos" (autor, licencia y enlace al original; lee `assets/catalogo/creditos.json`).
 - **Preguntas rápidas** del Detalle: con Supabase usan las respuestas del vendedor (`donde_entregas`, `horario`, `acepta_tarjeta`, que se llenan al unirse como vendedor); sin esos datos, o con datos simulados, usan la plantilla.
 
-Las pantallas leen los repositorios de forma síncrona, así que en modo Supabase se **precargan** antes de abrir la app (`Repositorios.precargar()`, desde `AccesoViewModel`/`AccesoActivity`). Los ids son `Int` en la app y UUID en Supabase: `data/remote/IdMapa.kt` los traduce. Favoritos, confirmar entrega y calificar se actualizan en pantalla al instante y se guardan en segundo plano.
+Las pantallas leen los repositorios de forma síncrona, así que en modo Supabase se **precargan** antes de abrir la app (`Repositorios.precargar()`, desde `AccesoViewModel`/`AccesoActivity`). Los ids son `Int` en la app y UUID en Supabase: `data/remote/IdMapa.kt` los traduce. Favoritos, confirmar entrega y calificar se actualizan en pantalla al instante y se guardan en segundo plano. Además, `MainActivity` llama `Repositorios.sincronizar()` al cambiar de pantalla y al volver a la app (máximo cada 3 s): relee pedidos, catálogo, anuncios, favoritos, reseñas y perfil, espera las escrituras pendientes (`data/remote/Escrituras.kt`) y avisa con `Repositorios.version`. Una pantalla nueva que lea datos sin observar un flujo debe observar `version`.
 
 ### Archivos clave
 
@@ -94,7 +94,7 @@ scripts/
 ## Backend (Supabase)
 
 - Se cambia con migraciones: `supabase migration new <nombre>` y `supabase db push --remote`. La CLI ya está enlazada (`supabase link`).
-- **Catálogo de prueba**: 48 equipos (8 por categoría) que sí venden los estudiantes, repartidos entre 4 vendedores ficticios de la BUAP (correos `@example.invalid`, bloqueados), cada uno con su punto de CU. Para cambiarlo: edita `scripts/catalogo/productos.json`, corre `python3 scripts/descargar_fotos.py`, luego `python3 scripts/seed_catalogo.py` (genera también `CatalogoModelos.kt`, los 48 modelos de Publicar) y aplica con `supabase db query --remote -f supabase/seed.sql` (pide `--yes` si no puede preguntar). `db push --include-seed` **no** sirve para cambios: solo actualiza el hash del seed. Se puede repetir sin duplicar y no revive anuncios vendidos o pausados. El seed retira el catálogo viejo de DummyJSON (`scripts/catalogo/retirados_dummyjson.json`).
+- **Catálogo de prueba**: 48 equipos (8 por categoría) que sí venden los estudiantes, repartidos entre 4 vendedores ficticios de la BUAP (correos `@example.invalid`, bloqueados hasta 2999: con `'infinity'` Supabase Auth fallaba al listar usuarios), cada uno con su punto de CU. Para cambiarlo: edita `scripts/catalogo/productos.json`, corre `python3 scripts/descargar_fotos.py`, luego `python3 scripts/seed_catalogo.py` (genera también `CatalogoModelos.kt`, los 48 modelos de Publicar) y aplica con `supabase db query --remote -f supabase/seed.sql` (pide `--yes` si no puede preguntar). `db push --include-seed` **no** sirve para cambios: solo actualiza el hash del seed. Se puede repetir sin duplicar y no revive anuncios vendidos o pausados. El seed retira el catálogo viejo de DummyJSON (`scripts/catalogo/retirados_dummyjson.json`).
 - **Fotos del catálogo**: solo Wikimedia Commons con CC0, CC BY, CC BY-SA o dominio público, cada una con su crédito; nada de Amazon, Mercado Libre ni Facebook. Los equipos con `generica: true` usan una foto del mismo tipo de equipo, no del modelo exacto.
 - **Fotos propias**: pon carpetas en `scripts/fotos_extra/<categoria>/<Marca Modelo>/` (ver su README); `seed_catalogo.py` las comprime, las sube y las agrega como anuncios publicados (solo en Supabase).
 - **Ojo con la CLI**: `supabase migration new` se cuelga si se encadena con tuberías; córrelo solo, con `</dev/null`, y escribe el archivo aparte. `supabase db query` y `db push` se corren desde la carpeta del repo.
@@ -152,15 +152,14 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 
 ## Pendientes
 
-1. **Recorrido completo en modo Supabase (sin hacer)**: registrarse, verificar, comprar, marcar entregado con la cuenta vendedora, confirmar, calificar, unirse como vendedor, publicar con fotos, aprobar desde Revisión y verlo en el catálogo. Las pantallas nuevas (Mis datos, Puntos de entrega, Datos de cobro, reporte y Revisión) compilan pero no se han probado en el emulador. Sin Microsoft ni OTP, "verificar" solo se puede simular marcando la cuenta desde el panel (`update perfiles set verificado = true where id = ...`).
-2. **Probable falla del recorrido** (vista en el código): pedidos, catálogo y Mis ventas de Supabase se cargan al abrir la app; lo que haga otra cuenta (marcar entregado, aprobar) no se ve hasta reiniciar. Falta releer al abrir esas pantallas.
-3. **Moderadores**: ninguna cuenta lo es todavía. Registra la tuya en la app y corre `supabase db query --remote "insert into moderadores (usuario_id) select id from auth.users where email = '<correo>'"`.
-4. Verificar estudiante todavía dice "disponible pronto" con Supabase sin `VERIFICACION_REAL` (es parte del login de Microsoft, no se tocó).
-5. **Borradores en Supabase**: solo viven en el teléfono hasta enviar a revisión.
-6. Activar Azure en Supabase, probar con una cuenta `@alumno.buap.mx` y cargar `azure_tenant_id`; el plan B (código) necesita SMTP propio.
-7. Recuperar contraseña (`SMTP_ACTIVO`): manda el correo, pero falta la pantalla para escribir la nueva.
-8. Fotos: 11 equipos del catálogo tienen una sola foto exacta y 7 una genérica (`generica: true`). Especificaciones y precios sin cotejar con fuentes.
-9. Puntos de entrega reales de CU. Foto de perfil. Google Sign-In solo si sobra tiempo.
+1. **Moderadores**: ninguna cuenta real lo es todavía. Registra la tuya en la app (modo Supabase) y corre `supabase db query --remote "insert into moderadores (usuario_id) select id from auth.users where email = '<correo>'"`.
+2. **Verificar estudiante** con Supabase sigue diciendo "disponible pronto" sin `VERIFICACION_REAL`. Para probar o presentar se verifica desde el servidor (`update perfiles set verificado = true, universidad_id = (select id from universidades limit 1) where id = '<uid>';`); la app lo detecta al volver a esa pantalla.
+3. Activar Azure en Supabase, probar con una cuenta `@alumno.buap.mx` y cargar `azure_tenant_id`; el plan B (código) necesita SMTP propio.
+4. **Borradores en Supabase**: solo viven en el teléfono hasta enviar a revisión.
+5. Recuperar contraseña (`SMTP_ACTIVO`): manda el correo, pero falta la pantalla para escribir la nueva.
+6. Fotos: 11 equipos del catálogo tienen una sola foto exacta y 7 una genérica (`generica: true`). Especificaciones y precios sin cotejar con fuentes.
+7. Detalles: el asistente de publicar no pide descripción (se usa el texto según el grado); un vendedor sin ventas aparece como "★ 0.0"; en la hoja de calificar hay que cerrar el teclado para ver el botón.
+8. Puntos de entrega reales de CU. Foto de perfil. Google Sign-In solo si sobra tiempo.
 
 ## Fuera de alcance
 
