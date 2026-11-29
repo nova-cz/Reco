@@ -9,7 +9,8 @@ interface AuthRepository {
     fun sesionActual(): Sesion?
     suspend fun registrarConCorreo(correo: String, clave: String): Result<Sesion>
     suspend fun iniciarConCorreo(correo: String, clave: String): Result<Sesion>
-    suspend fun iniciarConGoogle(): Result<Sesion>
+    /** Manda el correo para cambiar la contraseña (solo con Supabase y SMTP propio). */
+    suspend fun recuperarClave(correo: String): Result<Unit>
     fun cerrarSesion()
 }
 
@@ -24,7 +25,7 @@ class AuthRepositorySimulado(private val local: SesionLocal) : AuthRepository {
     override suspend fun iniciarConCorreo(correo: String, clave: String): Result<Sesion> =
         entrar(correo)
 
-    override suspend fun iniciarConGoogle(): Result<Sesion> = entrar("estudiante@gmail.com")
+    override suspend fun recuperarClave(correo: String): Result<Unit> = Result.failure(UnsupportedOperationException())
 
     override fun cerrarSesion() = local.borrar()
 

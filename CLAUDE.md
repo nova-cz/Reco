@@ -108,7 +108,7 @@ scripts/
 - **Anónimo (anon key)**: puede leer solo anuncios publicados, sus fotos, modelos y puntos de entrega. Todo lo demás exige sesión.
 - **Reseñas**: la vista `resenas_publicas` expone quién calificó, a quién y qué equipo.
 - **Moderador**: sin pantallas. Aprueba o rechaza anuncios desde el panel de Supabase (`update productos set estado = 'publicado' where id = ...`).
-- **Auth**: correo y contraseña (sin confirmación por correo, para la demo), Microsoft (Azure) y código OTP. `enable_manual_linking = true` y `reco://auth` están en `config.toml`. Google Sign-In no está hecho.
+- **Auth**: correo y contraseña (sin confirmación por correo, para la demo), Microsoft (Azure) y código OTP. `enable_manual_linking = true` y `reco://auth` están en `config.toml`. Sin Google Sign-In (no hay botón). "¿Olvidaste tu contraseña?" solo aparece con Supabase y `SMTP_ACTIVO=true` en `local.properties`; manda el correo de recuperación, pero todavía no hay pantalla para escribir la contraseña nueva.
 - **Correo OTP**: para que el correo lleve el **código** (y no solo el enlace) hay que cambiar la plantilla (`supabase/templates/codigo.html`), y el plan gratis con el SMTP por defecto no lo permite; hace falta SMTP propio. Ese SMTP también quita el límite de correos por hora y que solo llegue a miembros de la organización.
 - **Secretos de Microsoft**: `AZURE_CLIENT_ID` y `AZURE_SECRET` van en `supabase/.env.local` (ignorado por git); `config.toml` los lee con `env(...)`.
 

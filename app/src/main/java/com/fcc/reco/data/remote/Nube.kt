@@ -22,6 +22,9 @@ object Nube {
     /** Verdadero cuando Azure está activo en Supabase (VERIFICACION_REAL=true en local.properties). */
     val verificacionRealActiva: Boolean get() = BuildConfig.VERIFICACION_REAL
 
+    /** Verdadero cuando Supabase manda correos con SMTP propio (SMTP_ACTIVO=true en local.properties). */
+    val smtpActivo: Boolean get() = BuildConfig.SMTP_ACTIVO
+
     val cliente: SupabaseClient by lazy {
         createSupabaseClient(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY) {
             install(Auth) {

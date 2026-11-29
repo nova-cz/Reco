@@ -44,7 +44,6 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
         val b = FragmentMisVentasBinding.bind(view)
         b.raiz.ajustarPorBarrasDelSistema(arriba = true, abajo = true)
         val nav = findNavController()
-        b.botonNotificaciones.setOnClickListener { Toast.makeText(requireContext(), R.string.proximamente, Toast.LENGTH_SHORT).show() }
         b.botonPublicar.setOnClickListener { nav.irA(R.id.elegirModelo, Bundle().apply { putBoolean("nuevo", true) }) }
         b.verTodo.setOnClickListener { viewModel.alternarVerTodo() }
 

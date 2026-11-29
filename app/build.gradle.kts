@@ -27,6 +27,8 @@ android {
         // Pon VERIFICACION_REAL=true en local.properties cuando Azure (Microsoft) esté activo en Supabase: hasta entonces
         // la pantalla Verificar estudiante no muestra los botones de Microsoft ni de código por correo.
         buildConfigField("boolean", "VERIFICACION_REAL", localProps.getProperty("VERIFICACION_REAL", "false").trim())
+        // Pon SMTP_ACTIVO=true en local.properties cuando Supabase tenga SMTP propio: muestra "¿Olvidaste tu contraseña?".
+        buildConfigField("boolean", "SMTP_ACTIVO", localProps.getProperty("SMTP_ACTIVO", "false").trim())
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProps.getProperty("SUPABASE_ANON_KEY", "")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

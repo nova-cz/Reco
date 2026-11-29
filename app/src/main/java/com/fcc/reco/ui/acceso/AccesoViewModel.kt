@@ -56,6 +56,17 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         _estado.value = _estado.value.copy(error = null)
     }
 
+    fun recuperarClave(correo: String) {
+        if (!ValidadorAcceso.correoValido(correo)) {
+            _estado.value = EstadoAcceso(error = ErrorAcceso(ErrorAcceso.Campo.CORREO, R.string.error_correo))
+            return
+        }
+        viewModelScope.launch {
+            val mensaje = if (auth.recuperarClave(correo).isSuccess) R.string.clave_correo_enviado else R.string.error_red
+            _eventos.send(EventoAcceso.Mensaje(mensaje))
+        }
+    }
+
     fun iniciar(correo: String, clave: String, esRegistro: Boolean) {
         if (!ValidadorAcceso.correoValido(correo)) {
             _estado.value = EstadoAcceso(error = ErrorAcceso(ErrorAcceso.Campo.CORREO, R.string.error_correo))
@@ -67,8 +78,6 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
         entrar { if (esRegistro) auth.registrarConCorreo(correo, clave) else auth.iniciarConCorreo(correo, clave) }
     }
-
-    fun iniciarConGoogle() = entrar { auth.iniciarConGoogle() }
 
     private fun entrar(accion: suspend () -> Result<Sesion>) {
         if (_estado.value.cargando) return
@@ -83,7 +92,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
                     else -> _eventos.send(EventoAcceso.IrAVerificar)
                 }
             }.onFailure {
-                _estado.value = EstadoAcceso(error = ErrorAcceso(null, if (it is UnsupportedOperationException) R.string.error_google else R.string.error_sesion))
+                _estado.value = EstadoAcceso(error = ErrorAcceso(null, R.string.error_sesion))
             }
         }
     }

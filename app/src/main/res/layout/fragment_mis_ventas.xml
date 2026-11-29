@@ -50,11 +50,6 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <ImageView
-                android:id="@+id/boton_notificaciones"
-                style="@style/Reco.BotonCircular"
-                android:contentDescription="@string/notificaciones"
-                android:src="@drawable/ic_notificaciones" />
         </LinearLayout>
 
         <LinearLayout

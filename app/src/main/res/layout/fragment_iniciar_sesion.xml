@@ -88,47 +88,8 @@
             android:id="@+id/boton_principal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="18dp"
             android:text="@string/iniciar_sesion" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1"
-                android:background="@color/borde_suave" />
-
-            <TextView
-                style="@style/Reco.Texto.Etiqueta"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_marginEnd="12dp"
-                android:text="@string/separador_o"
-                android:textColor="@color/texto_secundario" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1"
-                android:background="@color/borde_suave" />
-        </LinearLayout>
-
-        <com.fcc.reco.ui.comun.BotonPildora
-            android:id="@+id/boton_google"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/continuar_google"
-            app:botonEstilo="secundario"
-            app:botonIcono="@drawable/ic_google"
-            app:botonIconoTinte="false" />
 
         <Space
             android:layout_width="match_parent"

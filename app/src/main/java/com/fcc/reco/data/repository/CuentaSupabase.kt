@@ -89,8 +89,9 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
         sesionNube.refrescar() ?: error("Sin perfil")
     }
 
-    override suspend fun iniciarConGoogle(): Result<Sesion> =
-        Result.failure(UnsupportedOperationException("Google Sign-In real queda para después"))
+    override suspend fun recuperarClave(correo: String): Result<Unit> = runCatching {
+        Nube.cliente.auth.resetPasswordForEmail(correo.trim().lowercase())
+    }
 
     override fun cerrarSesion() {
         local.borrar()

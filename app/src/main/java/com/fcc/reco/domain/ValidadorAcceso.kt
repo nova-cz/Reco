@@ -15,6 +15,10 @@ object ValidadorAcceso {
 
     fun claveValida(clave: String): Boolean = clave.length >= LARGO_MINIMO_CLAVE
 
+    /** "¿Olvidaste tu contraseña?" necesita SMTP propio y una cuenta real; al crear cuenta no aplica. */
+    fun ofreceRecuperarClave(smtpActivo: Boolean, usaNube: Boolean, esRegistro: Boolean): Boolean =
+        smtpActivo && usaNube && !esRegistro
+
     fun dominioDe(correo: String): String = correo.trim().substringAfterLast('@').lowercase()
 
     /** El correo es válido y su dominio está en la lista de universidades permitidas. */

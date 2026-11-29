@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -59,9 +58,6 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
             } else false
         }
         b.buscador.botonFiltros.setOnClickListener { irAResultados() }
-        b.botonNotificaciones.setOnClickListener {
-            Toast.makeText(requireContext(), R.string.proximamente, Toast.LENGTH_SHORT).show()
-        }
         b.verTodoMarcas.setOnClickListener { irAResultados() }
         b.verTodoCampus.setOnClickListener { irAResultados() }
 
