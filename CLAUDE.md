@@ -84,6 +84,7 @@ scripts/
   descargar_fotos.py         # baja de Wikimedia Commons las fotos elegidas (commons.py filtra licencias)
   seed_catalogo.py           # genera seed.sql y los assets de la app, y sube las fotos a Storage
   seed_base.sql              # catálogos base (universidad, puntos, modelos, IMEI bloqueados)
+  probar_sql.py              # corre supabase/pruebas/*.sql dentro de una transacción que se revierte
 ```
 
 ### Llaves (`local.properties`, no se sube a git)
@@ -93,7 +94,7 @@ scripts/
 ## Backend (Supabase)
 
 - Se cambia con migraciones: `supabase migration new <nombre>` y `supabase db push --remote`. La CLI ya está enlazada (`supabase link`).
-- **Catálogo de prueba**: 48 equipos (8 por categoría) que sí venden los estudiantes, repartidos entre 4 vendedores ficticios de la BUAP (correos `@example.invalid`, bloqueados), cada uno con su punto de CU. Para cambiarlo: edita `scripts/catalogo/productos.json`, corre `python3 scripts/descargar_fotos.py`, luego `python3 scripts/seed_catalogo.py` y aplica con `supabase db query --remote -f supabase/seed.sql` (pide `--yes` si no puede preguntar). `db push --include-seed` **no** sirve para cambios: solo actualiza el hash del seed. Se puede repetir sin duplicar y no revive anuncios vendidos o pausados. El seed retira el catálogo viejo de DummyJSON (`scripts/catalogo/retirados_dummyjson.json`).
+- **Catálogo de prueba**: 48 equipos (8 por categoría) que sí venden los estudiantes, repartidos entre 4 vendedores ficticios de la BUAP (correos `@example.invalid`, bloqueados), cada uno con su punto de CU. Para cambiarlo: edita `scripts/catalogo/productos.json`, corre `python3 scripts/descargar_fotos.py`, luego `python3 scripts/seed_catalogo.py` (genera también `CatalogoModelos.kt`, los 48 modelos de Publicar) y aplica con `supabase db query --remote -f supabase/seed.sql` (pide `--yes` si no puede preguntar). `db push --include-seed` **no** sirve para cambios: solo actualiza el hash del seed. Se puede repetir sin duplicar y no revive anuncios vendidos o pausados. El seed retira el catálogo viejo de DummyJSON (`scripts/catalogo/retirados_dummyjson.json`).
 - **Fotos del catálogo**: solo Wikimedia Commons con CC0, CC BY, CC BY-SA o dominio público, cada una con su crédito; nada de Amazon, Mercado Libre ni Facebook. Los equipos con `generica: true` usan una foto del mismo tipo de equipo, no del modelo exacto.
 - **Fotos propias**: pon carpetas en `scripts/fotos_extra/<categoria>/<Marca Modelo>/` (ver su README); `seed_catalogo.py` las comprime, las sube y las agrega como anuncios publicados (solo en Supabase).
 - **Ojo con la CLI**: `supabase migration new` se cuelga si se encadena con tuberías; córrelo solo, con `</dev/null`, y escribe el archivo aparte. `supabase db query` y `db push` se corren desde la carpeta del repo.
@@ -107,7 +108,6 @@ scripts/
 - **IMEI bloqueado**: además de la app, lo rechaza un trigger del servidor (`imei_bloqueados`).
 - **Anónimo (anon key)**: puede leer solo anuncios publicados, sus fotos, modelos y puntos de entrega. Todo lo demás exige sesión.
 - **Reseñas**: la vista `resenas_publicas` expone quién calificó, a quién y qué equipo.
-- **Moderador**: sin pantallas. Aprueba o rechaza anuncios desde el panel de Supabase (`update productos set estado = 'publicado' where id = ...`).
 - **Auth**: correo y contraseña (sin confirmación por correo, para la demo), Microsoft (Azure) y código OTP. `enable_manual_linking = true` y `reco://auth` están en `config.toml`. Sin Google Sign-In (no hay botón). "¿Olvidaste tu contraseña?" solo aparece con Supabase y `SMTP_ACTIVO=true` en `local.properties`; manda el correo de recuperación, pero todavía no hay pantalla para escribir la contraseña nueva.
 - **Correo OTP**: para que el correo lleve el **código** (y no solo el enlace) hay que cambiar la plantilla (`supabase/templates/codigo.html`), y el plan gratis con el SMTP por defecto no lo permite; hace falta SMTP propio. Ese SMTP también quita el límite de correos por hora y que solo llegue a miembros de la organización.
 - **Secretos de Microsoft**: `AZURE_CLIENT_ID` y `AZURE_SECRET` van en `supabase/.env.local` (ignorado por git); `config.toml` los lee con `env(...)`.
@@ -123,6 +123,13 @@ scripts/
 7. Con 3 reportes el anuncio vuelve a revisión; con 3 rechazos la cuenta se suspende.
 
 Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Vendido, Pausado.
+
+## Cuenta, reportes y moderación
+
+- **Cuenta**: Mis datos (nombre, carrera, teléfono) y, para vendedores, Puntos de entrega (puntos, días y hasta 3 horas; `perfiles.puntos_entrega_ids` y `horarios_entrega`, que `crear_pedido` exige) y Datos de cobro (CLABE de 18 dígitos).
+- **Reportes** (`reportes`, desde Detalle de pedido y Perfil del vendedor): solo cuentas verificadas. Con 3 pendientes de personas distintas el anuncio publicado vuelve a revisión; uno pausado va a revisión al reactivarlo. El límite de 3 anuncios solo aplica a acciones del propio vendedor.
+- **Moderación**: tabla `moderadores`, `es_moderador()` y `moderar_anuncio(...)`; Cuenta → Revisión. Aprobar certifica si el vendedor lo pidió. En la demo, Revisión aparece en builds debug.
+- **Pruebas de la base**: `python3 scripts/probar_sql.py` (crea datos y revierte todo; con `--con <migración>` prueba antes de aplicarla).
 
 ## Pedidos y pago
 
@@ -145,14 +152,15 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 
 ## Pendientes
 
-1. **Borradores en Supabase**: hoy solo viven en el teléfono (con rutas de archivo) hasta enviar a revisión.
-2. **Moderación**: sin pantallas; aprobar o rechazar se hace en el panel de Supabase. Al reenviar un rechazado, el `motivo_rechazo` se queda hasta que el moderador lo limpie.
-3. Activar el proveedor Azure en Supabase con el client ID y el secret, probar con una cuenta `@alumno.buap.mx` y cargar el `azure_tenant_id`. Si la BUAP exige aprobación del administrador, el plan B (código) pasa a principal y necesita SMTP propio.
-4. Google Sign-In real (Credential Manager), solo si sobra tiempo.
-5. Puntos de entrega reales de CU.
-6. Fotos: 11 equipos del catálogo solo tienen una foto exacta en Commons y 7 usan una genérica (`generica: true`); se pueden sustituir con fotos propias.
-7. El asistente de publicar (`CatalogoModelos.kt`) sigue con 18 modelos; el catálogo de prueba tiene más.
-8. Menores: "Mis datos" y "Puntos de entrega" de Cuenta, foto de perfil, reportar un problema en un pedido.
+1. **Recorrido completo en modo Supabase (sin hacer)**: registrarse, verificar, comprar, marcar entregado con la cuenta vendedora, confirmar, calificar, unirse como vendedor, publicar con fotos, aprobar desde Revisión y verlo en el catálogo. Las pantallas nuevas (Mis datos, Puntos de entrega, Datos de cobro, reporte y Revisión) compilan pero no se han probado en el emulador. Sin Microsoft ni OTP, "verificar" solo se puede simular marcando la cuenta desde el panel (`update perfiles set verificado = true where id = ...`).
+2. **Probable falla del recorrido** (vista en el código): pedidos, catálogo y Mis ventas de Supabase se cargan al abrir la app; lo que haga otra cuenta (marcar entregado, aprobar) no se ve hasta reiniciar. Falta releer al abrir esas pantallas.
+3. **Moderadores**: ninguna cuenta lo es todavía. Registra la tuya en la app y corre `supabase db query --remote "insert into moderadores (usuario_id) select id from auth.users where email = '<correo>'"`.
+4. Verificar estudiante todavía dice "disponible pronto" con Supabase sin `VERIFICACION_REAL` (es parte del login de Microsoft, no se tocó).
+5. **Borradores en Supabase**: solo viven en el teléfono hasta enviar a revisión.
+6. Activar Azure en Supabase, probar con una cuenta `@alumno.buap.mx` y cargar `azure_tenant_id`; el plan B (código) necesita SMTP propio.
+7. Recuperar contraseña (`SMTP_ACTIVO`): manda el correo, pero falta la pantalla para escribir la nueva.
+8. Fotos: 11 equipos del catálogo tienen una sola foto exacta y 7 una genérica (`generica: true`). Especificaciones y precios sin cotejar con fuentes.
+9. Puntos de entrega reales de CU. Foto de perfil. Google Sign-In solo si sobra tiempo.
 
 ## Fuera de alcance
 
