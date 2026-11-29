@@ -3,7 +3,6 @@ package com.fcc.reco.ui.comun
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -26,7 +25,11 @@ class PerfilPublicoFragment : Fragment(R.layout.fragment_perfil_publico) {
         val nav = findNavController()
 
         b.botonAtras.setOnClickListener { nav.popBackStack() }
-        b.reportar.setOnClickListener { Toast.makeText(requireContext(), R.string.aviso_reporte, Toast.LENGTH_LONG).show() }
+        b.reportar.setOnClickListener {
+            val e = viewModel.estado.value
+            val v = e.vendedor ?: return@setOnClickListener
+            ReporteBottomSheet.deUnPerfil(childFragmentManager, v.nombre, e.aLaVenta.map { it.id })
+        }
         b.tabALaVenta.cerrarAlActivar = false
         b.tabResenas.cerrarAlActivar = false
         b.tabALaVenta.setOnClickListener { viewModel.ponerTab(TabPerfilPublico.A_LA_VENTA) }
@@ -46,9 +49,12 @@ class PerfilPublicoFragment : Fragment(R.layout.fragment_perfil_publico) {
             b.tarjeta.root.visibility = View.GONE
             b.vacio.visibility = View.VISIBLE
             b.vacio.setText(R.string.perfil_no_encontrado)
+            b.reportar.visibility = View.GONE
             return
         }
         b.tarjeta.root.visibility = View.VISIBLE
+        // Nadie se reporta a sí mismo.
+        b.reportar.visibility = if (e.esPropio) View.GONE else View.VISIBLE
         val tarjeta = b.tarjeta
         tarjeta.pintarBase(v.nombre, getString(R.string.carrera_facultad, v.carrera, v.facultad), e.miembroDesde, ContextCompat.getColor(ctx, R.color.naranja), ContextCompat.getColor(ctx, R.color.rosa))
         tarjeta.iconoVerificado.visibility = View.VISIBLE

@@ -29,6 +29,9 @@ import com.fcc.reco.data.repository.PerfilRepositorySupabase
 import com.fcc.reco.data.repository.ProductoRepository
 import com.fcc.reco.data.repository.ProductoRepositorySimulado
 import com.fcc.reco.data.repository.ProductoRepositorySupabase
+import com.fcc.reco.data.repository.ReporteRepository
+import com.fcc.reco.data.repository.ReporteRepositorySimulado
+import com.fcc.reco.data.repository.ReporteRepositorySupabase
 import com.fcc.reco.data.repository.SesionNube
 import com.fcc.reco.data.repository.VerificacionRepository
 import com.fcc.reco.data.repository.VerificacionRepositorySimulado
@@ -59,6 +62,8 @@ object Repositorios {
     lateinit var pagos: PagoRepository
         private set
     lateinit var calificaciones: CalificacionRepository
+        private set
+    lateinit var reportes: ReporteRepository
         private set
 
     /** Verdadero si esta ejecución usa Supabase. */
@@ -99,6 +104,8 @@ object Repositorios {
         anuncios = AnuncioRepositorySimulado(anunciosJson, vendidos)
         productos = ProductoRepositorySimulado(vendidos, anuncios) { local.leer() }
         favoritos = FavoritoRepositorySimulado(AlmacenJson(contexto, "favoritos"))
+        val misAnuncios = anuncios
+        reportes = ReporteRepositorySimulado(AlmacenJson(contexto, "reportes"), { local.leer()?.correo }, misAnuncios::ocultarPorReportes)
         val misCalificaciones = CalificacionRepositorySimulado(AlmacenJson(contexto, "calificaciones"), pedidos) { productos.obtenerPorId(it)?.titulo.orEmpty() }
         calificaciones = misCalificaciones
         perfil = PerfilRepositorySimulado(local) { antes, ahora ->
@@ -127,6 +134,9 @@ object Repositorios {
         productos = prod; pedidos = ped; favoritos = fav; calificaciones = cal
         val anun = AnuncioRepositorySupabase(AnuncioRepositorySimulado(anunciosJson) { emptySet() }, datos, local)
         nubeAnuncios = anun; anuncios = anun
+        reportes = ReporteRepositorySupabase(datos) {
+            prod.refrescar()
+        }
     }
 
     /**

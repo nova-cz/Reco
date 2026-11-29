@@ -8,7 +8,6 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
@@ -28,6 +27,7 @@ import com.fcc.reco.ui.comun.comoPrecio
 import com.fcc.reco.ui.comun.configurarVendedor
 import com.fcc.reco.ui.comun.dp
 import com.fcc.reco.ui.comun.dpF
+import com.fcc.reco.ui.comun.ReporteBottomSheet
 import com.fcc.reco.ui.comun.estiloComprador
 import com.fcc.reco.ui.comun.iconoInicio
 import com.fcc.reco.ui.comun.irA
@@ -56,7 +56,8 @@ class DetallePedidoFragment : Fragment(R.layout.fragment_detalle_pedido) {
             viewModel.estado.value?.pedido?.let { p -> nav.irA(R.id.perfilPublico, Bundle().apply { putString("vendedor", p.vendedor.nombre) }) }
         }
         b.reportar.setOnClickListener {
-            Toast.makeText(requireContext(), R.string.aviso_reporte, Toast.LENGTH_LONG).show()
+            val p = viewModel.estado.value?.pedido ?: return@setOnClickListener
+            ReporteBottomSheet.deUnPedido(childFragmentManager, p.vendedor.nombre, p.id, p.productoIds.first())
         }
         val esDebug = (requireContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         b.botonDebug.setOnClickListener { viewModel.simularEntregaDelVendedor() }

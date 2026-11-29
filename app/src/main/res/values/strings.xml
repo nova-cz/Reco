@@ -214,7 +214,6 @@
     <string name="codigo_entrega">Código de entrega</string>
     <string name="aviso_confirmar">Confirma solo cuando tengas el equipo y lo hayas revisado.</string>
     <string name="reportar_problema">Reportar un problema</string>
-    <string name="aviso_reporte">Recibimos tu aviso. El equipo de Reco revisará tu pedido.</string>
     <string name="debug_marcar_entregado">Simular: el vendedor marcó la entrega</string>
     <string name="calificar_titulo">¿Cómo te fue con %s?</string>
     <string name="calificar_desc">Tu calificación ayuda a otros estudiantes a comprar con confianza.</string>
@@ -438,6 +437,16 @@
     <string name="perfil_sin_a_la_venta">No tiene equipos a la venta por ahora.</string>
     <string name="perfil_sin_resenas_publico">Todavía no tiene reseñas.</string>
     <string name="perfil_reportar">Reportar perfil</string>
+    <string name="reporte_a">Reportar a %s</string>
+    <string name="reporte_sobre">¿Sobre qué anuncio?</string>
+    <string name="reporte_perfil_general">El perfil en general</string>
+    <string name="reporte_motivo">¿Qué pasó?</string>
+    <string name="reporte_comentario">Cuéntanos (obligatorio si eliges Otro)</string>
+    <string name="reporte_enviar">Enviar reporte</string>
+    <string name="reporte_enviado">Gracias. Recibimos tu reporte y lo vamos a revisar.</string>
+    <string name="reporte_duplicado">Ya habías reportado esto; lo estamos revisando.</string>
+    <string name="reporte_incompleto">Elige un motivo; si es Otro, cuéntanos qué pasó.</string>
+    <string name="reporte_error">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="perfil_compro">Compró: %s</string>
     <string name="perfil_no_encontrado">No encontramos este perfil.</string>
     <string name="perfil_calificacion_valor">★ %.1f</string>

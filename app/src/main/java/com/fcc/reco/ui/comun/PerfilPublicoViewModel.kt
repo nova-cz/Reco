@@ -32,6 +32,8 @@ data class EstadoPerfilPublico(
     val sobre: String = "",
     val aLaVenta: List<Producto> = emptyList(),
     val favoritos: Set<Int> = emptySet(),
+    /** Es el perfil de quien lo está viendo. */
+    val esPropio: Boolean = false,
     val tab: TabPerfilPublico = TabPerfilPublico.A_LA_VENTA
 )
 
@@ -62,7 +64,7 @@ class PerfilPublicoViewModel(aplicacion: Application, handle: SavedStateHandle) 
             ventas = if (esPropio) pedidos.count { it.comprador.isNotEmpty() && it.estado == EstadoPedido.LIBERADO } else vendedor.ventas,
             puntos = puntos,
             sobre = if (esPropio) sesion?.vendedor?.acerca.orEmpty() else getApplication<Application>().getString(R.string.perfil_sobre_simulado, vendedor.carrera),
-            aLaVenta = aLaVenta, favoritos = favoritos, tab = tabActual
+            aLaVenta = aLaVenta, favoritos = favoritos, esPropio = esPropio, tab = tabActual
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoPerfilPublico(tab = tab.value))
 

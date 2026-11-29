@@ -40,6 +40,8 @@ interface AnuncioRepository {
     // Moderación (se simula con botones de debug; en Supabase, desde el panel).
     fun aprobar(id: Int)
     fun rechazar(id: Int, motivo: String)
+    /** Con 3 reportes el anuncio vuelve a revisión (con Supabase lo hace la base). */
+    fun ocultarPorReportes(id: Int) {}
 }
 
 /** Anuncios en memoria, guardados en un JSON interno. */
@@ -104,6 +106,11 @@ class AnuncioRepositorySimulado(
 
     override fun rechazar(id: Int, motivo: String) = cambiar(id, EstadoAnuncio.EN_REVISION) {
         it.copy(estado = EstadoAnuncio.RECHAZADO, motivoRechazo = motivo)
+    }
+
+    override fun ocultarPorReportes(id: Int) {
+        val a = obtener(id) ?: return
+        if (a.estado == EstadoAnuncio.PUBLICADO || a.estado == EstadoAnuncio.PAUSADO) reemplazar(a.copy(estado = EstadoAnuncio.EN_REVISION))
     }
 
     private fun cambiar(id: Int, desde: EstadoAnuncio, f: (Anuncio) -> Anuncio) {
