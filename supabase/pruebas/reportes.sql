@@ -57,7 +57,7 @@ begin
   execute 'reset role';
   assert (select estado = 'en_revision' from productos where id = a), 'con 3 reportes debe volver a revisión';
 
-  -- Un anuncio pausado también vuelve a revisión (si no, bastaría reactivarlo).
+  -- Un anuncio pausado con 3 reportes no se activa solo (así no se salta el límite de anuncios)...
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', r1, 'role', 'authenticated')::text, true);
   insert into reportes (producto_id, usuario_id, motivo) values (e, r1, 'Otro');
@@ -66,19 +66,32 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', r3, 'role', 'authenticated')::text, true);
   insert into reportes (producto_id, usuario_id, motivo) values (e, r3, 'Otro');
   execute 'reset role';
-  assert (select estado = 'en_revision' from productos where id = e), 'el pausado debe volver a revisión';
+  assert (select estado = 'pausado' from productos where id = e), 'el pausado se queda pausado';
 
-  -- El límite de 3 anuncios activos sigue valiendo para las acciones del propio vendedor.
-  update productos set estado = 'pausado' where id = b;
+  -- ...y el límite de 3 activos sigue valiendo para el vendedor.
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', vendedor, 'role', 'authenticated')::text, true);
   begin
-    update productos set estado = 'publicado' where id = b;
+    update productos set estado = 'publicado' where id = e;
     raise exception 'FALLA: el vendedor pasó de 3 anuncios activos';
   exception when others then
     if sqlerrm like 'FALLA:%' then raise; end if;
     assert sqlerrm like '%3 anuncios%', sqlerrm;
   end;
+  -- Con lugar libre, reactivarlo no lo publica: lo manda a revisión.
+  execute 'reset role';
+  update productos set estado = 'pausado' where id in (a, b, c);
+  execute 'set local role authenticated';
+  update productos set estado = 'publicado' where id = e;
+  execute 'reset role';
+  assert (select estado = 'en_revision' from productos where id = e), 'el reportado debe ir a revisión al reactivarlo';
+  -- Uno sin reportes sí se reactiva directo.
+  execute 'set local role authenticated';
+  update productos set estado = 'publicado' where id = b;
+  execute 'reset role';
+  assert (select estado = 'publicado' from productos where id = b), 'un anuncio sin reportes se reactiva';
+  perform set_config('request.jwt.claims', '', true);   -- cambio hecho desde el panel
+  update productos set estado = 'publicado' where id = c;
 
   -- Reportar un pedido: solo quien compró; el servidor llena equipo y vendedor.
   perform set_config('request.jwt.claims', json_build_object('sub', r1, 'role', 'authenticated')::text, true);
