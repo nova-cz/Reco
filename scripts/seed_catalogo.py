@@ -64,6 +64,9 @@ ENTREGAS = {
     "Xime": (["Explanada de Ingeniería", "Biblioteca Central"], ["Lun 11:00", "Mié 13:00", "Vie 14:00"]),
     "Andy_Retro": (["Comedor universitario", "Explanada de Ingeniería"], ["Lun 13:00", "Mar 15:00", "Mié 14:00", "Jue 16:00"]),
 }
+# Bloqueo "para siempre" de los vendedores ficticios. No usar 'infinity': Supabase Auth no puede leer esa fecha y
+# falla al listar usuarios (también en el panel).
+BLOQUEO = "2999-12-31"
 FORMATOS = (".jpg", ".jpeg", ".png", ".webp")
 PRECIO_EXTRA = {"calculadoras": 600, "audio": 900}
 
@@ -267,8 +270,10 @@ def escribir_sql(productos):
             "raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, "
             "email_change, email_change_token_new, banned_until)\n"
             f"values ('00000000-0000-0000-0000-000000000000', '{vid}', 'authenticated', 'authenticated', {sql(correo)}, '', now(), "
-            "'{\"provider\":\"email\",\"providers\":[\"email\"]}', '{}', now(), now(), '', '', '', '', 'infinity')\n"
+            "'{\"provider\":\"email\",\"providers\":[\"email\"]}', '{}', now(), now(), '', '', '', '', "
+            f"'{BLOQUEO}')\n"
             "on conflict (id) do nothing;")
+        out.append(f"update auth.users set banned_until = '{BLOQUEO}' where id = '{vid}';")
         out.append(
             "insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, "
             "es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)\n"

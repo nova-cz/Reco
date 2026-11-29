@@ -54,32 +54,36 @@ delete from modelos m where m.id in ('a563db25-9693-5ca2-a26a-6d85e35f133d', 'c0
   and not exists (select 1 from productos p where p.modelo_id = m.id);
 
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, banned_until)
-values ('00000000-0000-0000-0000-000000000000', '8a0a934a-6213-53bc-9319-c419c2f94a14', 'authenticated', 'authenticated', 'vale.tech@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', 'infinity')
+values ('00000000-0000-0000-0000-000000000000', '8a0a934a-6213-53bc-9319-c419c2f94a14', 'authenticated', 'authenticated', 'vale.tech@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '2999-12-31')
 on conflict (id) do nothing;
+update auth.users set banned_until = '2999-12-31' where id = '8a0a934a-6213-53bc-9319-c419c2f94a14';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
 select '8a0a934a-6213-53bc-9319-c419c2f94a14', 'Valeria Mendoza Ortiz', 'Vale Tech', 'Vendo mis equipos cuando me actualizo. Todo probado y con factura.', 'Ing. en Ciencias de la Computación', 7, u.id, 'vale.tech@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Biblioteca Central' and universidad_id = u.id), 'En la Biblioteca Central o en la Cafetería FCC', 'Lun a Vie, 10:00 a 16:00', false, 4.8, 12
 from universidades u where u.dominio = 'alumno.buap.mx'
 on conflict (id) do nothing;
 update perfiles set puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Biblioteca Central' limit 1), (select id from puntos_entrega where nombre = 'Cafetería FCC' limit 1)], horarios_entrega = '{"Lun 11:00","Mar 13:00","Mié 16:00","Jue 12:00"}', donde_entregas = 'En la Biblioteca Central o en la Cafetería FCC', horario = 'Lun a Vie, 10:00 a 16:00' where id = '8a0a934a-6213-53bc-9319-c419c2f94a14';
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, banned_until)
-values ('00000000-0000-0000-0000-000000000000', '631caeed-5511-583b-9fec-57e6e1bcb06b', 'authenticated', 'authenticated', 'diegogadgets@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', 'infinity')
+values ('00000000-0000-0000-0000-000000000000', '631caeed-5511-583b-9fec-57e6e1bcb06b', 'authenticated', 'authenticated', 'diegogadgets@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '2999-12-31')
 on conflict (id) do nothing;
+update auth.users set banned_until = '2999-12-31' where id = '631caeed-5511-583b-9fec-57e6e1bcb06b';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
 select '631caeed-5511-583b-9fec-57e6e1bcb06b', 'Diego Hernández Cruz', 'DiegoGadgets', 'Estudiante de TI. Si necesitas algo, pregúntame antes de comprar.', 'Ing. en Tecnologías de la Información', 6, u.id, 'diegogadgets@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Cafetería FCC' and universidad_id = u.id), 'En la Cafetería FCC o en el Comedor universitario', 'Mar y Jue, 12:00 a 18:00', true, 4.5, 8
 from universidades u where u.dominio = 'alumno.buap.mx'
 on conflict (id) do nothing;
 update perfiles set puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Cafetería FCC' limit 1), (select id from puntos_entrega where nombre = 'Comedor universitario' limit 1)], horarios_entrega = '{"Mar 12:00","Mar 16:00","Jue 13:00","Jue 17:00"}', donde_entregas = 'En la Cafetería FCC o en el Comedor universitario', horario = 'Mar y Jue, 12:00 a 18:00' where id = '631caeed-5511-583b-9fec-57e6e1bcb06b';
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, banned_until)
-values ('00000000-0000-0000-0000-000000000000', '609236b1-964c-505b-b7ec-d351cff62f33', 'authenticated', 'authenticated', 'xime@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', 'infinity')
+values ('00000000-0000-0000-0000-000000000000', '609236b1-964c-505b-b7ec-d351cff62f33', 'authenticated', 'authenticated', 'xime@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '2999-12-31')
 on conflict (id) do nothing;
+update auth.users set banned_until = '2999-12-31' where id = '609236b1-964c-505b-b7ec-d351cff62f33';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
 select '609236b1-964c-505b-b7ec-d351cff62f33', 'Ximena Rojas Salazar', 'Xime', 'Cuido mis cosas como nuevas. Entrego rápido.', 'Ing. Mecatrónica', 8, u.id, 'xime@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Explanada de Ingeniería' and universidad_id = u.id), 'En la Explanada de Ingeniería o en la Biblioteca Central', 'Lun, Mié y Vie, 11:00 a 15:00', false, 5.0, 5
 from universidades u where u.dominio = 'alumno.buap.mx'
 on conflict (id) do nothing;
 update perfiles set puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Explanada de Ingeniería' limit 1), (select id from puntos_entrega where nombre = 'Biblioteca Central' limit 1)], horarios_entrega = '{"Lun 11:00","Mié 13:00","Vie 14:00"}', donde_entregas = 'En la Explanada de Ingeniería o en la Biblioteca Central', horario = 'Lun, Mié y Vie, 11:00 a 15:00' where id = '609236b1-964c-505b-b7ec-d351cff62f33';
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, banned_until)
-values ('00000000-0000-0000-0000-000000000000', '95c0f57a-4573-51f5-ade0-67d723e9126e', 'authenticated', 'authenticated', 'andy.retro@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', 'infinity')
+values ('00000000-0000-0000-0000-000000000000', '95c0f57a-4573-51f5-ade0-67d723e9126e', 'authenticated', 'authenticated', 'andy.retro@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '2999-12-31')
 on conflict (id) do nothing;
+update auth.users set banned_until = '2999-12-31' where id = '95c0f57a-4573-51f5-ade0-67d723e9126e';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
 select '95c0f57a-4573-51f5-ade0-67d723e9126e', 'Andrés Pérez Luna', 'Andy_Retro', 'Coleccionista de cacharros. Precios negociables en persona.', 'Lic. en Diseño Digital', 5, u.id, 'andy.retro@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Comedor universitario' and universidad_id = u.id), 'En el Comedor universitario o en la Explanada de Ingeniería', 'Lun a Jue, 13:00 a 17:00', true, 4.2, 3
 from universidades u where u.dominio = 'alumno.buap.mx'
