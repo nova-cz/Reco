@@ -58,7 +58,7 @@ class SesionNube(private val local: SesionLocal) {
     private fun aSesion(p: PerfilDto, correo: String): Sesion {
         fun lista(clave: String) = (p.disponibilidad?.get(clave) as? JsonArray)?.map { it.jsonPrimitive.content }.orEmpty()
         return Sesion(
-            correo = correo, nombre = p.nombre, verificado = p.verificado,
+            correo = correo, nombre = ValidadorAcceso.nombreCorregido(p.nombre, correo), verificado = p.verificado,
             universidad = p.universidades?.nombre, carrera = p.carrera,
             vendedor = if (p.esVendedor) PerfilVendedor(
                 telefono = p.telefono.orEmpty(), puntoEntrega = p.puntoEntrega?.nombre.orEmpty(),

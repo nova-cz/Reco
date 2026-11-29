@@ -37,6 +37,27 @@ class ValidadorAccesoTest {
         assertEquals("Estudiante", ValidadorAcceso.nombreDesdeCorreo("@x.com"))
     }
 
+    @Test fun nombreDesdeCorreo_buapQuitaLasLetrasDelSegundoApellido() {
+        assertEquals("Miguel Cruz", ValidadorAcceso.nombreDesdeCorreo("miguel.cruzre@alumno.buap.mx"))
+        assertEquals("Juan Perez", ValidadorAcceso.nombreDesdeCorreo(" Juan.PerezLo@Alumno.BUAP.mx "))
+        assertEquals("Ana Paz", ValidadorAcceso.nombreDesdeCorreo("ana.pazre@alumno.buap.mx"))
+        assertEquals("Miguel Cruz", ValidadorAcceso.nombreDesdeCorreo("miguel.cruzre2@alumno.buap.mx"))
+    }
+
+    @Test fun nombreDesdeCorreo_soloNombreYPrimerApellido() {
+        assertEquals("Juan Perez", ValidadorAcceso.nombreDesdeCorreo("juan.perez.lopez@gmail.com"))
+        // Fuera de la BUAP el apellido no se recorta.
+        assertEquals("Miguel Cruzre", ValidadorAcceso.nombreDesdeCorreo("miguel.cruzre@gmail.com"))
+        assertEquals("202012345", ValidadorAcceso.nombreDesdeCorreo("202012345@alumno.buap.mx"))
+    }
+
+    @Test fun nombreCorregido_arreglaElNombreGuardadoConElFormatoAnterior() {
+        assertEquals("Miguel Cruz", ValidadorAcceso.nombreCorregido("Miguel Cruzre", "miguel.cruzre@alumno.buap.mx"))
+        // Un nombre que no salió del correo se respeta.
+        assertEquals("Miguel Ángel Cruz", ValidadorAcceso.nombreCorregido("Miguel Ángel Cruz", "miguel.cruzre@alumno.buap.mx"))
+        assertEquals("Miguel Cruz", ValidadorAcceso.nombreCorregido("Miguel Cruz", "miguel.cruzre@alumno.buap.mx"))
+    }
+
     @Test
     fun correoInstitucionalConFormatoBuap() {
         assertTrue(ValidadorAcceso.correoInstitucionalValido("miguel.cruzre@alumno.buap.mx"))

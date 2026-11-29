@@ -49,6 +49,8 @@ Sin verificación no se puede comprar ni vender (`crear_pedido` y `activar_vende
 - **Portal simulado** (`PortalSimuladoActivity`, `reco://verificado`): es lo que se muestra con **datos simulados** (la demo). Valida el formato `^[a-z0-9]+(\.[a-z0-9]+)*@alumno\.buap\.mx$` (se compara en minúsculas) y, si no cumple, dice "Usa tu correo institucional, ej. nombre.apellido@alumno.buap.mx"; el error se quita al editar el correo.
 - **Botones de Microsoft y de código** (solo con Supabase): se muestran únicamente cuando `VERIFICACION_REAL=true` en `local.properties` (hazlo cuando Azure esté activo). Con Supabase y sin esa bandera, Verificar muestra solo "La verificación con tu correo de Microsoft estará disponible pronto", para que nada falle en una presentación. Con Supabase no hay otra forma de verificar sin Microsoft ni código.
 
+**Nombre**: sale del correo y lleva solo nombre y primer apellido (`ValidadorAcceso.nombreDesdeCorreo`). En `@alumno.buap.mx` se quitan las 2 letras del segundo apellido (`miguel.cruzre` es "Miguel Cruz") si lo que queda tiene al menos 3 letras; los nombres guardados con el formato anterior se corrigen al leerlos.
+
 ## Datos: simulados o Supabase (switch)
 
 `data/Repositorios.kt` elige las implementaciones al iniciar la app:

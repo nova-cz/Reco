@@ -21,10 +21,34 @@ object ValidadorAcceso {
     fun esInstitucional(correo: String, dominios: List<String>): Boolean =
         correoValido(correo) && dominioDe(correo) in dominios.map { it.lowercase() }
 
-    /** "miguel.cruz@x.mx" -> "Miguel Cruz". */
-    fun nombreDesdeCorreo(correo: String): String =
-        correo.trim().substringBefore('@').split('.', '_', '-')
-            .filter { it.isNotEmpty() }
-            .joinToString(" ") { parte -> parte.replaceFirstChar { it.uppercase() } }
-            .ifEmpty { "Estudiante" }
+    private const val DOMINIO_BUAP = "alumno.buap.mx"
+    /** El correo BUAP es nombre.apellido más las 2 primeras letras del segundo apellido: "cruzre" es Cruz. */
+    private const val LETRAS_SEGUNDO_APELLIDO = 2
+    private const val APELLIDO_MINIMO = 3
+
+    /** Solo nombre y primer apellido: "miguel.cruzre@alumno.buap.mx" -> "Miguel Cruz". */
+    fun nombreDesdeCorreo(correo: String): String {
+        val limpio = correo.trim().lowercase()
+        val partes = partesDelNombre(limpio).take(2).toMutableList()
+        if (dominioDe(limpio) == DOMINIO_BUAP && partes.size == 2) {
+            // Con menos de 5 letras ("cruz") se entiende que el apellido no trae las 2 extra y se deja igual.
+            val apellido = partes[1].trimEnd { it.isDigit() }
+            if (apellido.length >= APELLIDO_MINIMO + LETRAS_SEGUNDO_APELLIDO) partes[1] = apellido.dropLast(LETRAS_SEGUNDO_APELLIDO)
+        }
+        return capitalizar(partes)
+    }
+
+    /**
+     * Las cuentas creadas antes guardaron el correo completo como nombre ("Miguel Cruzre"): se corrige al leerlas.
+     * Un nombre que no salió del correo se respeta.
+     */
+    fun nombreCorregido(guardado: String, correo: String): String =
+        if (guardado.equals(capitalizar(partesDelNombre(correo.trim().lowercase())), ignoreCase = true)) nombreDesdeCorreo(correo)
+        else guardado
+
+    private fun partesDelNombre(correo: String): List<String> =
+        correo.substringBefore('@').split('.', '_', '-').filter { it.isNotEmpty() }
+
+    private fun capitalizar(partes: List<String>): String =
+        partes.joinToString(" ") { parte -> parte.replaceFirstChar { it.uppercase() } }.ifEmpty { "Estudiante" }
 }

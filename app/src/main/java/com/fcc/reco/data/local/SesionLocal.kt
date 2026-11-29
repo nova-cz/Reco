@@ -6,6 +6,7 @@ import com.fcc.reco.data.model.PerfilVendedor
 import org.json.JSONArray
 import org.json.JSONObject
 import com.fcc.reco.data.model.Sesion
+import com.fcc.reco.domain.ValidadorAcceso
 
 /** Guarda la sesión simulada en SharedPreferences (sin contraseñas). */
 class SesionLocal(contexto: Context) {
@@ -15,7 +16,7 @@ class SesionLocal(contexto: Context) {
         val correo = prefs.getString(CORREO, null) ?: return null
         return Sesion(
             correo = correo,
-            nombre = prefs.getString(NOMBRE, "") ?: "",
+            nombre = ValidadorAcceso.nombreCorregido(prefs.getString(NOMBRE, "") ?: "", correo),
             verificado = prefs.getBoolean(VERIFICADO, false),
             universidad = prefs.getString(UNIVERSIDAD, null),
             carrera = prefs.getString(CARRERA, null),
