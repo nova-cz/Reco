@@ -121,7 +121,9 @@ class BarraInferiorFlotante @JvmOverloads constructor(
         val controlador = nav
         if (controlador == null) {
             seleccionar(item.id)
-        } else {
+        } else if (item.id != controlador.graph.startDestinationId || !controlador.popBackStack(item.id, false)) {
+            // Para la pestaña de inicio basta con regresar: con restoreState se restauraba la pantalla recién cerrada
+            // (por ejemplo "Mis ventas") y parecía que el botón no hacía nada.
             controlador.navigate(item.id, null, navOptions {
                 launchSingleTop = true
                 restoreState = true
