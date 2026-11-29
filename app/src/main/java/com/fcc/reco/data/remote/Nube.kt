@@ -39,6 +39,7 @@ object Nube {
 
     /** Para escrituras "en segundo plano" (favoritos, confirmaciones) que no bloquean la pantalla. */
     val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    val escrituras = Escrituras(alcance)
 
     // ---- Switch de datos (solo se cambia desde el botón de debug de la Bienvenida) ----
     private const val PREFS = "reco_config"

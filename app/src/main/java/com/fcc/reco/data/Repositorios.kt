@@ -201,17 +201,27 @@ object Repositorios {
         turno.withLock {
             if (!frescura.hayQueLeer(System.currentTimeMillis())) return
             if (Nube.cliente.auth.currentSessionOrNull() == null) return
-            runCatching { nubeDatos!!.cargarReferencias() }
-            runCatching { sesionNube!!.refrescar() }
-            runCatching { nubeProductos!!.refrescar() }
-            runCatching { nubePedidos!!.refrescar() }
-            runCatching { nubeFavoritos!!.cargar() }
-            runCatching { nubeAnuncios!!.refrescar() }
-            runCatching { nubeCalificaciones!!.cargar() }
-            nubeModeracion?.cargarPermiso()
+            // Si la app guarda algo mientras se lee, lo leído puede venir atrasado: se espera y se lee otra vez.
+            for (intento in 1..2) {
+                Nube.escrituras.esperar()
+                val marca = Nube.escrituras.marca
+                leerDeNuevo()
+                if (Nube.escrituras.marca == marca) break
+            }
             frescura.leido(System.currentTimeMillis())
             _version.value++
         }
+    }
+
+    private suspend fun leerDeNuevo() {
+        runCatching { nubeDatos!!.cargarReferencias() }
+        runCatching { sesionNube!!.refrescar() }
+        runCatching { nubeProductos!!.refrescar() }
+        runCatching { nubePedidos!!.refrescar() }
+        runCatching { nubeFavoritos!!.cargar() }
+        runCatching { nubeAnuncios!!.refrescar() }
+        runCatching { nubeCalificaciones!!.cargar() }
+        nubeModeracion?.cargarPermiso()
     }
 
     /** Relee el perfil propio (por ejemplo, para saber si ya quedó verificado). Null si no hay sesión de Supabase. */

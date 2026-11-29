@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -53,7 +52,7 @@ class CalificacionRepositorySupabase(
         )
         _calificaciones.update { it + nueva }
         pedidos.registrarEstrellas(pedidoId, estrellas)
-        Nube.alcance.launch {
+        Nube.escrituras.lanzar {
             runCatching {
                 Nube.cliente.from("calificaciones").insert(buildJsonObject {
                     put("pedido_id", uuid)

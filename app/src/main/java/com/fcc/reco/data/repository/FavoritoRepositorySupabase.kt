@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -33,7 +32,7 @@ class FavoritoRepositorySupabase(
         val yaEra = productoId in _ids.value
         _ids.update { if (yaEra) it - productoId else it + productoId }
         val uid = datos.miUid ?: return
-        Nube.alcance.launch {
+        Nube.escrituras.lanzar {
             runCatching {
                 if (yaEra) {
                     Nube.cliente.from("favoritos").delete { filter { eq("usuario_id", uid); eq("producto_id", uuid) } }

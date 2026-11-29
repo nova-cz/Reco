@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -102,7 +101,7 @@ class PedidoRepositorySupabase(
         if (actual.estado != desde) return false
         val uuid = IdMapa.uuid(id) ?: return false
         _pedidos.update { lista -> lista.map { if (it.id == id) it.copy(estado = hasta) else it } }
-        Nube.alcance.launch {
+        Nube.escrituras.lanzar {
             runCatching { Nube.cliente.postgrest.rpc(funcion, buildJsonObject { put("p_pedido", uuid) }) }
                 .onFailure { runCatching { refrescar() } }
         }
