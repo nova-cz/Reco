@@ -5,6 +5,7 @@ Lee scripts/catalogo/productos.json y las fotos de scripts/catalogo/<categoria>/
 descargar_fotos.py) y genera:
   1. supabase/seed.sql                catálogos base + 4 vendedores ficticios de la BUAP + anuncios publicados
   2. app/src/main/assets/catalogo/    la demo sin internet (catalogo.json, creditos.json y fotos de máx. 800 px)
+     y data/CatalogoModelos.kt (los modelos que ofrece Publicar)
   3. las fotos en el bucket público "fotos" de Supabase Storage (con SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY de
      local.properties)
 
@@ -29,6 +30,7 @@ from PIL import Image, ImageOps
 RAIZ = Path(__file__).resolve().parent.parent
 CATALOGO = RAIZ / "scripts" / "catalogo"
 ASSETS = RAIZ / "app" / "src" / "main" / "assets" / "catalogo"
+MODELOS_KT = RAIZ / "app" / "src" / "main" / "java" / "com" / "fcc" / "reco" / "data" / "CatalogoModelos.kt"
 PRIMER_ID = 101        # ids de la demo sin internet (el catálogo viejo usaba 1-30; los anuncios del usuario desde 1000)
 LADO_APP, CALIDAD_APP = 800, 80
 ESPACIO = uuid.UUID("5ec0a11c-0000-4000-8000-000000000001")  # espacio de nombres para uuid5
@@ -140,6 +142,25 @@ def foto_reducida(ruta, lado, calidad):
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=calidad, optimize=True)
     return buf.getvalue()
+
+
+# --------------------------------------------------------------------------- Modelos que se pueden publicar
+def escribir_modelos(productos):
+    """Genera CatalogoModelos.kt: el asistente de publicar ofrece los mismos modelos que el catálogo de prueba."""
+    def kt(v):
+        return "null" if v is None else '"' + v.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$") + '"'
+
+    def lista(valores):
+        return "listOf(" + ", ".join(kt(v) for v in valores) + ")" if valores else "emptyList()"
+
+    filas = []
+    for p in sorted(productos, key=lambda x: ORDEN_CATEGORIA.index(x["categoria"])):
+        o = p["opciones"]
+        filas.append(f"        m(Categoria.{p['categoria'].upper()}, {kt(p['marca'])}, {kt(p['modelo'])}, {p['anio']}, {p['referencia']}, "
+                     f"{lista(o['almacenamientos'])}, {lista(o['rams'])}, {lista(o['colores'])}, {kt(p['procesador'])}, {kt(p['pantalla'])})")
+    texto = (CATALOGO / "CatalogoModelos.kt.plantilla").read_text().replace("//MODELOS", ",\n".join(filas))
+    MODELOS_KT.write_text(texto)
+    print(f"CatalogoModelos.kt: {len(filas)} modelos")
 
 
 # --------------------------------------------------------------------------- Demo sin internet
@@ -260,14 +281,17 @@ def escribir_sql(productos):
                    f"donde_entregas = {sql(donde)}, horario = {sql(horario)} where id = '{vid}';")
     out.append("")
     for p in productos:
-        alm = [p["almacenamiento"]] if p["almacenamiento"] else []
-        ram = [p["ram"]] if p["ram"] else []
+        opciones = p.get("opciones") or {
+            "almacenamientos": [p["almacenamiento"]] if p["almacenamiento"] else [], "rams": [p["ram"]] if p["ram"] else [],
+            "colores": [p["color"]]}
         out.append(
             "insert into modelos (id, categoria, marca, modelo, anio, precio_referencia, almacenamientos, rams, colores, procesador, pantalla) values "
             f"('{nuevo_id('modelo-' + p['marca'] + ' ' + p['modelo'])}', {sql(p['categoria'])}, {sql(p['marca'])}, {sql(p['modelo'])}, {p['anio']}, {p['referencia']}, "
-            f"{sql(alm)}, {sql(ram)}, {sql([p['color']])}, {sql(p['procesador'])}, {sql(p['pantalla'])})\n"
+            f"{sql(opciones['almacenamientos'])}, {sql(opciones['rams'])}, {sql(opciones['colores'])}, "
+            f"{sql(p['procesador'])}, {sql(p['pantalla'])})\n"
             "on conflict (marca, modelo) do update set anio = excluded.anio, precio_referencia = excluded.precio_referencia, "
-            "procesador = excluded.procesador, pantalla = excluded.pantalla;")
+            "procesador = excluded.procesador, pantalla = excluded.pantalla, almacenamientos = excluded.almacenamientos, "
+            "rams = excluded.rams, colores = excluded.colores;")
     out += ["", "-- Cada vendedor de prueba tiene más de 3 anuncios: el límite aplica a la app, no a la carga inicial.",
             "alter table productos disable trigger productos_limite;"]
     for p in productos:
@@ -310,6 +334,7 @@ def main():
     catalogo = cargar_catalogo()
     extras = cargar_extras()
     print(f"{len(catalogo)} productos del catálogo y {len(extras)} propios de scripts/fotos_extra")
+    escribir_modelos(catalogo)
     escribir_assets(catalogo)
     subir_fotos(catalogo + extras, props["SUPABASE_URL"].rstrip("/"), props["SUPABASE_SERVICE_ROLE_KEY"] if subir else None)
     escribir_sql(catalogo + extras)

@@ -89,4 +89,5 @@ dependencies {
 // CatalogoAssetsTest lee el catálogo directo de assets: si cambia, las pruebas se vuelven a correr.
 tasks.withType<Test>().configureEach {
     inputs.dir("src/main/assets").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("../scripts/catalogo/productos.json").withPathSensitivity(PathSensitivity.RELATIVE)
 }

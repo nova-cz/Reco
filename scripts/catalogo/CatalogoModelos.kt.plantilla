@@ -1,0 +1,38 @@
+package com.fcc.reco.data
+
+import com.fcc.reco.data.model.Categoria
+
+/** Modelo del catálogo con su precio de referencia (sirve para validar el precio al publicar). */
+data class ModeloCatalogo(
+    val categoria: Categoria,
+    val marca: String,
+    val modelo: String,
+    val anio: Int,
+    val precioReferencia: Int,
+    val almacenamientos: List<String>,
+    val rams: List<String>,
+    val colores: List<String>,
+    val procesador: String?,
+    val pantalla: String?
+) {
+    val titulo: String get() = "$modelo · $anio"
+}
+
+// Generado por scripts/seed_catalogo.py a partir de scripts/catalogo/productos.json: no editar a mano.
+
+/** 48 modelos (8 por categoría), los mismos de la tabla `modelos` que carga el seed. */
+object CatalogoModelos {
+
+    private fun m(
+        c: Categoria, marca: String, modelo: String, anio: Int, ref: Int,
+        alm: List<String>, ram: List<String>, colores: List<String>, proc: String?, pant: String?
+    ) = ModeloCatalogo(c, marca, modelo, anio, ref, alm, ram, colores, proc, pant)
+
+    val modelos: List<ModeloCatalogo> = listOf(
+//MODELOS
+    )
+
+    fun deCategoria(c: Categoria) = modelos.filter { it.categoria == c }
+
+    fun buscar(marca: String, modelo: String) = modelos.firstOrNull { it.marca == marca && it.modelo == modelo }
+}
