@@ -56,6 +56,11 @@ class VerificarEstudianteFragment : Fragment(R.layout.fragment_verificar_estudia
         recolectarEventosAcceso(viewModel)
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.revisarVerificacion()
+    }
+
     /** Plan B, paso 1: correo institucional. */
     private fun pedirCorreo() {
         val campo = campoTexto(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, "matricula@alumno.buap.mx")

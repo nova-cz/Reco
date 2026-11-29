@@ -29,8 +29,9 @@ class FavoritosViewModel : ViewModel() {
         Repositorios.favoritos.ids,
         // Los pedidos cambian cuando un equipo guardado se vende.
         Repositorios.pedidos.pedidos,
-        filtro
-    ) { ids, _, filtroActual ->
+        filtro,
+        Repositorios.version
+    ) { ids, _, filtroActual, _ ->
         val productos = ids.reversed().mapNotNull { Repositorios.productos.obtenerPorId(it) }
         val vendidos = productos.filter { Repositorios.productos.estaVendido(it.id) }.map { it.id }.toSet()
         EstadoFavoritos(

@@ -9,6 +9,7 @@ import com.fcc.reco.data.model.Producto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class EstadoInicio(
     val nombre: String = "",
@@ -30,7 +31,10 @@ class InicioViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     private val local = SesionLocal(aplicacion)
 
-    init { refrescar() }
+    init {
+        refrescar()
+        viewModelScope.launch { Repositorios.version.collect { refrescar() } }
+    }
 
     /** Se llama al volver a Inicio: el nombre puede haber cambiado en "Mis datos". */
     fun refrescar() {

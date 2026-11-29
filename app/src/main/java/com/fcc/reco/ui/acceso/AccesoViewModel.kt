@@ -155,6 +155,18 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
+    /**
+     * Con Supabase, la cuenta pudo quedar verificada desde el servidor mientras esta pantalla estaba abierta (o antes de
+     * volver a abrir la app): se relee el perfil y, si ya está verificada, se sigue adelante.
+     */
+    fun revisarVerificacion() {
+        if (_estado.value.cargando) return
+        viewModelScope.launch {
+            val sesion = Repositorios.refrescarSesion()?.takeIf { it.verificado } ?: return@launch
+            if (sesion.completa) abrirApp() else _eventos.send(EventoAcceso.MostrarCarrera)
+        }
+    }
+
     /** Carga los datos de Supabase (catálogo, pedidos, favoritos) antes de abrir la app. */
     private suspend fun abrirApp() {
         _estado.value = EstadoAcceso(cargando = true)

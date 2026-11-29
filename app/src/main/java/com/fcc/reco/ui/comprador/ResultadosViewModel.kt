@@ -13,6 +13,7 @@ import com.fcc.reco.data.model.Producto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -35,7 +36,7 @@ class ResultadosViewModel(aplicacion: Application, handle: SavedStateHandle) : A
         )
     )
 
-    val estado: StateFlow<EstadoResultados> = _filtros
+    val estado: StateFlow<EstadoResultados> = combine(_filtros, Repositorios.version) { filtros, _ -> filtros }
         .map { EstadoResultados(it, repo.obtenerPublicados(it)) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, EstadoResultados(_filtros.value, repo.obtenerPublicados(_filtros.value)))
 

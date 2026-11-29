@@ -45,8 +45,8 @@ class PerfilPublicoViewModel(aplicacion: Application, handle: SavedStateHandle) 
 
     val estado: StateFlow<EstadoPerfilPublico> = combine(
         Repositorios.pedidos.pedidos, Repositorios.calificaciones.calificaciones,
-        Repositorios.favoritos.ids, tab
-    ) { pedidos, _, favoritos, tabActual ->
+        Repositorios.favoritos.ids, tab, Repositorios.version
+    ) { pedidos, _, favoritos, tabActual, _ ->
         val esPropio = sesion?.nombreCorto == nombre
         val vendedor = Repositorios.productos.buscarVendedor(nombre)
             ?: sesion?.takeIf { esPropio }?.comoVendedor()

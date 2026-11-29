@@ -1,6 +1,13 @@
 package com.fcc.reco.data
 
 import android.content.Context
+import com.fcc.reco.data.model.Sesion
+import com.fcc.reco.domain.Frescura
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import com.fcc.reco.BuildConfig
 import com.fcc.reco.data.local.AlmacenJson
 import com.fcc.reco.data.local.SesionLocal
@@ -80,6 +87,12 @@ object Repositorios {
     /** En modo Supabase, falso hasta que [precargar] termine; en modo simulado siempre es verdadero. */
     var listo: Boolean = true
         private set
+
+    private val _version = MutableStateFlow(0)
+    /** Cambia cada vez que se vuelven a leer los datos de Supabase; lo usan las pantallas que no observan un flujo. */
+    val version: StateFlow<Int> = _version.asStateFlow()
+    private val frescura = Frescura(intervaloMs = 3_000)
+    private val turno = Mutex()
 
     private lateinit var local: SesionLocal
     private var nubeProductos: ProductoRepositorySupabase? = null
@@ -174,12 +187,45 @@ object Repositorios {
         nubeModeracion?.cargarPermiso()
         runCatching { nubeCalificaciones!!.cargar() }
         listo = true
+        frescura.leido(System.currentTimeMillis())
         return true
+    }
+
+    /**
+     * Vuelve a leer lo que pudo cambiar desde otra cuenta (pedidos, catálogo, anuncios, reseñas) sin reiniciar la app.
+     * Lo llama MainActivity al cambiar de pantalla y al volver a la app. Cada lectura falla por separado: sin red se
+     * conserva lo que ya había.
+     */
+    suspend fun sincronizar() {
+        if (!usaNube || !listo) return
+        turno.withLock {
+            if (!frescura.hayQueLeer(System.currentTimeMillis())) return
+            if (Nube.cliente.auth.currentSessionOrNull() == null) return
+            runCatching { nubeDatos!!.cargarReferencias() }
+            runCatching { sesionNube!!.refrescar() }
+            runCatching { nubeProductos!!.refrescar() }
+            runCatching { nubePedidos!!.refrescar() }
+            runCatching { nubeFavoritos!!.cargar() }
+            runCatching { nubeAnuncios!!.refrescar() }
+            runCatching { nubeCalificaciones!!.cargar() }
+            nubeModeracion?.cargarPermiso()
+            frescura.leido(System.currentTimeMillis())
+            _version.value++
+        }
+    }
+
+    /** Relee el perfil propio (por ejemplo, para saber si ya quedó verificado). Null si no hay sesión de Supabase. */
+    suspend fun refrescarSesion(): Sesion? {
+        if (!usaNube) return null
+        Nube.cliente.auth.awaitInitialization()
+        if (Nube.cliente.auth.currentSessionOrNull() == null) return null
+        return runCatching { sesionNube!!.refrescar() }.getOrNull()
     }
 
     /** Cierra la sesión (y la de Supabase) y deja listo el estado para entrar con otra cuenta. */
     fun cerrarSesion() {
         auth.cerrarSesion()
+        frescura.olvidar()
         if (usaNube) listo = false
     }
 }

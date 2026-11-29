@@ -39,7 +39,8 @@ class PerfilViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     val estado: StateFlow<EstadoPerfil> = combine(
         Repositorios.pedidos.pedidos, Repositorios.anuncios.anuncios,
-        Repositorios.favoritos.ids, Repositorios.calificaciones.calificaciones, visita
+        Repositorios.favoritos.ids, Repositorios.calificaciones.calificaciones,
+        combine(visita, Repositorios.version) { a, b -> a to b }
     ) { pedidos, _, favoritos, calificaciones, _ ->
         val s = local.leer()
         val propios = pedidos.filter { it.comprador.isEmpty() }

@@ -72,7 +72,7 @@ class ModeracionRepositorySupabase(
 
     /** Se pregunta al abrir la app; si falla, simplemente no aparece "Revisión". */
     suspend fun cargarPermiso() {
-        esModerador = runCatching { Nube.cliente.postgrest.rpc("es_moderador").decodeAs<Boolean>() }.getOrDefault(false)
+        esModerador = runCatching { Nube.cliente.postgrest.rpc("es_moderador").decodeAs<Boolean>() }.getOrDefault(esModerador)
     }
 
     override suspend fun refrescar(): Result<Unit> = runCatching {

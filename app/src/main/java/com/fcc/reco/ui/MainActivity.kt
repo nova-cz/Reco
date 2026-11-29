@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.NavHostFragment
 import com.fcc.reco.R
 import com.fcc.reco.data.Repositorios
@@ -14,6 +15,7 @@ import com.fcc.reco.ui.comun.ItemBarra
 import com.fcc.reco.ui.comun.edgeToEdgeClaro
 import com.fcc.reco.ui.comun.irA
 import com.fcc.reco.ui.comun.sumarMargenInferiorDeBarras
+import kotlinx.coroutines.launch
 
 /**
  * Única Activity de la app (sin modo vendedor): NavHost con `nav_main`, barra inferior flotante
@@ -21,6 +23,13 @@ import com.fcc.reco.ui.comun.sumarMargenInferiorDeBarras
  * "Vender" abre "Vende en Reco" si el estudiante aún no es vendedor, o "Mis ventas" si ya lo es.
  */
 class MainActivity : AppCompatActivity() {
+
+    private var alVolver: () -> Unit = {}
+
+    override fun onResume() {
+        super.onResume()
+        alVolver()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,7 +67,10 @@ class MainActivity : AppCompatActivity() {
             R.id.elegirModelo, R.id.publicar1, R.id.publicar2, R.id.publicar3, R.id.creditosFotos,
             R.id.misDatos, R.id.puntosEntrega, R.id.datosCobro, R.id.revision
         )
+        // Con Supabase, lo que hizo otra cuenta (marcar entregado, aprobar) se ve al cambiar de pantalla o al volver.
+        alVolver = { lifecycleScope.launch { Repositorios.sincronizar() } }
         nav.addOnDestinationChangedListener { _, destino, _ ->
+            alVolver()
             b.barraContenedor.visibility = if (destino.id in sinBarra) View.GONE else View.VISIBLE
         }
     }
