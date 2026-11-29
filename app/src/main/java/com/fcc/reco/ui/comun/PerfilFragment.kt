@@ -70,6 +70,8 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         b.seccionVendedor.visibility = if (esVendedor) View.VISIBLE else View.GONE
         if (esVendedor) {
             val inflater = LayoutInflater.from(ctx)
+            // La pantalla se repinta cada vez que cambian los datos: sin limpiar, los artículos se duplican.
+            b.listaArticulos.removeAllViews()
             CuadriculaProductos.armarFilas(b.listaArticulos, e.articulos, igualarAlturas = false) { fila, item ->
                 val c = ItemAnuncioPanelBinding.inflate(inflater, fila, false)
                 c.titulo.text = item.anuncio.titulo
