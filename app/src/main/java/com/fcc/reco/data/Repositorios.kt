@@ -1,6 +1,7 @@
 package com.fcc.reco.data
 
 import android.content.Context
+import com.fcc.reco.BuildConfig
 import com.fcc.reco.data.local.AlmacenJson
 import com.fcc.reco.data.local.SesionLocal
 import com.fcc.reco.data.model.EstadoPedido
@@ -18,6 +19,9 @@ import com.fcc.reco.data.repository.CalificacionRepositorySupabase
 import com.fcc.reco.data.repository.FavoritoRepository
 import com.fcc.reco.data.repository.FavoritoRepositorySimulado
 import com.fcc.reco.data.repository.FavoritoRepositorySupabase
+import com.fcc.reco.data.repository.ModeracionRepository
+import com.fcc.reco.data.repository.ModeracionRepositorySimulado
+import com.fcc.reco.data.repository.ModeracionRepositorySupabase
 import com.fcc.reco.data.repository.PagoRepository
 import com.fcc.reco.data.repository.PagoRepositorySimulado
 import com.fcc.reco.data.repository.PedidoRepository
@@ -36,6 +40,7 @@ import com.fcc.reco.data.repository.SesionNube
 import com.fcc.reco.data.repository.VerificacionRepository
 import com.fcc.reco.data.repository.VerificacionRepositorySimulado
 import com.fcc.reco.data.repository.VerificacionRepositorySupabase
+import com.fcc.reco.domain.ReglasModeracion
 import io.github.jan.supabase.auth.auth
 
 /**
@@ -65,6 +70,8 @@ object Repositorios {
         private set
     lateinit var reportes: ReporteRepository
         private set
+    lateinit var moderacion: ModeracionRepository
+        private set
 
     /** Verdadero si esta ejecución usa Supabase. */
     var usaNube: Boolean = false
@@ -81,6 +88,7 @@ object Repositorios {
     private var nubeCalificaciones: CalificacionRepositorySupabase? = null
     private var nubeDatos: NubeDatos? = null
     private var nubeAnuncios: AnuncioRepositorySupabase? = null
+    private var nubeModeracion: ModeracionRepositorySupabase? = null
     private var sesionNube: SesionNube? = null
 
     fun iniciar(contexto: Context) {
@@ -105,7 +113,9 @@ object Repositorios {
         productos = ProductoRepositorySimulado(vendidos, anuncios) { local.leer() }
         favoritos = FavoritoRepositorySimulado(AlmacenJson(contexto, "favoritos"))
         val misAnuncios = anuncios
-        reportes = ReporteRepositorySimulado(AlmacenJson(contexto, "reportes"), { local.leer()?.correo }, misAnuncios::ocultarPorReportes)
+        val misReportes = ReporteRepositorySimulado(AlmacenJson(contexto, "reportes"), { local.leer()?.correo }, misAnuncios::ocultarPorReportes)
+        reportes = misReportes
+        moderacion = ModeracionRepositorySimulado(ReglasModeracion.moderaEnDemo(BuildConfig.DEBUG), misAnuncios, misReportes)
         val misCalificaciones = CalificacionRepositorySimulado(AlmacenJson(contexto, "calificaciones"), pedidos) { productos.obtenerPorId(it)?.titulo.orEmpty() }
         calificaciones = misCalificaciones
         perfil = PerfilRepositorySimulado(local) { antes, ahora ->
@@ -137,6 +147,13 @@ object Repositorios {
         reportes = ReporteRepositorySupabase(datos) {
             prod.refrescar()
         }
+        val mod = ModeracionRepositorySupabase(datos) {
+            // Lo aprobado entra al catálogo y a "Mis ventas" sin reiniciar.
+            prod.refrescar()
+            anun.refrescar()
+        }
+        nubeModeracion = mod
+        moderacion = mod
     }
 
     /**
@@ -154,6 +171,7 @@ object Repositorios {
         nubePedidos!!.refrescar()
         nubeFavoritos!!.cargar()
         runCatching { nubeAnuncios!!.refrescar() }
+        nubeModeracion?.cargarPermiso()
         runCatching { nubeCalificaciones!!.cargar() }
         listo = true
         return true

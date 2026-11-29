@@ -102,7 +102,7 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
                 .setPositiveButton(R.string.entrega_marcar) { _, _ -> viewModel.marcarEntregado(p.id) }
                 .show()
             EstadoPedido.ENTREGADO ->
-                if (esDebug()) {
+                if (esDebug() && !Repositorios.usaNube) {
                     AlertDialog.Builder(requireContext())
                         .setTitle(R.string.entrega_esperando)
                         .setNegativeButton(R.string.cancelar, null)
@@ -126,7 +126,7 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
             EstadoAnuncio.BORRADOR -> acciones += R.string.anuncio_continuar to { abrirAsistente(a.id) }
             else -> Unit
         }
-        if (esDebug()) {
+        if (esDebug() && !Repositorios.usaNube) {
             when (item.estado) {
                 EstadoAnuncio.EN_REVISION -> {
                     acciones += R.string.debug_aprobar to { viewModel.aprobar(a.id) }

@@ -109,6 +109,13 @@ data class PedidoDto(
 data class EstrellasDto(@SerialName("pedido_id") val pedidoId: String, val estrellas: Int)
 
 @Serializable
+data class ReporteDto(
+    @SerialName("producto_id") val productoId: String? = null,
+    val motivo: String,
+    val comentario: String? = null
+)
+
+@Serializable
 data class FavoritoDto(@SerialName("producto_id") val productoId: String)
 
 /** Fila de la vista resenas_publicas. */

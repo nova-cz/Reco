@@ -38,8 +38,8 @@ private data class ModeloIdDto(val id: String, val marca: String, val modelo: St
 /**
  * Anuncios del vendedor en Supabase (`productos` + `fotos`; las imágenes en Storage, bucket "fotos").
  * Los **borradores** se quedan en el teléfono (con rutas de archivo) y solo al **enviar a revisión** se suben las
- * fotos a `fotos/<vendedor_id>/<anuncio_id>/<n>.jpg` y se crea el anuncio. La moderación (aprobar o rechazar) se
- * hace desde el panel de Supabase, así que aquí no hay acciones de moderador.
+ * fotos a `fotos/<vendedor_id>/<anuncio_id>/<n>.jpg` y se crea el anuncio. La moderación (aprobar o rechazar) la
+ * hace un moderador desde Revisión (`ModeracionRepositorySupabase`).
  */
 class AnuncioRepositorySupabase(
     private val borradores: AnuncioRepositorySimulado,
@@ -212,7 +212,7 @@ class AnuncioRepositorySupabase(
         refrescar()
     }
 
-    // La moderación se hace desde el panel de Supabase.
+    // El vendedor no modera: lo hace ModeracionRepository.
     override fun aprobar(id: Int) {}
     override fun rechazar(id: Int, motivo: String) {}
 

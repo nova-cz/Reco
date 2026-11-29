@@ -1,0 +1,122 @@
+package com.fcc.reco.data.repository
+
+import com.fcc.reco.data.model.AnuncioPorRevisar
+import com.fcc.reco.data.model.EstadoAnuncio
+import com.fcc.reco.data.remote.IdMapa
+import com.fcc.reco.data.remote.Nube
+import com.fcc.reco.data.remote.NubeDatos
+import com.fcc.reco.data.remote.ProductoDto
+import com.fcc.reco.data.remote.ReporteDto
+import io.github.jan.supabase.postgrest.from
+import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Order
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/** Revisión de anuncios: solo la usa quien es moderador. */
+interface ModeracionRepository {
+    val esModerador: Boolean
+    val pendientes: StateFlow<List<AnuncioPorRevisar>>
+    suspend fun refrescar(): Result<Unit>
+    suspend fun aprobar(id: Int): Result<Unit>
+    suspend fun rechazar(id: Int, motivo: String): Result<Unit>
+}
+
+/** Demo sin internet: los anuncios del teléfono que están en revisión. */
+class ModeracionRepositorySimulado(
+    override val esModerador: Boolean,
+    private val anuncios: AnuncioRepository,
+    private val reportes: ReporteRepositorySimulado
+) : ModeracionRepository {
+
+    private val _pendientes = MutableStateFlow<List<AnuncioPorRevisar>>(emptyList())
+    override val pendientes: StateFlow<List<AnuncioPorRevisar>> = _pendientes.asStateFlow()
+
+    override suspend fun refrescar(): Result<Unit> = runCatching {
+        _pendientes.value = anuncios.anuncios.value.filter { it.estado == EstadoAnuncio.EN_REVISION }.map { a ->
+            AnuncioPorRevisar(
+                id = a.id, titulo = "${a.marca} ${a.titulo}", categoria = a.categoria, vendedor = a.vendedor.nombre,
+                precio = a.precio, precioReferencia = a.precioReferencia, grado = a.grado, color = a.color,
+                saludBateria = a.saludBateria, identificador = a.identificador.takeLast(4),
+                accesorios = a.accesorios.joinToString(", "), descripcion = null, fotos = a.fotos,
+                revisionManual = a.revisionManual, pideCertificado = a.certificar, reportes = reportes.motivosDe(a.id)
+            )
+        }
+    }
+
+    override suspend fun aprobar(id: Int): Result<Unit> = decidir(id) { anuncios.aprobar(id) }
+
+    override suspend fun rechazar(id: Int, motivo: String): Result<Unit> = decidir(id) { anuncios.rechazar(id, motivo.trim()) }
+
+    private suspend fun decidir(id: Int, accion: () -> Unit): Result<Unit> = runCatching {
+        accion()
+        reportes.resolver(id)
+        refrescar().getOrThrow()
+    }
+}
+
+/** Con Supabase: el servidor decide quién modera (RLS y la función `moderar_anuncio`). */
+class ModeracionRepositorySupabase(
+    private val datos: NubeDatos,
+    private val alDecidir: suspend () -> Unit
+) : ModeracionRepository {
+
+    override var esModerador: Boolean = false
+        private set
+
+    private val _pendientes = MutableStateFlow<List<AnuncioPorRevisar>>(emptyList())
+    override val pendientes: StateFlow<List<AnuncioPorRevisar>> = _pendientes.asStateFlow()
+
+    /** Se pregunta al abrir la app; si falla, simplemente no aparece "Revisión". */
+    suspend fun cargarPermiso() {
+        esModerador = runCatching { Nube.cliente.postgrest.rpc("es_moderador").decodeAs<Boolean>() }.getOrDefault(false)
+    }
+
+    override suspend fun refrescar(): Result<Unit> = runCatching {
+        val filas = Nube.cliente.from("productos").select(ProductoRepositorySupabase.COLUMNAS) {
+            filter { eq("estado", "en_revision") }
+            order("creado", Order.ASCENDING)
+        }.decodeList<ProductoDto>()
+        datos.cargarReferencias()   // puede haber vendedores nuevos
+        val reportes = if (filas.isEmpty()) emptyList() else Nube.cliente.from("reportes").select {
+            filter { isIn("producto_id", filas.map { it.id }); eq("resuelto", false) }
+        }.decodeList<ReporteDto>()
+        _pendientes.value = filas.mapNotNull { d ->
+            val m = d.modelos ?: return@mapNotNull null
+            AnuncioPorRevisar(
+                id = IdMapa.id(d.id), titulo = "${m.marca} ${m.modelo}" + d.almacenamiento?.let { " · $it" }.orEmpty(),
+                categoria = ProductoRepositorySupabase.aCategoria(m.categoria), vendedor = datos.nombreCorto(d.vendedorId),
+                precio = d.precio, precioReferencia = m.precioReferencia,
+                grado = runCatching { com.fcc.reco.data.model.Grado.valueOf(d.grado) }.getOrDefault(com.fcc.reco.data.model.Grado.B),
+                color = d.color, saludBateria = d.saludBateria, identificador = d.imeiUltimos4.orEmpty(),
+                accesorios = d.accesorios.joinToString(", "), descripcion = d.descripcion?.takeIf { it.isNotBlank() },
+                fotos = d.fotos.sortedWith(compareByDescending<com.fcc.reco.data.remote.FotoDto> { it.esPortada }.thenBy { it.orden }).map { it.url },
+                revisionManual = d.revisionManual, pideCertificado = d.certificar,
+                reportes = reportes.filter { it.productoId == d.id }.map { r -> listOfNotNull(r.motivo, r.comentario).joinToString(": ") }
+            )
+        }
+    }
+
+    override suspend fun aprobar(id: Int): Result<Unit> = moderar(id, aprobar = true, motivo = null)
+
+    override suspend fun rechazar(id: Int, motivo: String): Result<Unit> = moderar(id, aprobar = false, motivo = motivo.trim())
+
+    private suspend fun moderar(id: Int, aprobar: Boolean, motivo: String?): Result<Unit> {
+        val resultado = runCatching {
+            val uuid = IdMapa.uuid(id) ?: error("Anuncio desconocido")
+            Nube.cliente.postgrest.rpc("moderar_anuncio", buildJsonObject {
+                put("p_producto", uuid)
+                put("p_aprobar", aprobar)
+                motivo?.let { put("p_motivo", it) }
+            })
+            Unit
+        }
+        // Aun si falló (otro moderador ya decidió), la lista se vuelve a leer.
+        runCatching { alDecidir() }
+        refrescar()
+        return resultado
+    }
+}

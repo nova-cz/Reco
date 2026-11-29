@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
+import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.EstadoPedido
 import com.fcc.reco.databinding.FragmentDetallePedidoBinding
 import com.fcc.reco.databinding.ItemPasoPedidoBinding
@@ -59,7 +60,8 @@ class DetallePedidoFragment : Fragment(R.layout.fragment_detalle_pedido) {
             val p = viewModel.estado.value?.pedido ?: return@setOnClickListener
             ReporteBottomSheet.deUnPedido(childFragmentManager, p.vendedor.nombre, p.id, p.productoIds.first())
         }
-        val esDebug = (requireContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        // El botón "marcar entregado" simula al vendedor: solo en la demo.
+        val esDebug = !Repositorios.usaNube && (requireContext().applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         b.botonDebug.setOnClickListener { viewModel.simularEntregaDelVendedor() }
 
         // Si viene de "Confirmar entrega" o "Calificar vendedor", abre la hoja una sola vez.

@@ -37,7 +37,7 @@ interface AnuncioRepository {
     suspend fun eliminar(id: Int)
     /** Vuelve a leer los anuncios del servidor (solo Supabase). */
     suspend fun refrescar() {}
-    // Moderación (se simula con botones de debug; en Supabase, desde el panel).
+    // Moderación de la demo (botones de debug y Revisión). Con Supabase va por ModeracionRepository.
     fun aprobar(id: Int)
     fun rechazar(id: Int, motivo: String)
     /** Con 3 reportes el anuncio vuelve a revisión (con Supabase lo hace la base). */

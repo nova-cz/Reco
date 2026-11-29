@@ -10,6 +10,7 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Ya existe un reporte pendiente de este estudiante sobre lo mismo. */
@@ -25,6 +26,24 @@ class ReporteRepositorySimulado(
     private val correoActual: () -> String?,
     private val alVolverARevision: (productoId: Int) -> Unit
 ) : ReporteRepository {
+
+    /** Motivos de los reportes pendientes de un anuncio (los ve quien modera). */
+    fun motivosDe(productoId: Int): List<String> {
+        val json = almacen.leer()
+        return (0 until json.length()).map { json.getJSONObject(it) }
+            .filter { it.getString("objetivo") == "anuncio:$productoId" }
+            .map { o -> listOf(o.getString("motivo"), o.optString("comentario")).filter { it.isNotBlank() }.joinToString(": ") }
+    }
+
+    /** El anuncio ya se revisó: sus reportes dejan de contar. */
+    fun resolver(productoId: Int) {
+        val json = almacen.leer()
+        val quedan = JSONArray()
+        (0 until json.length()).map { json.getJSONObject(it) }
+            .filter { it.getString("objetivo") != "anuncio:$productoId" }
+            .forEach { quedan.put(it) }
+        almacen.guardar(quedan)
+    }
 
     override suspend fun reportar(reporte: Reporte): Result<Unit> {
         val correo = correoActual() ?: return Result.failure(IllegalStateException("sesion"))

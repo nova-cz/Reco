@@ -96,6 +96,11 @@
         tools:layout="@layout/fragment_datos_cobro" />
 
     <fragment
+        android:id="@+id/revision"
+        android:name="com.fcc.reco.ui.comun.RevisionFragment"
+        tools:layout="@layout/fragment_revision" />
+
+    <fragment
         android:id="@+id/perfilPublico"
         android:name="com.fcc.reco.ui.comun.PerfilPublicoFragment"
         tools:layout="@layout/fragment_perfil_publico" />

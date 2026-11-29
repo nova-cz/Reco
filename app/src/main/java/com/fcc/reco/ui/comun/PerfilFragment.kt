@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
+import com.fcc.reco.data.Repositorios
 import com.fcc.reco.databinding.FragmentPerfilBinding
 import com.fcc.reco.databinding.ItemAnuncioPanelBinding
 import com.fcc.reco.databinding.ItemMenuPerfilBinding
@@ -101,6 +102,9 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
                 val resumen = if (puntos.size > 1) getString(R.string.perfil_puntos_varios, puntos.size) else puntos.firstOrNull()
                 add(Fila(R.drawable.ic_ubicacion, getString(R.string.perfil_puntos), resumen) { nav.irA(R.id.puntosEntrega) })
                 add(Fila(R.drawable.ic_tarjeta, getString(R.string.perfil_cobro), getString(R.string.perfil_clabe, v.clabe.takeLast(4))) { nav.irA(R.id.datosCobro) })
+            }
+            if (Repositorios.moderacion.esModerador) {
+                add(Fila(R.drawable.ic_verificado, getString(R.string.revision_titulo), null) { nav.irA(R.id.revision) })
             }
             add(Fila(R.drawable.ic_perfil, getString(R.string.perfil_mis_datos), getString(R.string.perfil_mis_datos_valor)) { nav.irA(R.id.misDatos) })
             add(Fila(R.drawable.ic_info, getString(R.string.perfil_ayuda), null) { mostrarReglas() })
