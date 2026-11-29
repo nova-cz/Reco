@@ -1,0 +1,20 @@
+[
+ {
+  "archivo": "1.jpg",
+  "titulo": "File:Macbook Pro 13\" M1 2020.jpg",
+  "autor": "DYVER",
+  "licencia": "CC BY-SA 4.0",
+  "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:Macbook_Pro_13%22_M1_2020.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ },
+ {
+  "archivo": "2.jpg",
+  "titulo": "File:MacBook Pro 13 (M1, 2020).jpg",
+  "autor": "Yagya Parihar",
+  "licencia": "CC BY-SA 4.0",
+  "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:MacBook_Pro_13_(M1,_2020).jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ }
+]

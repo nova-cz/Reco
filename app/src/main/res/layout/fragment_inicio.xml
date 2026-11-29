@@ -204,7 +204,8 @@
                 android:layout_width="112dp"
                 android:layout_height="112dp"
                 android:layout_marginStart="12dp"
-                android:background="@drawable/bg_foto_placeholder">
+                android:background="@drawable/bg_foto_placeholder"
+                android:clipToOutline="true">
 
                 <ImageView
                     android:id="@+id/destacado_icono"

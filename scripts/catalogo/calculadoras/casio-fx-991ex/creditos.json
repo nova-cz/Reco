@@ -1,0 +1,29 @@
+[
+ {
+  "archivo": "1.jpg",
+  "titulo": "File:Fx-991EX.jpg",
+  "autor": "Mortymore",
+  "licencia": "CC BY-SA 4.0",
+  "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:Fx-991EX.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ },
+ {
+  "archivo": "2.jpg",
+  "titulo": "File:Casio fx-991EX Scientific Calculator.jpg",
+  "autor": "David Wheatley",
+  "licencia": "CC0",
+  "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "origen": "https://commons.wikimedia.org/wiki/File:Casio_fx-991EX_Scientific_Calculator.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ },
+ {
+  "archivo": "3.jpg",
+  "titulo": "File:Casio fx-991EX by Ruhan.jpg",
+  "autor": "Ruhan",
+  "licencia": "CC BY 3.0",
+  "licencia_url": "https://creativecommons.org/licenses/by/3.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:Casio_fx-991EX_by_Ruhan.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ }
+]

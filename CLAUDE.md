@@ -53,11 +53,14 @@ Sin verificación no se puede comprar ni vender (`crear_pedido` y `activar_vende
 
 `data/Repositorios.kt` elige las implementaciones al iniciar la app:
 
-- **Simulados** (JSON internos en `filesDir`): **es el modo por defecto** (la demo). No necesita red ni llaves.
+- **Simulados** (JSON internos en `filesDir`): **es el modo por defecto** (la demo). No necesita red ni llaves. El catálogo (48 equipos, 90 fotos y 4 vendedores) viaja en `app/src/main/assets/catalogo/`, lo genera `scripts/seed_catalogo.py` y lo lee `data/CatalogoAssets.kt`; sus ids van de 101 en adelante y los anuncios del usuario desde 1000.
 - **Supabase**: cuenta y perfil, verificación, catálogo con fotos, favoritos, pedidos, reseñas y los anuncios del vendedor. Se activa con el switch de debug y requiere las llaves en `local.properties`.
 - **Switch de debug**: en la Bienvenida, solo en builds debug, el texto "DEBUG · Datos: ..." alterna entre ambos y cierra la sesión. La elección se recuerda; una instalación limpia arranca en simulados.
 - **Anuncios del vendedor** (Mis ventas, Publicar): con Supabase se leen y escriben en `productos` y `fotos`. Los **borradores** se quedan en el teléfono (JSON local, con rutas de archivo); al **enviar a revisión** se suben las fotos a Storage en `fotos/<vendedor_id>/<anuncio_id>/<n>.jpg` y se crea el anuncio (`AnuncioRepositorySupabase`). Corregir un rechazado actualiza el mismo anuncio y reemplaza sus fotos. Mis ventas muestra los estados En revisión, Publicado, Rechazado y Vendido. Con datos simulados todo sigue como antes (JSON local, botones de moderación en debug).
 - **Publicar 2 · Fotos**: de 2 a 8 fotos desde la galería (Photo Picker) o la cámara; ◀ ▶ reordenan, ★ marca la portada (la primera) y cada foto se reduce a máx. 1280 px en JPG antes de subirla. La cámara usa un `FileProvider` y no pide permisos.
+- **Fotos en pantalla** (`ui/comun/FotoExt.kt`): llenan el recuadro recortando al centro, salvo que su proporción sea muy distinta (calculadoras o celulares verticales): entonces se ven completas.
+- **Descripción** del Detalle: la que escribió el vendedor más "Incluye ..."; los anuncios sin descripción usan el texto según el grado.
+- **Créditos de fotos**: Cuenta → Ayuda y reglas → "Créditos de fotos" (autor, licencia y enlace al original; lee `assets/catalogo/creditos.json`).
 - **Preguntas rápidas** del Detalle: con Supabase usan las respuestas del vendedor (`donde_entregas`, `horario`, `acepta_tarjeta`, que se llenan al unirse como vendedor); sin esos datos, o con datos simulados, usan la plantilla.
 
 Las pantallas leen los repositorios de forma síncrona, así que en modo Supabase se **precargan** antes de abrir la app (`Repositorios.precargar()`, desde `AccesoViewModel`/`AccesoActivity`). Los ids son `Int` en la app y UUID en Supabase: `data/remote/IdMapa.kt` los traduce. Favoritos, confirmar entrega y calificar se actualizan en pantalla al instante y se guardan en segundo plano.
@@ -73,9 +76,11 @@ app/src/main/java/com/fcc/reco/data/
 supabase/
   config.toml                # solo declara lo que se empuja (confirmación de correo desactivada)
   migrations/                # esquema (init), seguridad del IMEI y vista resenas_publicas
-  seed.sql                   # generado por scripts/seed_dummyjson.py
+  seed.sql                   # generado por scripts/seed_catalogo.py
 scripts/
-  seed_dummyjson.py          # baja productos de DummyJSON, sube fotos a Storage y genera seed.sql
+  catalogo/                  # productos.json (fichas y fotos elegidas) y <categoria>/<slug>/ con fotos y creditos.json
+  descargar_fotos.py         # baja de Wikimedia Commons las fotos elegidas (commons.py filtra licencias)
+  seed_catalogo.py           # genera seed.sql y los assets de la app, y sube las fotos a Storage
   seed_base.sql              # catálogos base (universidad, puntos, modelos, IMEI bloqueados)
 ```
 
@@ -86,9 +91,11 @@ scripts/
 ## Backend (Supabase)
 
 - Se cambia con migraciones: `supabase migration new <nombre>` y `supabase db push --remote`. La CLI ya está enlazada (`supabase link`).
-- **Datos de prueba**: `python3 scripts/seed_dummyjson.py` (25 productos de DummyJSON, 91 fotos en el bucket público `fotos`, 4 vendedores ficticios de la BUAP con correos `@example.invalid` y bloqueados) y luego `supabase db push --include-seed --remote`. Se puede repetir sin duplicar. **Fotos propias**: pon carpetas en `scripts/fotos_extra/<categoria>/<Marca Modelo>/` (ver su README); el script las comprime, las sube y las agrega como anuncios publicados.
+- **Catálogo de prueba**: 48 equipos (8 por categoría) que sí venden los estudiantes, repartidos entre 4 vendedores ficticios de la BUAP (correos `@example.invalid`, bloqueados), cada uno con su punto de CU. Para cambiarlo: edita `scripts/catalogo/productos.json`, corre `python3 scripts/descargar_fotos.py`, luego `python3 scripts/seed_catalogo.py` y aplica con `supabase db query --remote -f supabase/seed.sql` (pide `--yes` si no puede preguntar). `db push --include-seed` **no** sirve para cambios: solo actualiza el hash del seed. Se puede repetir sin duplicar y no revive anuncios vendidos o pausados. El seed retira el catálogo viejo de DummyJSON (`scripts/catalogo/retirados_dummyjson.json`).
+- **Fotos del catálogo**: solo Wikimedia Commons con CC0, CC BY, CC BY-SA o dominio público, cada una con su crédito; nada de Amazon, Mercado Libre ni Facebook. Los equipos con `generica: true` usan una foto del mismo tipo de equipo, no del modelo exacto.
+- **Fotos propias**: pon carpetas en `scripts/fotos_extra/<categoria>/<Marca Modelo>/` (ver su README); `seed_catalogo.py` las comprime, las sube y las agrega como anuncios publicados (solo en Supabase).
 - **Ojo con la CLI**: `supabase migration new` se cuelga si se encadena con tuberías; córrelo solo, con `</dev/null`, y escribe el archivo aparte. `supabase db query` y `db push` se corren desde la carpeta del repo.
-- **Precios** de prueba: USD × 18 × 0.65, redondeado a centenas.
+- **Precios** de prueba: de usado en MXN, puestos a mano en `productos.json` (siempre entre 30 % y 100 % de la referencia).
 - **Tablas**: universidades, dominios_permitidos, puntos_entrega, modelos, imei_bloqueados, perfiles, productos, fotos (con `es_portada`), favoritos, reportes, pedidos (un pedido = un equipo), calificaciones. No hay carrito. La vista `anuncio_fotos` (anuncio_id, url, orden, es_portada) es otro nombre para `fotos`, con las mismas reglas RLS.
 - **Perfiles de vendedor**: `apodo`, `acerca_de` y las respuestas rápidas `donde_entregas`, `horario`, `acepta_tarjeta`. Los demás ven solo la vista `perfiles_publicos` (sin teléfono ni CLABE).
 - **Funciones** (las llama la app con la sesión del usuario): `verificar_estudiante()`, `activar_vendedor(...)`, `crear_pedido(p_producto, p_punto, p_horario)`, `marcar_entregado(p_pedido)`, `confirmar_entrega(p_pedido)`, `obtener_mi_imei(p_producto)`. El monto y la comisión (13.6 % + $8) los calcula el servidor.
@@ -141,7 +148,9 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 3. Activar el proveedor Azure en Supabase con el client ID y el secret, probar con una cuenta `@alumno.buap.mx` y cargar el `azure_tenant_id`. Si la BUAP exige aprobación del administrador, el plan B (código) pasa a principal y necesita SMTP propio.
 4. Google Sign-In real (Credential Manager), solo si sobra tiempo.
 5. Puntos de entrega reales de CU.
-6. Menores: "Mis datos" y "Puntos de entrega" de Cuenta, foto de perfil, reportar un problema en un pedido.
+6. Fotos: 11 equipos del catálogo solo tienen una foto exacta en Commons y 7 usan una genérica (`generica: true`); se pueden sustituir con fotos propias.
+7. El asistente de publicar (`CatalogoModelos.kt`) sigue con 18 modelos; el catálogo de prueba tiene más.
+8. Menores: "Mis datos" y "Puntos de entrega" de Cuenta, foto de perfil, reportar un problema en un pedido.
 
 ## Fuera de alcance
 

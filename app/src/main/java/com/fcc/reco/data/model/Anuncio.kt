@@ -52,13 +52,7 @@ data class Anuncio(
     /** Lo que ve el comprador en el catálogo. */
     fun comoProducto(esPropio: Boolean): Producto {
         val ficha = CatalogoModelos.buscar(marca, modelo)
-        val tipoEtiqueta = if (categoria == Categoria.AUDIO || categoria == Categoria.CALCULADORAS) "Tipo" else "Procesador"
-        val specs = listOfNotNull(
-            ficha?.procesador?.let { Especificacion(tipoEtiqueta, it) },
-            ram?.let { Especificacion("Memoria", it) },
-            almacenamiento?.let { Especificacion("Almacenamiento", it) },
-            ficha?.pantalla?.let { Especificacion("Pantalla", it) }
-        )
+        val specs = especificacionesDe(categoria, ficha?.procesador, ram, almacenamiento, ficha?.pantalla)
         return Producto(
             id = id, categoria = categoria, marca = marca, modelo = modelo, anio = anio,
             almacenamiento = almacenamiento, ram = ram, color = color, grado = grado, saludBateria = saludBateria,

@@ -23,6 +23,17 @@ data class VendedorResumen(
 
 data class Especificacion(val etiqueta: String, val valor: String)
 
+/** Ficha técnica que se muestra en el Detalle. En audio, gaming y calculadoras el primer dato es el tipo de equipo. */
+fun especificacionesDe(categoria: Categoria, procesador: String?, ram: String?, almacenamiento: String?, pantalla: String?): List<Especificacion> {
+    val sinProcesador = categoria == Categoria.AUDIO || categoria == Categoria.GAMING || categoria == Categoria.CALCULADORAS
+    return listOfNotNull(
+        procesador?.let { Especificacion(if (sinProcesador) "Tipo" else "Procesador", it) },
+        ram?.let { Especificacion("Memoria", it) },
+        almacenamiento?.let { Especificacion("Almacenamiento", it) },
+        pantalla?.let { Especificacion("Pantalla", it) }
+    )
+}
+
 /** Anuncio de un equipo. Cada equipo es pieza única (sin cantidades). */
 data class Producto(
     val id: Int,
@@ -43,10 +54,12 @@ data class Producto(
     val imeiUltimos4: String?,
     val puntoEntrega: String,
     val diasPublicado: Int,
-    /** Fotos reales (rutas internas). Vacío en los productos simulados, que usan el ícono de la categoría. */
+    /** Fotos: URL de Storage, archivo del anuncio o foto incluida en la app. Vacío = ícono de la categoría. */
     val fotos: List<String> = emptyList(),
     /** Anuncio del propio usuario: no puede comprarlo. */
-    val esPropio: Boolean = false
+    val esPropio: Boolean = false,
+    /** Lo que escribió el vendedor (null = texto armado a partir del grado). */
+    val descripcionVendedor: String? = null
 ) {
     /** Título corto para tarjetas: "MacBook Air M1 · 256 GB". */
     val titulo: String get() = if (almacenamiento != null) "$modelo · $almacenamiento" else modelo
@@ -54,7 +67,7 @@ data class Producto(
     val tituloDetalle: String get() = "$modelo · $anio"
 
     val descripcion: String
-        get() = "${grado.etiqueta}: ${descripcionGrado(grado)} Incluye $accesorios. Entrega en $puntoEntrega."
+        get() = descripcionVendedor ?: "${grado.etiqueta}: ${descripcionGrado(grado)} Incluye $accesorios. Entrega en $puntoEntrega."
 
     private fun descripcionGrado(grado: Grado) = when (grado) {
         Grado.A -> "sin marcas visibles y funciona perfecto."

@@ -1,4 +1,4 @@
--- Reco · datos base (catálogos). Los copia scripts/seed_dummyjson.py al inicio de supabase/seed.sql.
+-- Reco · datos base (catálogos). Los copia scripts/seed_catalogo.py al inicio de supabase/seed.sql.
 
 -- La verificación v2 es simulada: solo exige que el correo termine en el dominio de la universidad.
 insert into universidades (nombre, dominio) values ('BUAP', 'alumno.buap.mx') on conflict (dominio) do nothing;
@@ -30,10 +30,10 @@ insert into modelos (categoria, marca, modelo, anio, precio_referencia, almacena
   ('audio',    'Sony',      'WH-CH520',          2023,  1200, '{}', '{}', '{"Negro","Azul","Blanco"}', 'On-ear inalámbricos', null),
   ('audio',    'JBL',       'Tune 510BT',        2021,   900, '{}', '{}', '{"Negro","Azul"}', 'On-ear inalámbricos', null),
   ('gaming',   'Nintendo',  'Switch V2',         2019,  5500, '{"32 GB"}', '{}', '{"Neón","Gris"}', 'Consola híbrida', '6.2"'),
-  ('gaming',   'Sony',      'PlayStation 4 Slim',2018,  4500, '{"500 GB","1 TB"}', '{}', '{"Negro"}', 'Consola de sobremesa', null),
-  ('gaming',   'Microsoft', 'Xbox Series S',     2021,  6000, '{"512 GB"}', '{}', '{"Blanco"}', 'Consola de sobremesa', null),
-  ('calculadoras', 'Casio', 'fx-991EX ClassWiz', 2020,   600, '{}', '{}', '{"Negro"}', 'Científica', 'Alta resolución'),
-  ('calculadoras', 'Texas Instruments', 'TI-84 Plus', 2018, 1800, '{}', '{}', '{"Azul","Negro"}', 'Graficadora', '128 × 64 px'),
+  ('gaming',   'Sony',      'PlayStation 4 Slim',2016,  4500, '{"500 GB","1 TB"}', '{}', '{"Negro"}', 'Consola de sobremesa', null),
+  ('gaming',   'Microsoft', 'Xbox Series S',     2020,  6000, '{"512 GB"}', '{}', '{"Blanco"}', 'Consola de sobremesa', null),
+  ('calculadoras', 'Casio', 'fx-991EX ClassWiz', 2015,   600, '{}', '{}', '{"Negro"}', 'Científica', 'Alta resolución'),
+  ('calculadoras', 'Texas Instruments', 'TI-84 Plus', 2004, 1800, '{}', '{}', '{"Azul","Negro"}', 'Graficadora', '96 × 64 px'),
   ('calculadoras', 'HP',    'Prime G2',          2018,  3000, '{}', '{}', '{"Negro"}', 'Graficadora', '320 × 240 px')
 on conflict (marca, modelo) do nothing;
 

@@ -76,6 +76,11 @@
         tools:layout="@layout/fragment_perfil" />
 
     <fragment
+        android:id="@+id/creditosFotos"
+        android:name="com.fcc.reco.ui.comun.CreditosFotosFragment"
+        tools:layout="@layout/fragment_creditos_fotos" />
+
+    <fragment
         android:id="@+id/perfilPublico"
         android:name="com.fcc.reco.ui.comun.PerfilPublicoFragment"
         tools:layout="@layout/fragment_perfil_publico" />

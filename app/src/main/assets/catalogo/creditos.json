@@ -1,0 +1,830 @@
+[
+ {
+  "producto": "Apple MacBook Air M1",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Jelican9",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Macbook_Air_2020_(M1).jpg"
+   },
+   {
+    "autor": "Wilfredor",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origen": "https://commons.wikimedia.org/wiki/File:MacBook_M1.jpg"
+   },
+   {
+    "autor": "令和しゃちょー",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:MacBook_Air_.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple MacBook Air M2",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "KKPCW（Kyu3）",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:M2_Macbook_Air_Midnight_model_-_1.jpg"
+   },
+   {
+    "autor": "KKPCW（Kyu3）",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:M2_Macbook_Air_Midnight_model_-_2.jpg"
+   },
+   {
+    "autor": "KKPCW（Kyu3）",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Magsafe_3_of_M2_Macbook_Air_Midnight_Model.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple MacBook Pro 13 M1",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "DYVER",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Macbook_Pro_13%22_M1_2020.jpg"
+   },
+   {
+    "autor": "Yagya Parihar",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:MacBook_Pro_13_(M1,_2020).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Lenovo IdeaPad 3 Ryzen 5",
+  "generica": true,
+  "fotos": [
+   {
+    "autor": "MobilGalantsuper1999PS",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Lenovo_IdeaPad_330-14AST_8D15_varian_AMD_A4_Bagian_penutup.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "HP Pavilion 15",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Dienthoaiquangcao62",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:HP_Pavilion_15_cs3095nr.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Dell Inspiron 15",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "ADecentPlayer",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Dell_Inspiron_15_3000_(3505)_Keyboard.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "ASUS VivoBook 15",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "LeopardWin",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origen": "https://commons.wikimedia.org/wiki/File:Asus_Vivobook_15.jpg"
+   },
+   {
+    "autor": "Tosdos0012",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:A_ASUS_VivoBook_on_the_desk.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Acer Aspire 5",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Woofstarcat",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Acer_Aspire_A515-51.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPhone 11",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Ahmadkurdi44",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPhone_11_RED.jpg"
+   },
+   {
+    "autor": "Ahmadkurdi44",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPhone_11_all_color.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPhone 12",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "KKPCW",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPhone_12_-_3.jpg"
+   },
+   {
+    "autor": "KKPCW",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPhone_12_-_2.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPhone 13",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "茅野ふたば",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPhone_13_White_256g.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPhone 14",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "メイド理世",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Back_view_of_iPhone_14_Blue.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Samsung Galaxy S21",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "TGspot.co.il - (Galaxy S21 Review)",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Galaxy_S21_Camera.jpg"
+   },
+   {
+    "autor": "TGspot.co.il - (Galaxy S21 Review)",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Galaxy_S21.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Samsung Galaxy A54",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Hajoon0102",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_A54_5G_(cropped).jpg"
+   },
+   {
+    "autor": "Captainmorlypogi1959",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A54_5G_2023.jpg"
+   },
+   {
+    "autor": "Hajoon0102",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Back_of_the_Samsung_Galaxy_A54_5G.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Xiaomi Redmi Note 12",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Maksdroider",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Redmi_Note_12_back.jpg"
+   },
+   {
+    "autor": "Maksdroider",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Redmi_Note_12_front.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Motorola Moto G84",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "MichalPL",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Motorola_Moto_g84_5g_and_Motorola_Moto_g54_Power_Edition_smartphones_in_Gliwice,_Silesian_Voivodeship,_Poland,_May_2024.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPad 9.ª gen",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Captainmorlypogi1959",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPad_9th_Generation_2024.jpg"
+   },
+   {
+    "autor": "Piscopro",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPad_10.2%E2%80%91inch.png"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPad 10.ª gen",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Wiikiipediia",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Ipadtenthgen.jpg"
+   },
+   {
+    "autor": "Captainmorlypogi1959",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPad_10th_Generation_2024.jpg"
+   },
+   {
+    "autor": "メイド理世",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:About_iPad_(10th_generation).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPad Air 4",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "KKPCW",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPad_Air_4th_generation_-_4.jpg"
+   },
+   {
+    "autor": "KKPCW",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPad_Air_(4th_generation)_and_Magic_Keyboard_-_1.jpg"
+   },
+   {
+    "autor": "KKPCW",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPad_Air_4th_generation_-_3.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple iPad mini 6",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Theknine2",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:IPad_Mini_6_in_hand.jpg"
+   },
+   {
+    "autor": "メイド理世",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:About_iPad_Mini_(6th_generation).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Samsung Galaxy Tab A8",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "PaulGorduiz106",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Tab_A8_(09-09-2022).jpg"
+   },
+   {
+    "autor": "Hajoon0102",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Tab_A8.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Samsung Galaxy Tab S6 Lite",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Hajoon0102",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Tab_S6_Lite.jpg"
+   },
+   {
+    "autor": "Hajoon0102",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Front_of_the_Samsung_Galaxy_Tab_S6_Lite.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Xiaomi Pad 6",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Myrat",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origen": "https://commons.wikimedia.org/wiki/File:Xiaomi_Pad_6_display.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Lenovo Tab M10 FHD Plus",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Gpkp",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Lenovo_Tab_M10_FHD_Plus_(2026).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple AirPods 2",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Korsaeken",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Airpods2.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Apple AirPods Pro",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "aconcagua",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_case.jpg"
+   },
+   {
+    "autor": "aconcagua",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_1.jpg"
+   },
+   {
+    "autor": "Jackienyyy",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origen": "https://commons.wikimedia.org/wiki/File:AirPod_pro.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Samsung Galaxy Buds2",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Hajoon0102",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Buds2.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Sony WH-1000XM4",
+  "generica": true,
+  "fotos": [
+   {
+    "autor": "www.digitalpush.net",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "JBL Flip 5",
+  "generica": true,
+  "fotos": [
+   {
+    "autor": "Ssu",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:JBL_speaker,_2021.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "JBL Tune 510BT",
+  "generica": true,
+  "fotos": [
+   {
+    "autor": "MIKI Yoshihito from Sapporo City,Hokkaido., JAPAN",
+    "licencia": "CC BY 2.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:JBL_LIVE_650_BTNC_(Over-Ear_Noise_Cancelling_Headphone)._(51127342181).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Beats Studio3 Wireless",
+  "generica": true,
+  "fotos": [
+   {
+    "autor": "bfishadow from Beijing, China",
+    "licencia": "CC BY 2.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Beats_Studio_by_Dr._Dre_(6240025176).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Bose QuietComfort 45",
+  "generica": true,
+  "fotos": [
+   {
+    "autor": "Carsonjp21",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Bose_QuietComfort_35_II_Wireless_Headphones.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Nintendo Switch",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Evan-Amos",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:Nintendo-Switch-wJoyCons-BlRd-Standing-FL.jpg"
+   },
+   {
+    "autor": "Evan-Amos",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:Nintendo-Switch-Console-Docked-wJoyConRB.jpg"
+   },
+   {
+    "autor": "Evan-Amos",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:Nintendo-Switch-JoyCon-Grip-FL.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Nintendo Switch OLED",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "PantheraLeo1359531",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_%E2%80%93_OLED-Modell,_Konsole_und_Dock_20230506.png"
+   },
+   {
+    "autor": "PantheraLeo1359531",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Nintendo-Switch-OLED-Docked.jpg"
+   },
+   {
+    "autor": "Kyu3a",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Nintendo_Switch_OLED_Model_-_1.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Sony PlayStation 4",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Evan-Amos",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:PS4-Console-wDS4.jpg"
+   },
+   {
+    "autor": "Evan-Amos",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:Sony-PlayStation-4-PS4-Console-FL.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Sony PlayStation 5",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Osh33m",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:PlayStation_5_and_DualSense_(2).jpg"
+   },
+   {
+    "autor": "Soberian (this retouched file) Osh33m (original photograph)",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:PlayStation_5_and_DualSense_with_transparent_background.png"
+   }
+  ]
+ },
+ {
+  "producto": "Microsoft Xbox Series S",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "AsmodeanUnderscore",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Xbox_Series_S_with_controller.jpg"
+   },
+   {
+    "autor": "AsmodeanUnderscore",
+    "licencia": "CC BY 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Xbox_Series_S_with_controller_(transparent_background).png"
+   },
+   {
+    "autor": "茅野ふたば",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Xbox_Series_S_(July_8,_2026).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Sony DualSense",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Xephuwu",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:KontrolerDualSense.jpg"
+   },
+   {
+    "autor": "Alex Cochrane",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Playstation_DualSense_Controller.png"
+   }
+  ]
+ },
+ {
+  "producto": "Microsoft Control inalámbrico Xbox One",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Evan-Amos",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:Microsoft-Xbox-One-controller.jpg"
+   },
+   {
+    "autor": "Kent Madsen",
+    "licencia": "CC BY-SA 2.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Black_Xbox_One_X_wireless_controller,_3.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Valve Steam Deck",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Liam Dawe/GamingOnLinux",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Steam_Deck_(front).jpg"
+   },
+   {
+    "autor": "Riiga",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:JOSM_on_the_Steam_Deck.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Casio fx-991LA CW",
+  "generica": true,
+  "fotos": [
+   {
+    "autor": "AST14",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Casio_fx-991CW.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Casio fx-991EX ClassWiz",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Mortymore",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Fx-991EX.jpg"
+   },
+   {
+    "autor": "David Wheatley",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origen": "https://commons.wikimedia.org/wiki/File:Casio_fx-991EX_Scientific_Calculator.jpg"
+   },
+   {
+    "autor": "Ruhan",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Casio_fx-991EX_by_Ruhan.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Casio fx-570ES Plus",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Theodoreianmo2",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Fx-570es_plus-1.jpg"
+   },
+   {
+    "autor": "Theodoreianmo2",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:Fx-570es_plus-2.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Casio fx-82MS",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Ken123 at Dutch Wikipedia ( Original text: Kenny (ken123) )",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:Casio_fx-82MS.jpg"
+   },
+   {
+    "autor": "Wj32",
+    "licencia": "Public domain",
+    "licenciaUrl": "",
+    "origen": "https://commons.wikimedia.org/wiki/File:Casio_FX-82MS_2.jpg"
+   },
+   {
+    "autor": "Nbfreeh",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:%E5%8D%A1%E8%A5%BF%E6%AC%A7fx-82ms.JPG"
+   }
+  ]
+ },
+ {
+  "producto": "Texas Instruments TI-84 Plus",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Kevauto",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:TI-84_Plus_front.jpg"
+   },
+   {
+    "autor": "Asimzb",
+    "licencia": "CC BY 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by/3.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:TI-84_Plus_graphing.jpg"
+   },
+   {
+    "autor": "F ASTILY",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:TI-84_Plus_3_2019-01-27.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Texas Instruments TI-Nspire CX",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "Joerg Woerner",
+    "licencia": "CC BY-SA 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:TI-nspire_CX.jpg"
+   },
+   {
+    "autor": "Joerg Woerner",
+    "licencia": "CC BY-SA 3.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:TI-nspire_CX_CAS.jpg"
+   }
+  ]
+ },
+ {
+  "producto": "HP Prime G2",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "ITEagle Europe - Sebastiaan Broekhoven",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:HP_Prime_Graphing_Calculator_G2_(with_slide_cover)_-_front_view_(display_on).jpg"
+   },
+   {
+    "autor": "ITEagle Europe - Sebastiaan Broekhoven",
+    "licencia": "CC BY-SA 4.0",
+    "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origen": "https://commons.wikimedia.org/wiki/File:HP_Prime_Graphing_Calculator_G2_(with_slide_cover)_-_front_view_(with_slide_cover).jpg"
+   }
+  ]
+ },
+ {
+  "producto": "Casio fx-9860GIII",
+  "generica": false,
+  "fotos": [
+   {
+    "autor": "起司狗",
+    "licencia": "CC0",
+    "licenciaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origen": "https://commons.wikimedia.org/wiki/File:Casio_FX-9860G3.jpg"
+   }
+  ]
+ }
+]

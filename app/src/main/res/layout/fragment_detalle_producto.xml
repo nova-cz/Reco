@@ -124,6 +124,15 @@
                 app:chipSpacingHorizontal="8dp"
                 app:chipSpacingVertical="8dp" />
 
+            <TextView
+                android:id="@+id/descripcion"
+                style="@style/Reco.Texto.Cuerpo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:lineSpacingMultiplier="1.15"
+                android:textSize="14sp" />
+
             <!-- Vendedor -->
             <LinearLayout
                 android:id="@+id/tarjeta_vendedor"

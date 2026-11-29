@@ -23,6 +23,7 @@ import com.fcc.reco.ui.comun.comoPrecio
 import com.fcc.reco.ui.comun.dp
 import com.fcc.reco.ui.comun.dpF
 import com.fcc.reco.ui.comun.irA
+import com.fcc.reco.ui.comun.mostrarFoto
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -95,7 +96,7 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
         if (destacado != null) {
             b.destacadoTitulo.text = destacado.modelo
             b.destacadoSpecs.text = listOfNotNull(destacado.ram, destacado.almacenamiento).joinToString(" · ")
-            b.destacadoIcono.setImageResource(destacado.categoria.icono)
+            b.destacadoIcono.mostrarFoto(destacado.fotos, destacado.categoria.icono)
             b.destacadoPrecio.text = destacado.precio.comoPrecio()
             b.destacadoCertificado.visibility = if (destacado.certificado) View.VISIBLE else View.GONE
             b.destacadoCertificado.configurar(ChipInsignia.Tipo.CERTIFICADO, getString(R.string.certificado))

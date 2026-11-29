@@ -25,6 +25,7 @@ import com.fcc.reco.ui.comun.iconoInicio
 import com.fcc.reco.ui.comun.irA
 import com.fcc.reco.ui.comun.ponerEstado
 import com.fcc.reco.ui.comun.textoComprador
+import com.fcc.reco.ui.comun.mostrarFoto
 import kotlinx.coroutines.launch
 
 /** Mis compras: pedidos En curso y Completadas (Figma 33:445). */
@@ -80,7 +81,7 @@ class ComprasFragment : Fragment(R.layout.fragment_compras) {
         c.vendedor.text = p.vendedor.nombre
         c.pedido.text = getString(R.string.pedido_codigo_fecha, p.codigo, p.creado.comoFechaCorta())
         c.chipEstado.ponerEstado(getString(p.estado.textoComprador), p.estado.estiloComprador)
-        primero?.let { c.icono.setImageResource(it.categoria.icono) }
+        primero?.let { c.icono.mostrarFoto(it.fotos, it.categoria.icono) }
         c.titulo.text = primero?.titulo.orEmpty()
         if (productos.size > 1) {
             c.masEquipos.text = getString(R.string.pedido_mas_equipos, productos.size - 1)

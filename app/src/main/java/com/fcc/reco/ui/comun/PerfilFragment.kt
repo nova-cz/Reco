@@ -133,6 +133,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
             .setTitle(R.string.perfil_reglas_titulo)
             .setMessage(R.string.perfil_reglas)
             .setPositiveButton(R.string.entendido, null)
+            .setNeutralButton(R.string.creditos_fotos) { _, _ -> findNavController().irA(R.id.creditosFotos) }
             .show()
     }
 }

@@ -88,6 +88,7 @@ object Repositorios {
 
     private fun iniciarSimulado(contexto: Context, anunciosJson: AlmacenJson) {
         listo = true
+        DatosSimulados.cargar(CatalogoAssets.leerCatalogo(contexto.assets.open(CatalogoAssets.CATALOGO).bufferedReader().use { it.readText() }))
         auth = AuthRepositorySimulado(local)
         verificacion = VerificacionRepositorySimulado(local)
         perfil = PerfilRepositorySimulado(local)

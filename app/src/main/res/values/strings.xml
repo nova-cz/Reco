@@ -400,6 +400,12 @@
     <string name="perfil_cobro">Datos de cobro</string>
     <string name="perfil_clabe">CLABE ••• %s</string>
     <string name="perfil_ayuda">Ayuda y reglas</string>
+    <string name="detalle_descripcion">%1$s\nIncluye %2$s.</string>
+    <string name="creditos_fotos">Créditos de fotos</string>
+    <string name="creditos_nota">Fotos de Wikimedia Commons con licencia CC0, CC BY, CC BY-SA o de dominio público. Reco las redujo de tamaño y las comprimió (alguna también está recortada); las versiones adaptadas de fotos CC BY-SA se comparten con la misma licencia.</string>
+    <string name="creditos_generica">Foto ilustrativa del mismo tipo de equipo</string>
+    <string name="creditos_foto">Foto %1$d · %2$s</string>
+    <string name="creditos_ver_original">Ver original</string>
     <string name="perfil_reglas_titulo">Reglas de publicación</string>
     <string name="perfil_reglas">• Solo electrónica que encienda y funcione.\n• Prohibido: bloqueo de iCloud o de cuenta Google, IMEI reportado, réplicas, baterías infladas y equipos para piezas.\n• IMEI de 15 dígitos válido (celulares y tablets) o número de serie.\n• De 2 a 8 fotos reales.\n• Precio entre 30 % y 100 % del precio de referencia; fuera de ese rango pasa a revisión manual.\n• Máximo 3 anuncios activos.\n• Con 3 reportes, el anuncio se oculta y vuelve a revisión.</string>
     <string name="entendido">Entendido</string>

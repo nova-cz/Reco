@@ -63,7 +63,8 @@
         <FrameLayout
             android:layout_width="64dp"
             android:layout_height="64dp"
-            android:background="@drawable/bg_foto_placeholder">
+            android:background="@drawable/bg_foto_placeholder"
+            android:clipToOutline="true">
 
             <ImageView
                 android:id="@+id/icono"

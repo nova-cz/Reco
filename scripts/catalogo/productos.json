@@ -1,0 +1,1290 @@
+[
+ {
+  "slug": "macbook-air-m1",
+  "categoria": "laptops",
+  "marca": "Apple",
+  "modelo": "MacBook Air M1",
+  "anio": 2020,
+  "referencia": 10500,
+  "procesador": "Apple M1",
+  "pantalla": "13.3\"",
+  "almacenamiento": "256 GB",
+  "ram": "8 GB",
+  "color": "Gris espacial",
+  "grado": "A",
+  "bateria": 89,
+  "precio": 9500,
+  "certificado": true,
+  "accesorios": [
+   "Cargador original",
+   "Funda"
+  ],
+  "descripcion": "La usé para la carrera y siempre con funda. Aguanta todo el día de clases sin cargador.",
+  "generica": false,
+  "fotos": [
+   "File:Macbook Air 2020 (M1).jpg",
+   "File:MacBook M1.jpg",
+   "File:MacBook Air .jpg"
+  ]
+ },
+ {
+  "slug": "macbook-air-m2",
+  "categoria": "laptops",
+  "marca": "Apple",
+  "modelo": "MacBook Air M2",
+  "anio": 2022,
+  "referencia": 19000,
+  "procesador": "Apple M2",
+  "pantalla": "13.6\"",
+  "almacenamiento": "256 GB",
+  "ram": "8 GB",
+  "color": "Medianoche",
+  "grado": "A",
+  "bateria": 93,
+  "precio": 14500,
+  "certificado": true,
+  "accesorios": [
+   "Cargador original",
+   "Caja original"
+  ],
+  "descripcion": "Tiene un año de uso, como nueva. La vendo porque en mi servicio me dieron equipo.",
+  "generica": false,
+  "fotos": [
+   "File:M2 Macbook Air Midnight model - 1.jpg",
+   "File:M2 Macbook Air Midnight model - 2.jpg",
+   "File:Magsafe 3 of M2 Macbook Air Midnight Model.jpg"
+  ]
+ },
+ {
+  "slug": "macbook-pro-13-m1",
+  "categoria": "laptops",
+  "marca": "Apple",
+  "modelo": "MacBook Pro 13 M1",
+  "anio": 2020,
+  "referencia": 15000,
+  "procesador": "Apple M1",
+  "pantalla": "13.3\"",
+  "almacenamiento": "256 GB",
+  "ram": "8 GB",
+  "color": "Gris espacial",
+  "grado": "B",
+  "bateria": 85,
+  "precio": 11900,
+  "certificado": false,
+  "accesorios": [
+   "Cargador original"
+  ],
+  "descripcion": "Corre Xcode y Android Studio sin problema. Un par de marcas leves en la tapa.",
+  "generica": false,
+  "fotos": [
+   "File:Macbook Pro 13\" M1 2020.jpg",
+   "File:MacBook Pro 13 (M1, 2020).jpg"
+  ]
+ },
+ {
+  "slug": "lenovo-ideapad-3",
+  "categoria": "laptops",
+  "marca": "Lenovo",
+  "modelo": "IdeaPad 3 Ryzen 5",
+  "anio": 2022,
+  "referencia": 7500,
+  "procesador": "Ryzen 5 5500U",
+  "pantalla": "15.6\"",
+  "almacenamiento": "512 GB",
+  "ram": "8 GB",
+  "color": "Plata",
+  "grado": "B",
+  "bateria": 82,
+  "precio": 6200,
+  "certificado": false,
+  "accesorios": [
+   "Cargador"
+  ],
+  "descripcion": "Buena para programar y tareas. Recién formateada, con Windows 11.",
+  "generica": true,
+  "fotos": [
+   "File:Lenovo IdeaPad 330-14AST 8D15 varian AMD A4 Bagian penutup.jpg"
+  ]
+ },
+ {
+  "slug": "hp-pavilion-15",
+  "categoria": "laptops",
+  "marca": "HP",
+  "modelo": "Pavilion 15",
+  "anio": 2020,
+  "referencia": 10500,
+  "procesador": "Core i5-1035G1",
+  "pantalla": "15.6\"",
+  "almacenamiento": "512 GB",
+  "ram": "8 GB",
+  "color": "Plata",
+  "grado": "A",
+  "bateria": 86,
+  "precio": 7200,
+  "certificado": true,
+  "accesorios": [
+   "Cargador",
+   "Mouse"
+  ],
+  "descripcion": "La usé poco, casi siempre en casa. Teclado numérico y pantalla de 15.6 pulgadas.",
+  "generica": false,
+  "fotos": [
+   "File:HP Pavilion 15 cs3095nr.jpg"
+  ]
+ },
+ {
+  "slug": "dell-inspiron-15",
+  "categoria": "laptops",
+  "marca": "Dell",
+  "modelo": "Inspiron 15",
+  "anio": 2020,
+  "referencia": 9500,
+  "procesador": "Ryzen 5 3450U",
+  "pantalla": "15.6\"",
+  "almacenamiento": "256 GB",
+  "ram": "8 GB",
+  "color": "Negro",
+  "grado": "B",
+  "bateria": 78,
+  "precio": 5900,
+  "certificado": false,
+  "accesorios": [
+   "Cargador"
+  ],
+  "descripcion": "Es la serie 3000. Cumple perfecto para Office, clases en línea y programar; la batería dura unas 4 horas.",
+  "generica": false,
+  "fotos": [
+   "File:Dell Inspiron 15 3000 (3505) Keyboard.jpg"
+  ]
+ },
+ {
+  "slug": "asus-vivobook-15",
+  "categoria": "laptops",
+  "marca": "ASUS",
+  "modelo": "VivoBook 15",
+  "anio": 2022,
+  "referencia": 11500,
+  "procesador": "Core i5-1235U",
+  "pantalla": "15.6\"",
+  "almacenamiento": "512 GB",
+  "ram": "8 GB",
+  "color": "Gris",
+  "grado": "B",
+  "bateria": 84,
+  "precio": 7600,
+  "certificado": false,
+  "accesorios": [
+   "Cargador",
+   "Funda"
+  ],
+  "descripcion": "Ligera para llevarla a la facu. Solo tiene rayitas leves abajo.",
+  "generica": false,
+  "fotos": [
+   "File:Asus Vivobook 15.jpg",
+   "File:A ASUS VivoBook on the desk.jpg"
+  ]
+ },
+ {
+  "slug": "acer-aspire-5",
+  "categoria": "laptops",
+  "marca": "Acer",
+  "modelo": "Aspire 5",
+  "anio": 2018,
+  "referencia": 8000,
+  "procesador": "Core i5-8250U",
+  "pantalla": "15.6\"",
+  "almacenamiento": "256 GB",
+  "ram": "8 GB",
+  "color": "Negro",
+  "grado": "C",
+  "bateria": 72,
+  "precio": 4200,
+  "certificado": false,
+  "accesorios": [
+   "Cargador"
+  ],
+  "descripcion": "Tiene rayones en la tapa, pero funciona al cien. Ideal si buscas algo barato para la carrera.",
+  "generica": false,
+  "fotos": [
+   "File:Acer Aspire A515-51.jpg"
+  ]
+ },
+ {
+  "slug": "iphone-11",
+  "categoria": "celulares",
+  "marca": "Apple",
+  "modelo": "iPhone 11",
+  "anio": 2019,
+  "referencia": 7000,
+  "procesador": "A13 Bionic",
+  "pantalla": "6.1\"",
+  "almacenamiento": "64 GB",
+  "ram": "4 GB",
+  "color": "Rojo",
+  "grado": "B",
+  "bateria": 81,
+  "precio": 3800,
+  "certificado": false,
+  "accesorios": [
+   "Cable",
+   "Funda"
+  ],
+  "descripcion": "Siempre con mica y funda. Face ID y cámaras funcionan bien, sin cuentas iCloud.",
+  "generica": false,
+  "fotos": [
+   "File:IPhone 11 RED.jpg",
+   "File:IPhone 11 all color.jpg"
+  ]
+ },
+ {
+  "slug": "iphone-12",
+  "categoria": "celulares",
+  "marca": "Apple",
+  "modelo": "iPhone 12",
+  "anio": 2020,
+  "referencia": 10000,
+  "procesador": "A14 Bionic",
+  "pantalla": "6.1\"",
+  "almacenamiento": "128 GB",
+  "ram": "4 GB",
+  "color": "Azul",
+  "grado": "A",
+  "bateria": 87,
+  "precio": 5800,
+  "certificado": true,
+  "accesorios": [
+   "Cable",
+   "Caja original"
+  ],
+  "descripcion": "Muy cuidado, pantalla sin un solo rayón. Libre para cualquier compañía.",
+  "generica": false,
+  "fotos": [
+   "File:IPhone 12 - 3.jpg",
+   "File:IPhone 12 - 2.jpg"
+  ]
+ },
+ {
+  "slug": "iphone-13",
+  "categoria": "celulares",
+  "marca": "Apple",
+  "modelo": "iPhone 13",
+  "anio": 2021,
+  "referencia": 12500,
+  "procesador": "A15 Bionic",
+  "pantalla": "6.1\"",
+  "almacenamiento": "256 GB",
+  "ram": "4 GB",
+  "color": "Blanco",
+  "grado": "A",
+  "bateria": 88,
+  "precio": 8600,
+  "certificado": true,
+  "accesorios": [
+   "Cable",
+   "Caja original",
+   "Funda"
+  ],
+  "descripcion": "Cambié de equipo y este quedó impecable. Incluyo su caja.",
+  "generica": false,
+  "fotos": [
+   "File:IPhone 13 White 256g.jpg"
+  ]
+ },
+ {
+  "slug": "iphone-14",
+  "categoria": "celulares",
+  "marca": "Apple",
+  "modelo": "iPhone 14",
+  "anio": 2022,
+  "referencia": 14000,
+  "procesador": "A15 Bionic",
+  "pantalla": "6.1\"",
+  "almacenamiento": "128 GB",
+  "ram": "6 GB",
+  "color": "Azul",
+  "grado": "A",
+  "bateria": 94,
+  "precio": 9800,
+  "certificado": false,
+  "accesorios": [
+   "Cable",
+   "Caja original"
+  ],
+  "descripcion": "Menos de un año de uso. Batería excelente, se ve como nuevo.",
+  "generica": false,
+  "fotos": [
+   "File:Back view of iPhone 14 Blue.jpg"
+  ]
+ },
+ {
+  "slug": "galaxy-s21",
+  "categoria": "celulares",
+  "marca": "Samsung",
+  "modelo": "Galaxy S21",
+  "anio": 2021,
+  "referencia": 9000,
+  "procesador": "Exynos 2100",
+  "pantalla": "6.2\"",
+  "almacenamiento": "128 GB",
+  "ram": "8 GB",
+  "color": "Violeta",
+  "grado": "B",
+  "bateria": 84,
+  "precio": 4900,
+  "certificado": false,
+  "accesorios": [
+   "Cargador"
+  ],
+  "descripcion": "Excelente cámara y pantalla de 120 Hz. Marquitas leves en el marco.",
+  "generica": false,
+  "fotos": [
+   "File:Galaxy S21 Camera.jpg",
+   "File:Galaxy S21.jpg"
+  ]
+ },
+ {
+  "slug": "galaxy-a54",
+  "categoria": "celulares",
+  "marca": "Samsung",
+  "modelo": "Galaxy A54",
+  "anio": 2023,
+  "referencia": 6500,
+  "procesador": "Exynos 1380",
+  "pantalla": "6.4\"",
+  "almacenamiento": "128 GB",
+  "ram": "8 GB",
+  "color": "Blanco",
+  "grado": "A",
+  "bateria": 92,
+  "precio": 4600,
+  "certificado": false,
+  "accesorios": [
+   "Cargador",
+   "Funda"
+  ],
+  "descripcion": "Lo tengo desde el año pasado, sin detalles. La pila me dura más de un día.",
+  "generica": false,
+  "fotos": [
+   "File:Back of the Samsung Galaxy A54 5G (cropped).jpg",
+   "File:Samsung Galaxy A54 5G 2023.jpg",
+   "File:Back of the Samsung Galaxy A54 5G.jpg"
+  ]
+ },
+ {
+  "slug": "redmi-note-12",
+  "categoria": "celulares",
+  "marca": "Xiaomi",
+  "modelo": "Redmi Note 12",
+  "anio": 2023,
+  "referencia": 4000,
+  "procesador": "Snapdragon 685",
+  "pantalla": "6.67\"",
+  "almacenamiento": "128 GB",
+  "ram": "6 GB",
+  "color": "Azul",
+  "grado": "B",
+  "bateria": 90,
+  "precio": 2500,
+  "certificado": false,
+  "accesorios": [
+   "Cargador",
+   "Funda"
+  ],
+  "descripcion": "Buen celular para el diario. Pantalla AMOLED y carga rápida.",
+  "generica": false,
+  "fotos": [
+   "File:Redmi Note 12 back.jpg",
+   "File:Redmi Note 12 front.jpg"
+  ]
+ },
+ {
+  "slug": "moto-g84",
+  "categoria": "celulares",
+  "marca": "Motorola",
+  "modelo": "Moto G84",
+  "anio": 2023,
+  "referencia": 6000,
+  "procesador": "Snapdragon 695",
+  "pantalla": "6.55\"",
+  "almacenamiento": "256 GB",
+  "ram": "12 GB",
+  "color": "Magenta",
+  "grado": "A",
+  "bateria": 95,
+  "precio": 3600,
+  "certificado": false,
+  "accesorios": [
+   "Cargador",
+   "Funda",
+   "Caja original"
+  ],
+  "descripcion": "Casi nuevo, lo usé como segundo teléfono unos meses.",
+  "generica": false,
+  "fotos": [
+   {
+    "titulo": "File:Motorola Moto g84 5g and Motorola Moto g54 Power Edition smartphones in Gliwice, Silesian Voivodeship, Poland, May 2024.jpg",
+    "recorte": [
+     0.0,
+     0.07,
+     0.272,
+     0.74
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "ipad-9",
+  "categoria": "tablets",
+  "marca": "Apple",
+  "modelo": "iPad 9.ª gen",
+  "anio": 2021,
+  "referencia": 6500,
+  "procesador": "A13 Bionic",
+  "pantalla": "10.2\"",
+  "almacenamiento": "64 GB",
+  "ram": "3 GB",
+  "color": "Gris espacial",
+  "grado": "A",
+  "bateria": 90,
+  "precio": 4400,
+  "certificado": true,
+  "accesorios": [
+   "Cargador",
+   "Funda"
+  ],
+  "descripcion": "La ocupé para tomar apuntes. Sin rayones y con su funda.",
+  "generica": false,
+  "fotos": [
+   "File:IPad 9th Generation 2024.jpg",
+   "File:IPad 10.2‑inch.png"
+  ]
+ },
+ {
+  "slug": "ipad-10",
+  "categoria": "tablets",
+  "marca": "Apple",
+  "modelo": "iPad 10.ª gen",
+  "anio": 2022,
+  "referencia": 8500,
+  "procesador": "A14 Bionic",
+  "pantalla": "10.9\"",
+  "almacenamiento": "64 GB",
+  "ram": "4 GB",
+  "color": "Rosa",
+  "grado": "A",
+  "bateria": 93,
+  "precio": 6200,
+  "certificado": false,
+  "accesorios": [
+   "Cargador",
+   "Cable USB-C"
+  ],
+  "descripcion": "Como nueva, la compré hace poco y casi no la uso.",
+  "generica": false,
+  "fotos": [
+   "File:Ipadtenthgen.jpg",
+   "File:IPad 10th Generation 2024.jpg",
+   "File:About iPad (10th generation).jpg"
+  ]
+ },
+ {
+  "slug": "ipad-air-4",
+  "categoria": "tablets",
+  "marca": "Apple",
+  "modelo": "iPad Air 4",
+  "anio": 2020,
+  "referencia": 10500,
+  "procesador": "A14 Bionic",
+  "pantalla": "10.9\"",
+  "almacenamiento": "64 GB",
+  "ram": "4 GB",
+  "color": "Azul cielo",
+  "grado": "A",
+  "bateria": 86,
+  "precio": 6900,
+  "certificado": true,
+  "accesorios": [
+   "Cargador",
+   "Funda"
+  ],
+  "descripcion": "Va perfecta para dibujar y leer PDF. Compatible con Apple Pencil 2.",
+  "generica": false,
+  "fotos": [
+   "File:IPad Air 4th generation - 4.jpg",
+   "File:IPad Air (4th generation) and Magic Keyboard - 1.jpg",
+   "File:IPad Air 4th generation - 3.jpg"
+  ]
+ },
+ {
+  "slug": "ipad-mini-6",
+  "categoria": "tablets",
+  "marca": "Apple",
+  "modelo": "iPad mini 6",
+  "anio": 2021,
+  "referencia": 10500,
+  "procesador": "A15 Bionic",
+  "pantalla": "8.3\"",
+  "almacenamiento": "64 GB",
+  "ram": "4 GB",
+  "color": "Gris espacial",
+  "grado": "B",
+  "bateria": 85,
+  "precio": 7200,
+  "certificado": false,
+  "accesorios": [
+   "Cargador"
+  ],
+  "descripcion": "Cabe en cualquier mochila. Marcas mínimas en la parte de atrás.",
+  "generica": false,
+  "fotos": [
+   "File:IPad Mini 6 in hand.jpg",
+   "File:About iPad Mini (6th generation).jpg"
+  ]
+ },
+ {
+  "slug": "galaxy-tab-a8",
+  "categoria": "tablets",
+  "marca": "Samsung",
+  "modelo": "Galaxy Tab A8",
+  "anio": 2022,
+  "referencia": 4000,
+  "procesador": "Unisoc T618",
+  "pantalla": "10.5\"",
+  "almacenamiento": "64 GB",
+  "ram": "4 GB",
+  "color": "Gris",
+  "grado": "B",
+  "bateria": 85,
+  "precio": 2600,
+  "certificado": false,
+  "accesorios": [
+   "Cargador"
+  ],
+  "descripcion": "Para clases, series y apuntes va muy bien.",
+  "generica": false,
+  "fotos": [
+   "File:Samsung Galaxy Tab A8 (09-09-2022).jpg",
+   "File:Samsung Galaxy Tab A8.jpg"
+  ]
+ },
+ {
+  "slug": "galaxy-tab-s6-lite",
+  "categoria": "tablets",
+  "marca": "Samsung",
+  "modelo": "Galaxy Tab S6 Lite",
+  "anio": 2020,
+  "referencia": 6500,
+  "procesador": "Exynos 9611",
+  "pantalla": "10.4\"",
+  "almacenamiento": "64 GB",
+  "ram": "4 GB",
+  "color": "Gris",
+  "grado": "B",
+  "bateria": 80,
+  "precio": 3700,
+  "certificado": false,
+  "accesorios": [
+   "Cargador",
+   "S Pen"
+  ],
+  "descripcion": "Incluye el S Pen, buenísima para escribir apuntes a mano.",
+  "generica": false,
+  "fotos": [
+   "File:Samsung Galaxy Tab S6 Lite.jpg",
+   "File:Front of the Samsung Galaxy Tab S6 Lite.jpg"
+  ]
+ },
+ {
+  "slug": "xiaomi-pad-6",
+  "categoria": "tablets",
+  "marca": "Xiaomi",
+  "modelo": "Pad 6",
+  "anio": 2023,
+  "referencia": 7500,
+  "procesador": "Snapdragon 870",
+  "pantalla": "11\"",
+  "almacenamiento": "128 GB",
+  "ram": "6 GB",
+  "color": "Negro",
+  "grado": "A",
+  "bateria": 94,
+  "precio": 5100,
+  "certificado": false,
+  "accesorios": [
+   "Cargador",
+   "Funda"
+  ],
+  "descripcion": "Pantalla de 144 Hz y muy fluida. La vendo porque casi no la saco.",
+  "generica": false,
+  "fotos": [
+   "File:Xiaomi Pad 6 display.jpg"
+  ]
+ },
+ {
+  "slug": "lenovo-tab-m10",
+  "categoria": "tablets",
+  "marca": "Lenovo",
+  "modelo": "Tab M10 FHD Plus",
+  "anio": 2020,
+  "referencia": 3500,
+  "procesador": "Helio P22T",
+  "pantalla": "10.3\"",
+  "almacenamiento": "64 GB",
+  "ram": "4 GB",
+  "color": "Gris",
+  "grado": "C",
+  "bateria": 74,
+  "precio": 1900,
+  "certificado": false,
+  "accesorios": [
+   "Cargador"
+  ],
+  "descripcion": "Tiene rayones, pero sirve bien para leer y ver videos.",
+  "generica": false,
+  "fotos": [
+   "File:Lenovo Tab M10 FHD Plus (2026).jpg"
+  ]
+ },
+ {
+  "slug": "airpods-2",
+  "categoria": "audio",
+  "marca": "Apple",
+  "modelo": "AirPods 2",
+  "anio": 2019,
+  "referencia": 2600,
+  "procesador": "In-ear inalámbricos",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Blanco",
+  "grado": "B",
+  "bateria": 80,
+  "precio": 1100,
+  "certificado": false,
+  "accesorios": [
+   "Estuche de carga",
+   "Cable"
+  ],
+  "descripcion": "Originales, limpios y desinfectados. El estuche tiene rayitas.",
+  "generica": false,
+  "fotos": [
+   "File:Airpods2.jpg"
+  ]
+ },
+ {
+  "slug": "airpods-pro",
+  "categoria": "audio",
+  "marca": "Apple",
+  "modelo": "AirPods Pro",
+  "anio": 2019,
+  "referencia": 3500,
+  "procesador": "In-ear con cancelación de ruido",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Blanco",
+  "grado": "B",
+  "bateria": 82,
+  "precio": 2000,
+  "certificado": false,
+  "accesorios": [
+   "Estuche de carga",
+   "Cable"
+  ],
+  "descripcion": "La cancelación de ruido funciona perfecto, ideales para estudiar en la biblio.",
+  "generica": false,
+  "fotos": [
+   "File:AirPods Pro case.jpg",
+   "File:AirPods Pro 1.jpg",
+   "File:AirPod pro.jpg"
+  ]
+ },
+ {
+  "slug": "galaxy-buds-2",
+  "categoria": "audio",
+  "marca": "Samsung",
+  "modelo": "Galaxy Buds2",
+  "anio": 2021,
+  "referencia": 2200,
+  "procesador": "In-ear con cancelación de ruido",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Verde oliva",
+  "grado": "A",
+  "bateria": 90,
+  "precio": 1100,
+  "certificado": true,
+  "accesorios": [
+   "Estuche de carga",
+   "Gomitas extra"
+  ],
+  "descripcion": "Casi sin uso. Con gomitas nuevas de repuesto.",
+  "generica": false,
+  "fotos": [
+   "File:Samsung Galaxy Buds2.jpg"
+  ]
+ },
+ {
+  "slug": "sony-wh-1000xm4",
+  "categoria": "audio",
+  "marca": "Sony",
+  "modelo": "WH-1000XM4",
+  "anio": 2020,
+  "referencia": 5500,
+  "procesador": "Over-ear con cancelación de ruido",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "A",
+  "bateria": 88,
+  "precio": 3500,
+  "certificado": true,
+  "accesorios": [
+   "Estuche",
+   "Cable de carga"
+  ],
+  "descripcion": "La mejor cancelación de ruido para el camión. Con su estuche rígido.",
+  "generica": true,
+  "fotos": [
+   "File:Sony-WH-1000XM3-kabellose-Bluetooth-Noise-Cancelling-Kopfhoerer.3.jpg"
+  ]
+ },
+ {
+  "slug": "jbl-flip-5",
+  "categoria": "audio",
+  "marca": "JBL",
+  "modelo": "Flip 5",
+  "anio": 2019,
+  "referencia": 2200,
+  "procesador": "Bocina Bluetooth portátil",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Gris",
+  "grado": "B",
+  "bateria": 83,
+  "precio": 1100,
+  "certificado": false,
+  "accesorios": [
+   "Cable de carga"
+  ],
+  "descripcion": "Suena fuerte y aguanta salpicaduras. Perfecta para las reuniones.",
+  "generica": true,
+  "fotos": [
+   "File:JBL speaker, 2021.jpg"
+  ]
+ },
+ {
+  "slug": "jbl-tune-510bt",
+  "categoria": "audio",
+  "marca": "JBL",
+  "modelo": "Tune 510BT",
+  "anio": 2021,
+  "referencia": 900,
+  "procesador": "On-ear inalámbricos",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Azul",
+  "grado": "B",
+  "bateria": 86,
+  "precio": 500,
+  "certificado": false,
+  "accesorios": [
+   "Cable de carga"
+  ],
+  "descripcion": "Ligeros y con mucha pila. Funcionan bien los dos lados.",
+  "generica": true,
+  "fotos": [
+   "File:JBL LIVE 650 BTNC (Over-Ear Noise Cancelling Headphone). (51127342181).jpg"
+  ]
+ },
+ {
+  "slug": "beats-studio3",
+  "categoria": "audio",
+  "marca": "Beats",
+  "modelo": "Studio3 Wireless",
+  "anio": 2017,
+  "referencia": 5000,
+  "procesador": "Over-ear con cancelación de ruido",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "C",
+  "bateria": 71,
+  "precio": 2200,
+  "certificado": false,
+  "accesorios": [
+   "Estuche",
+   "Cable de carga"
+  ],
+  "descripcion": "Las almohadillas ya tienen desgaste, pero se escuchan muy bien.",
+  "generica": true,
+  "fotos": [
+   "File:Beats Studio by Dr. Dre (6240025176).jpg"
+  ]
+ },
+ {
+  "slug": "bose-qc45",
+  "categoria": "audio",
+  "marca": "Bose",
+  "modelo": "QuietComfort 45",
+  "anio": 2021,
+  "referencia": 5500,
+  "procesador": "Over-ear con cancelación de ruido",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "A",
+  "bateria": 91,
+  "precio": 3300,
+  "certificado": false,
+  "accesorios": [
+   "Estuche",
+   "Cable de carga",
+   "Cable auxiliar"
+  ],
+  "descripcion": "Comodísimos para horas de estudio. Muy poco uso.",
+  "generica": true,
+  "fotos": [
+   "File:Bose QuietComfort 35 II Wireless Headphones.jpg"
+  ]
+ },
+ {
+  "slug": "nintendo-switch",
+  "categoria": "gaming",
+  "marca": "Nintendo",
+  "modelo": "Switch",
+  "anio": 2017,
+  "referencia": 5500,
+  "procesador": "Consola híbrida",
+  "pantalla": "6.2\"",
+  "almacenamiento": "32 GB",
+  "ram": null,
+  "color": "Neón",
+  "grado": "A",
+  "bateria": null,
+  "precio": 3900,
+  "certificado": true,
+  "accesorios": [
+   "Dock",
+   "Cargador",
+   "Dos Joy-Con"
+  ],
+  "descripcion": "Completa con dock y controles, sin drift. La usaba solo los fines.",
+  "generica": false,
+  "fotos": [
+   "File:Nintendo-Switch-wJoyCons-BlRd-Standing-FL.jpg",
+   "File:Nintendo-Switch-Console-Docked-wJoyConRB.jpg",
+   "File:Nintendo-Switch-JoyCon-Grip-FL.jpg"
+  ]
+ },
+ {
+  "slug": "nintendo-switch-oled",
+  "categoria": "gaming",
+  "marca": "Nintendo",
+  "modelo": "Switch OLED",
+  "anio": 2021,
+  "referencia": 7500,
+  "procesador": "Consola híbrida",
+  "pantalla": "7\"",
+  "almacenamiento": "64 GB",
+  "ram": null,
+  "color": "Blanco",
+  "grado": "A",
+  "bateria": null,
+  "precio": 5400,
+  "certificado": false,
+  "accesorios": [
+   "Dock",
+   "Cargador",
+   "Dos Joy-Con"
+  ],
+  "descripcion": "La pantalla OLED se ve increíble. Siempre con mica y estuche.",
+  "generica": false,
+  "fotos": [
+   "File:Nintendo Switch – OLED-Modell, Konsole und Dock 20230506.png",
+   "File:Nintendo-Switch-OLED-Docked.jpg",
+   "File:Nintendo Switch OLED Model - 1.jpg"
+  ]
+ },
+ {
+  "slug": "playstation-4",
+  "categoria": "gaming",
+  "marca": "Sony",
+  "modelo": "PlayStation 4",
+  "anio": 2013,
+  "referencia": 4500,
+  "procesador": "Consola de sobremesa",
+  "pantalla": null,
+  "almacenamiento": "500 GB",
+  "ram": null,
+  "color": "Negro",
+  "grado": "B",
+  "bateria": null,
+  "precio": 3300,
+  "certificado": false,
+  "accesorios": [
+   "Un control",
+   "Cables"
+  ],
+  "descripcion": "Funciona perfecto, le di mantenimiento este semestre.",
+  "generica": false,
+  "fotos": [
+   "File:PS4-Console-wDS4.jpg",
+   "File:Sony-PlayStation-4-PS4-Console-FL.jpg"
+  ]
+ },
+ {
+  "slug": "playstation-5",
+  "categoria": "gaming",
+  "marca": "Sony",
+  "modelo": "PlayStation 5",
+  "anio": 2020,
+  "referencia": 10500,
+  "procesador": "Consola de sobremesa",
+  "pantalla": null,
+  "almacenamiento": "825 GB",
+  "ram": null,
+  "color": "Blanco",
+  "grado": "A",
+  "bateria": null,
+  "precio": 7900,
+  "certificado": true,
+  "accesorios": [
+   "Un control",
+   "Cables",
+   "Caja original"
+  ],
+  "descripcion": "Edición con lector de discos. La vendo para pagar un curso.",
+  "generica": false,
+  "fotos": [
+   "File:PlayStation 5 and DualSense (2).jpg",
+   "File:PlayStation 5 and DualSense with transparent background.png"
+  ]
+ },
+ {
+  "slug": "xbox-series-s",
+  "categoria": "gaming",
+  "marca": "Microsoft",
+  "modelo": "Xbox Series S",
+  "anio": 2020,
+  "referencia": 6000,
+  "procesador": "Consola de sobremesa",
+  "pantalla": null,
+  "almacenamiento": "512 GB",
+  "ram": null,
+  "color": "Blanco",
+  "grado": "A",
+  "bateria": null,
+  "precio": 4200,
+  "certificado": false,
+  "accesorios": [
+   "Un control",
+   "Cables"
+  ],
+  "descripcion": "Chiquita y rápida, ideal para el cuarto. Sin detalles.",
+  "generica": false,
+  "fotos": [
+   "File:Xbox Series S with controller.jpg",
+   "File:Xbox Series S with controller (transparent background).png",
+   "File:Xbox Series S (July 8, 2026).jpg"
+  ]
+ },
+ {
+  "slug": "dualsense",
+  "categoria": "gaming",
+  "marca": "Sony",
+  "modelo": "DualSense",
+  "anio": 2020,
+  "referencia": 1500,
+  "procesador": "Control inalámbrico",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Blanco",
+  "grado": "B",
+  "bateria": null,
+  "precio": 850,
+  "certificado": false,
+  "accesorios": [
+   "Cable USB-C"
+  ],
+  "descripcion": "Control de PS5 sin drift. También jala en la compu.",
+  "generica": false,
+  "fotos": [
+   "File:KontrolerDualSense.jpg",
+   "File:Playstation DualSense Controller.png"
+  ]
+ },
+ {
+  "slug": "control-xbox",
+  "categoria": "gaming",
+  "marca": "Microsoft",
+  "modelo": "Control inalámbrico Xbox One",
+  "anio": 2016,
+  "referencia": 1100,
+  "procesador": "Control inalámbrico",
+  "pantalla": null,
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "B",
+  "bateria": null,
+  "precio": 550,
+  "certificado": false,
+  "accesorios": [
+   "Pilas AA"
+  ],
+  "descripcion": "Control de Xbox One, sirve también en PC. Con detallitos de uso.",
+  "generica": false,
+  "fotos": [
+   "File:Microsoft-Xbox-One-controller.jpg",
+   "File:Black Xbox One X wireless controller, 3.jpg"
+  ]
+ },
+ {
+  "slug": "steam-deck",
+  "categoria": "gaming",
+  "marca": "Valve",
+  "modelo": "Steam Deck",
+  "anio": 2022,
+  "referencia": 11000,
+  "procesador": "Consola portátil",
+  "pantalla": "7\"",
+  "almacenamiento": "256 GB",
+  "ram": "16 GB",
+  "color": "Negro",
+  "grado": "A",
+  "bateria": null,
+  "precio": 8200,
+  "certificado": true,
+  "accesorios": [
+   "Cargador",
+   "Estuche"
+  ],
+  "descripcion": "Con su estuche original. Corre casi toda mi biblioteca de Steam.",
+  "generica": false,
+  "fotos": [
+   "File:Steam Deck (front).jpg",
+   "File:JOSM on the Steam Deck.jpg"
+  ]
+ },
+ {
+  "slug": "casio-fx-991la-cw",
+  "categoria": "calculadoras",
+  "marca": "Casio",
+  "modelo": "fx-991LA CW",
+  "anio": 2022,
+  "referencia": 650,
+  "procesador": "Científica",
+  "pantalla": "Alta resolución",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "A",
+  "bateria": null,
+  "precio": 420,
+  "certificado": false,
+  "accesorios": [
+   "Tapa"
+  ],
+  "descripcion": "Nuevecita, la compré para cálculo y ya terminé la materia.",
+  "generica": true,
+  "fotos": [
+   "File:Casio fx-991CW.jpg"
+  ]
+ },
+ {
+  "slug": "casio-fx-991ex",
+  "categoria": "calculadoras",
+  "marca": "Casio",
+  "modelo": "fx-991EX ClassWiz",
+  "anio": 2015,
+  "referencia": 600,
+  "procesador": "Científica",
+  "pantalla": "Alta resolución",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "A",
+  "bateria": null,
+  "precio": 350,
+  "certificado": true,
+  "accesorios": [
+   "Tapa"
+  ],
+  "descripcion": "Resuelve matrices e integrales. Perfecta para ingeniería.",
+  "generica": false,
+  "fotos": [
+   "File:Fx-991EX.jpg",
+   "File:Casio fx-991EX Scientific Calculator.jpg",
+   "File:Casio fx-991EX by Ruhan.jpg"
+  ]
+ },
+ {
+  "slug": "casio-fx-570",
+  "categoria": "calculadoras",
+  "marca": "Casio",
+  "modelo": "fx-570ES Plus",
+  "anio": 2012,
+  "referencia": 450,
+  "procesador": "Científica",
+  "pantalla": "Natural-V.P.A.M.",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Plata",
+  "grado": "B",
+  "bateria": null,
+  "precio": 220,
+  "certificado": false,
+  "accesorios": [
+   "Tapa"
+  ],
+  "descripcion": "Me acompañó toda la prepa y primeros semestres. Todas las teclas responden.",
+  "generica": false,
+  "fotos": [
+   "File:Fx-570es plus-1.jpg",
+   "File:Fx-570es plus-2.jpg"
+  ]
+ },
+ {
+  "slug": "casio-fx-82",
+  "categoria": "calculadoras",
+  "marca": "Casio",
+  "modelo": "fx-82MS",
+  "anio": 2005,
+  "referencia": 250,
+  "procesador": "Científica",
+  "pantalla": "Dos líneas",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "C",
+  "bateria": null,
+  "precio": 100,
+  "certificado": false,
+  "accesorios": [
+   "Tapa"
+  ],
+  "descripcion": "Básica y rendidora, con rayones. Ideal para tu primer semestre.",
+  "generica": false,
+  "fotos": [
+   "File:Casio fx-82MS.jpg",
+   "File:Casio FX-82MS 2.jpg",
+   "File:卡西欧fx-82ms.JPG"
+  ]
+ },
+ {
+  "slug": "ti-84-plus",
+  "categoria": "calculadoras",
+  "marca": "Texas Instruments",
+  "modelo": "TI-84 Plus",
+  "anio": 2004,
+  "referencia": 1800,
+  "procesador": "Graficadora",
+  "pantalla": "96 × 64 px",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "B",
+  "bateria": null,
+  "precio": 1200,
+  "certificado": false,
+  "accesorios": [
+   "Tapa",
+   "Pilas"
+  ],
+  "descripcion": "La usé en estadística y métodos numéricos. Pantalla sin rayas.",
+  "generica": false,
+  "fotos": [
+   "File:TI-84 Plus front.jpg",
+   "File:TI-84 Plus graphing.jpg",
+   "File:TI-84 Plus 3 2019-01-27.jpg"
+  ]
+ },
+ {
+  "slug": "ti-nspire-cx",
+  "categoria": "calculadoras",
+  "marca": "Texas Instruments",
+  "modelo": "TI-Nspire CX",
+  "anio": 2011,
+  "referencia": 2800,
+  "procesador": "Graficadora",
+  "pantalla": "320 × 240 px a color",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "A",
+  "bateria": null,
+  "precio": 1700,
+  "certificado": false,
+  "accesorios": [
+   "Cable USB",
+   "Tapa"
+  ],
+  "descripcion": "Pantalla a color y batería recargable. Muy poco uso.",
+  "generica": false,
+  "fotos": [
+   "File:TI-nspire CX.jpg",
+   "File:TI-nspire CX CAS.jpg"
+  ]
+ },
+ {
+  "slug": "hp-prime",
+  "categoria": "calculadoras",
+  "marca": "HP",
+  "modelo": "Prime G2",
+  "anio": 2018,
+  "referencia": 3000,
+  "procesador": "Graficadora táctil",
+  "pantalla": "320 × 240 px a color",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Negro",
+  "grado": "A",
+  "bateria": null,
+  "precio": 1900,
+  "certificado": true,
+  "accesorios": [
+   "Cable USB",
+   "Tapa"
+  ],
+  "descripcion": "Táctil y con CAS. La vendo porque en mi materia ya no la piden.",
+  "generica": false,
+  "fotos": [
+   "File:HP Prime Graphing Calculator G2 (with slide cover) - front view (display on).jpg",
+   "File:HP Prime Graphing Calculator G2 (with slide cover) - front view (with slide cover).jpg"
+  ]
+ },
+ {
+  "slug": "casio-fx-9860giii",
+  "categoria": "calculadoras",
+  "marca": "Casio",
+  "modelo": "fx-9860GIII",
+  "anio": 2020,
+  "referencia": 2200,
+  "procesador": "Graficadora",
+  "pantalla": "128 × 64 px",
+  "almacenamiento": null,
+  "ram": null,
+  "color": "Blanco",
+  "grado": "B",
+  "bateria": null,
+  "precio": 1300,
+  "certificado": false,
+  "accesorios": [
+   "Tapa",
+   "Pilas"
+  ],
+  "descripcion": "Se programa en Python. Funciona perfecto, con marcas leves.",
+  "generica": false,
+  "fotos": [
+   "File:Casio FX-9860G3.jpg"
+  ]
+ }
+]

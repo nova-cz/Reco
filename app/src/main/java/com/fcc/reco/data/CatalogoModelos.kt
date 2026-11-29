@@ -40,10 +40,10 @@ object CatalogoModelos {
         m(Categoria.AUDIO, "Sony", "WH-CH520", 2023, 1200, emptyList(), emptyList(), listOf("Negro", "Azul", "Blanco"), "On-ear inalámbricos", null),
         m(Categoria.AUDIO, "JBL", "Tune 510BT", 2021, 900, emptyList(), emptyList(), listOf("Negro", "Azul"), "On-ear inalámbricos", null),
         m(Categoria.GAMING, "Nintendo", "Switch V2", 2019, 5500, listOf("32 GB"), emptyList(), listOf("Neón", "Gris"), "Consola híbrida", "6.2\""),
-        m(Categoria.GAMING, "Sony", "PlayStation 4 Slim", 2018, 4500, listOf("500 GB", "1 TB"), emptyList(), listOf("Negro"), "Consola de sobremesa", null),
-        m(Categoria.GAMING, "Microsoft", "Xbox Series S", 2021, 6000, listOf("512 GB"), emptyList(), listOf("Blanco"), "Consola de sobremesa", null),
-        m(Categoria.CALCULADORAS, "Casio", "fx-991EX ClassWiz", 2020, 600, emptyList(), emptyList(), listOf("Negro"), "Científica", "Alta resolución"),
-        m(Categoria.CALCULADORAS, "Texas Instruments", "TI-84 Plus", 2018, 1800, emptyList(), emptyList(), listOf("Azul", "Negro"), "Graficadora", "128 × 64 px"),
+        m(Categoria.GAMING, "Sony", "PlayStation 4 Slim", 2016, 4500, listOf("500 GB", "1 TB"), emptyList(), listOf("Negro"), "Consola de sobremesa", null),
+        m(Categoria.GAMING, "Microsoft", "Xbox Series S", 2020, 6000, listOf("512 GB"), emptyList(), listOf("Blanco"), "Consola de sobremesa", null),
+        m(Categoria.CALCULADORAS, "Casio", "fx-991EX ClassWiz", 2015, 600, emptyList(), emptyList(), listOf("Negro"), "Científica", "Alta resolución"),
+        m(Categoria.CALCULADORAS, "Texas Instruments", "TI-84 Plus", 2004, 1800, emptyList(), emptyList(), listOf("Azul", "Negro"), "Graficadora", "96 × 64 px"),
         m(Categoria.CALCULADORAS, "HP", "Prime G2", 2018, 3000, emptyList(), emptyList(), listOf("Negro"), "Graficadora", "320 × 240 px")
     )
 

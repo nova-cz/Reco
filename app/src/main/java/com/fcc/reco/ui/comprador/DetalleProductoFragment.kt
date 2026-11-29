@@ -93,6 +93,9 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         }
         b.chips.addView(ChipInsignia(ctx).apply { configurar(ChipInsignia.Tipo.NEUTRO, p.color) })
 
+        // Lo que escribió el vendedor y lo que incluye. El texto armado por el grado ya menciona los accesorios.
+        b.descripcion.text = p.descripcionVendedor?.let { getString(R.string.detalle_descripcion, it, p.accesorios) } ?: p.descripcion
+
         // Vendedor
         val v = p.vendedor
         b.avatarVendedor.configurar(

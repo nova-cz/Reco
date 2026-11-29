@@ -34,6 +34,7 @@ import com.fcc.reco.ui.comun.irA
 import com.fcc.reco.ui.comun.ponerEstado
 import com.fcc.reco.ui.comun.sumarMargenInferiorDeBarras
 import com.fcc.reco.ui.comun.textoComprador
+import com.fcc.reco.ui.comun.mostrarFoto
 import kotlinx.coroutines.launch
 
 /** Detalle de pedido: línea de tiempo, equipos, vendedor y entrega (Figma 33:713). */
@@ -117,7 +118,7 @@ class DetallePedidoFragment : Fragment(R.layout.fragment_detalle_pedido) {
         b.equipos.removeAllViews()
         e.productos.forEach { prod ->
             val fila = ItemProductoPedidoBinding.inflate(inflater, b.equipos, false)
-            fila.icono.setImageResource(prod.categoria.icono)
+            fila.icono.mostrarFoto(prod.fotos, prod.categoria.icono)
             fila.titulo.text = prod.titulo
             fila.detalle.text = prod.saludBateria?.let { getString(R.string.detalle_grado_bateria, prod.grado.letra, it) }
                 ?: getString(R.string.detalle_grado, prod.grado.letra)

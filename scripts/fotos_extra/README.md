@@ -1,8 +1,8 @@
 # Fotos propias para el catálogo de prueba
 
-Pon aquí tus fotos de **calculadoras** y **audífonos** y vuelve a correr `python3 scripts/seed_dummyjson.py`:
+Pon aquí tus fotos de **calculadoras** y **audífonos** y vuelve a correr `python3 scripts/seed_catalogo.py`:
 el script las comprime (máx. 1280 px, JPG), las sube a Storage (bucket `fotos`) y crea un anuncio publicado por cada producto en `supabase/seed.sql`.
-Después aplica el SQL con `supabase db push --include-seed --remote`. Se puede repetir sin duplicar nada.
+Después aplica el SQL con `supabase db query --remote -f supabase/seed.sql`. Se puede repetir sin duplicar nada.
 
 ## Cómo organizarlas
 

@@ -1,11 +1,11 @@
 package com.fcc.reco.data.repository
 
 import com.fcc.reco.data.model.Categoria
-import com.fcc.reco.data.model.Especificacion
 import com.fcc.reco.data.model.FiltrosProducto
 import com.fcc.reco.data.model.Grado
 import com.fcc.reco.data.model.Producto
 import com.fcc.reco.data.model.VendedorResumen
+import com.fcc.reco.data.model.especificacionesDe
 import com.fcc.reco.data.remote.IdMapa
 import com.fcc.reco.data.remote.Nube
 import com.fcc.reco.data.remote.NubeDatos
@@ -52,13 +52,7 @@ class ProductoRepositorySupabase(private val datos: NubeDatos) : ProductoReposit
     private fun aProducto(d: ProductoDto): Producto? {
         val m = d.modelos ?: return null
         val categoria = aCategoria(m.categoria)
-        val tipoEtiqueta = if (categoria == Categoria.AUDIO || categoria == Categoria.CALCULADORAS) "Tipo" else "Procesador"
-        val specs = listOfNotNull(
-            m.procesador?.let { Especificacion(tipoEtiqueta, it) },
-            d.ram?.let { Especificacion("Memoria", it) },
-            d.almacenamiento?.let { Especificacion("Almacenamiento", it) },
-            m.pantalla?.let { Especificacion("Pantalla", it) }
-        )
+        val specs = especificacionesDe(categoria, m.procesador, d.ram, d.almacenamiento, m.pantalla)
         val vendedor: VendedorResumen = datos.resumen(d.vendedorId)
         return Producto(
             id = IdMapa.id(d.id), categoria = categoria, marca = m.marca, modelo = m.modelo, anio = m.anio,
@@ -72,7 +66,8 @@ class ProductoRepositorySupabase(private val datos: NubeDatos) : ProductoReposit
             puntoEntrega = datos.textoPunto(datos.perfiles[d.vendedorId]?.puntoPreferidoId),
             diasPublicado = ((System.currentTimeMillis() - epochDe(d.creado)) / 86_400_000L).toInt().coerceAtLeast(0),
             fotos = d.fotos.sortedWith(compareByDescending<com.fcc.reco.data.remote.FotoDto> { it.esPortada }.thenBy { it.orden }).map { it.url },
-            esPropio = d.vendedorId == datos.miUid
+            esPropio = d.vendedorId == datos.miUid,
+            descripcionVendedor = d.descripcion?.takeIf { it.isNotBlank() }
         )
     }
 

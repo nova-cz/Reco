@@ -1,0 +1,20 @@
+[
+ {
+  "archivo": "1.jpg",
+  "titulo": "File:Steam Deck (front).jpg",
+  "autor": "Liam Dawe/GamingOnLinux",
+  "licencia": "CC BY-SA 4.0",
+  "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:Steam_Deck_(front).jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ },
+ {
+  "archivo": "2.jpg",
+  "titulo": "File:JOSM on the Steam Deck.jpg",
+  "autor": "Riiga",
+  "licencia": "CC BY-SA 4.0",
+  "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:JOSM_on_the_Steam_Deck.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ }
+]

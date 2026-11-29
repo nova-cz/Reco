@@ -1,0 +1,29 @@
+[
+ {
+  "archivo": "1.jpg",
+  "titulo": "File:AirPods Pro case.jpg",
+  "autor": "aconcagua",
+  "licencia": "CC BY-SA 4.0",
+  "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_case.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ },
+ {
+  "archivo": "2.jpg",
+  "titulo": "File:AirPods Pro 1.jpg",
+  "autor": "aconcagua",
+  "licencia": "CC BY-SA 4.0",
+  "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "origen": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_1.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ },
+ {
+  "archivo": "3.jpg",
+  "titulo": "File:AirPod pro.jpg",
+  "autor": "Jackienyyy",
+  "licencia": "CC0",
+  "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "origen": "https://commons.wikimedia.org/wiki/File:AirPod_pro.jpg",
+  "cambios": "reducida a máx. 1280 px y comprimida en JPG"
+ }
+]
