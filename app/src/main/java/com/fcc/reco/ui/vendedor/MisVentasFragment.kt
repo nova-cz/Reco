@@ -20,6 +20,8 @@ import com.fcc.reco.data.model.EstadoPedido
 import com.fcc.reco.data.model.Pedido
 import com.fcc.reco.databinding.FragmentMisVentasBinding
 import com.fcc.reco.databinding.ItemAnuncioPanelBinding
+import com.fcc.reco.databinding.ItemVentaMensajeBinding
+import com.fcc.reco.domain.ReglasChat
 import com.fcc.reco.ui.comun.CuadriculaProductos
 import com.fcc.reco.ui.comun.ajustarPorBarrasDelSistema
 import com.fcc.reco.ui.comun.comoPrecio
@@ -74,6 +76,20 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
                         b.tarjetaProxima.setOnClickListener { abrirEntrega(proxima) }
                     }
 
+                    b.seccionMensajes.visibility = if (e.ventasConChat.isEmpty()) View.GONE else View.VISIBLE
+                    b.listaMensajes.removeAllViews()
+                    e.ventasConChat.forEach { venta ->
+                        val fila = ItemVentaMensajeBinding.inflate(LayoutInflater.from(requireContext()), b.listaMensajes, false)
+                        val p = venta.pedido
+                        fila.titulo.text = getString(R.string.venta_titulo, p.comprador, venta.titulo)
+                        fila.detalle.text = getString(
+                            if (ReglasChat.abierto(p.estado)) R.string.venta_detalle else R.string.venta_detalle_cerrada,
+                            p.puntoEntrega, p.horario
+                        )
+                        fila.root.setOnClickListener { abrirChat(p.id) }
+                        b.listaMensajes.addView(fila.root)
+                    }
+
                     b.verTodo.visibility = if (e.hayMas) View.VISIBLE else View.GONE
                     b.verTodo.setText(if (e.verTodo) R.string.ver_menos else R.string.panel_ver_todo)
                     b.lista.removeAllViews()
@@ -99,6 +115,7 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
             EstadoPedido.PAGADO_RETENIDO -> AlertDialog.Builder(requireContext())
                 .setTitle(R.string.entrega_pregunta)
                 .setNegativeButton(R.string.cancelar, null)
+                .setNeutralButton(R.string.chat_abrir) { _, _ -> abrirChat(p.id) }
                 .setPositiveButton(R.string.entrega_marcar) { _, _ -> viewModel.marcarEntregado(p.id) }
                 .show()
             EstadoPedido.ENTREGADO ->
@@ -143,6 +160,10 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
             setOnMenuItemClickListener { acciones[it.itemId].second(); true }
             show()
         }
+    }
+
+    private fun abrirChat(pedidoId: Int) {
+        findNavController().irA(R.id.chat, Bundle().apply { putInt("pedidoId", pedidoId) })
     }
 
     private fun abrirAsistente(anuncioId: Int) {

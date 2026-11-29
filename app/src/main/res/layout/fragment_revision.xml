@@ -44,6 +44,21 @@
             android:gravity="center"
             android:visibility="gone" />
 
+        <TextView
+            android:id="@+id/titulo_conversaciones"
+            style="@style/Reco.Texto.Seccion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/revision_conversaciones"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/conversaciones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
         <LinearLayout
             android:id="@+id/lista"
             android:layout_width="match_parent"

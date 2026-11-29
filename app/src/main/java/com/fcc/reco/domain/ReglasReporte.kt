@@ -11,6 +11,10 @@ object ReglasReporte {
         "Pide pagar fuera de Reco", "Parece robado o falso", OTRO
     )
 
+    val MOTIVOS_CONVERSACION = listOf(
+        "Pide datos personales", "Pide pagar fuera de Reco", "Quiere verse fuera de un punto seguro", "Acoso o insultos", OTRO
+    )
+
     /** Hace falta un motivo; con "Otro" también hay que explicar qué pasó. */
     fun completo(motivo: String?, comentario: String): Boolean =
         motivo != null && comentario.length <= LARGO_COMENTARIO && (motivo != OTRO || comentario.isNotBlank())

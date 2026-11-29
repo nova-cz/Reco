@@ -3,6 +3,7 @@ package com.fcc.reco.data
 import android.content.Context
 import com.fcc.reco.data.model.Sesion
 import com.fcc.reco.domain.Frescura
+import com.fcc.reco.domain.OpcionesEntrega
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +13,7 @@ import com.fcc.reco.BuildConfig
 import com.fcc.reco.data.local.AlmacenJson
 import com.fcc.reco.data.local.SesionLocal
 import com.fcc.reco.data.model.EstadoPedido
+import com.fcc.reco.data.model.Pedido
 import com.fcc.reco.data.remote.Nube
 import com.fcc.reco.data.remote.NubeDatos
 import com.fcc.reco.data.repository.AnuncioRepository
@@ -23,12 +25,16 @@ import com.fcc.reco.data.repository.AuthRepositorySupabase
 import com.fcc.reco.data.repository.CalificacionRepository
 import com.fcc.reco.data.repository.CalificacionRepositorySimulado
 import com.fcc.reco.data.repository.CalificacionRepositorySupabase
+import com.fcc.reco.data.repository.ChatRepository
+import com.fcc.reco.data.repository.ChatRepositorySimulado
+import com.fcc.reco.data.repository.ChatRepositorySupabase
 import com.fcc.reco.data.repository.FavoritoRepository
 import com.fcc.reco.data.repository.FavoritoRepositorySimulado
 import com.fcc.reco.data.repository.FavoritoRepositorySupabase
 import com.fcc.reco.data.repository.ModeracionRepository
 import com.fcc.reco.data.repository.ModeracionRepositorySimulado
 import com.fcc.reco.data.repository.ModeracionRepositorySupabase
+import com.fcc.reco.data.repository.OpcionesCita
 import com.fcc.reco.data.repository.PagoRepository
 import com.fcc.reco.data.repository.PagoRepositorySimulado
 import com.fcc.reco.data.repository.PedidoRepository
@@ -79,6 +85,8 @@ object Repositorios {
         private set
     lateinit var moderacion: ModeracionRepository
         private set
+    lateinit var chat: ChatRepository
+        private set
 
     /** Verdadero si esta ejecución usa Supabase. */
     var usaNube: Boolean = false
@@ -128,7 +136,11 @@ object Repositorios {
         val misAnuncios = anuncios
         val misReportes = ReporteRepositorySimulado(AlmacenJson(contexto, "reportes"), { local.leer()?.correo }, misAnuncios::ocultarPorReportes)
         reportes = misReportes
-        moderacion = ModeracionRepositorySimulado(ReglasModeracion.moderaEnDemo(BuildConfig.DEBUG), misAnuncios, misReportes)
+        val miChat = ChatRepositorySimulado(AlmacenJson(contexto, "mensajes"), misPedidos, ::opcionesDeCita)
+        chat = miChat
+        moderacion = ModeracionRepositorySimulado(
+            ReglasModeracion.moderaEnDemo(BuildConfig.DEBUG), misAnuncios, misReportes, misPedidos, miChat
+        ) { productos.obtenerPorId(it)?.titulo.orEmpty() }
         val misCalificaciones = CalificacionRepositorySimulado(AlmacenJson(contexto, "calificaciones"), pedidos) { productos.obtenerPorId(it)?.titulo.orEmpty() }
         calificaciones = misCalificaciones
         perfil = PerfilRepositorySimulado(local) { antes, ahora ->
@@ -167,6 +179,18 @@ object Repositorios {
         }
         nubeModeracion = mod
         moderacion = mod
+        chat = ChatRepositorySupabase(datos)
+    }
+
+    /** Puntos y horarios a los que se puede mover la cita de un pedido: los del vendedor (o todos si no eligió). */
+    fun opcionesDeCita(pedido: Pedido): OpcionesCita {
+        // En una venta propia mandan mis datos actuales; en una compra, los del vendedor en el catálogo.
+        val vendedor = if (pedido.comprador.isNotEmpty() && !usaNube) local.leer()?.comoVendedor() ?: pedido.vendedor
+        else productos.buscarVendedor(pedido.vendedor.nombre) ?: pedido.vendedor
+        return OpcionesCita(
+            OpcionesEntrega.puntos(DatosSimulados.puntosEntrega, vendedor.puntos).map { it.nombre },
+            OpcionesEntrega.horarios(vendedor.horarios, DatosSimulados.horariosEntrega)
+        )
     }
 
     /**

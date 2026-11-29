@@ -22,7 +22,9 @@ import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
 import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.AnuncioPorRevisar
+import com.fcc.reco.data.model.ConversacionReportada
 import com.fcc.reco.databinding.FragmentRevisionBinding
+import com.fcc.reco.databinding.ItemConversacionBinding
 import com.fcc.reco.databinding.ItemRevisionBinding
 import com.fcc.reco.domain.ReglasModeracion
 import kotlinx.coroutines.channels.Channel
@@ -35,6 +37,7 @@ import kotlinx.coroutines.launch
 class RevisionViewModel : ViewModel() {
     private val repo = Repositorios.moderacion
     val pendientes = repo.pendientes
+    val conversaciones = repo.conversaciones
 
     /** Verdadero mientras se lee la lista o se guarda una decisión. */
     private val _ocupado = MutableStateFlow(false)
@@ -46,6 +49,9 @@ class RevisionViewModel : ViewModel() {
     fun refrescar() = ejecutar(R.string.revision_error_leer, null) { repo.refrescar() }
     fun aprobar(id: Int) = ejecutar(R.string.revision_error, R.string.revision_aprobado) { repo.aprobar(id) }
     fun rechazar(id: Int, motivo: String) = ejecutar(R.string.revision_error, R.string.revision_rechazado) { repo.rechazar(id, motivo) }
+
+    fun revisarConversacion(pedidoId: Int) =
+        ejecutar(R.string.revision_error, R.string.revision_conversacion_lista) { repo.revisarConversacion(pedidoId) }
 
     private fun ejecutar(siFalla: Int, siSale: Int?, accion: suspend () -> Result<Unit>) {
         if (_ocupado.value) return
@@ -73,17 +79,46 @@ class RevisionFragment : Fragment(R.layout.fragment_revision) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.pendientes.collect { pintar(b, it, viewModel.ocupado.value) } }
                 launch { viewModel.ocupado.collect { pintar(b, viewModel.pendientes.value, it) } }
+                launch { viewModel.conversaciones.collect { pintar(b, viewModel.pendientes.value, viewModel.ocupado.value) } }
                 launch { viewModel.mensajes.collect { Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show() } }
             }
         }
     }
 
     private fun pintar(b: FragmentRevisionBinding, pendientes: List<AnuncioPorRevisar>, ocupado: Boolean) {
-        b.estado.visibility = if (pendientes.isEmpty()) View.VISIBLE else View.GONE
+        val conversaciones = viewModel.conversaciones.value
+        b.estado.visibility = if (pendientes.isEmpty() && conversaciones.isEmpty()) View.VISIBLE else View.GONE
+        b.tituloConversaciones.visibility = if (conversaciones.isEmpty()) View.GONE else View.VISIBLE
+        b.conversaciones.removeAllViews()
+        conversaciones.forEach { b.conversaciones.addView(tarjetaConversacion(it, b.conversaciones, ocupado)) }
         b.estado.setText(if (ocupado) R.string.revision_cargando else R.string.revision_vacia)
         b.lista.removeAllViews()
         val inflater = LayoutInflater.from(requireContext())
         pendientes.forEach { b.lista.addView(tarjeta(inflater, b.lista, it, ocupado)) }
+    }
+
+    private fun tarjetaConversacion(c: ConversacionReportada, padre: ViewGroup, ocupado: Boolean): View {
+        val v = ItemConversacionBinding.inflate(LayoutInflater.from(requireContext()), padre, false)
+        v.titulo.text = c.equipo
+        v.partes.text = getString(R.string.revision_partes, c.comprador, c.vendedor)
+        v.motivos.text = c.motivos.joinToString("\n• ", "• ")
+        v.botonVer.setOnClickListener { verConversacion(c) }
+        v.botonRevisada.isEnabled = !ocupado
+        v.botonRevisada.setOnClickListener { viewModel.revisarConversacion(c.pedidoId) }
+        return v.root
+    }
+
+    /** Solo lectura: quien modera no escribe en la conversación. */
+    private fun verConversacion(c: ConversacionReportada) {
+        val texto = c.mensajes.joinToString("\n\n") { m ->
+            val papel = getString(if (m.mio) R.string.revision_comprador else R.string.revision_vendedor_papel)
+            "${m.autor} ($papel) · ${m.creado.comoFechaHora()}\n${m.texto}"
+        }.ifEmpty { getString(R.string.chat_vacio_moderador) }
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.revision_conversacion)
+            .setMessage(texto)
+            .setPositiveButton(R.string.entendido, null)
+            .show()
     }
 
     private fun tarjeta(inflater: LayoutInflater, padre: ViewGroup, a: AnuncioPorRevisar, ocupado: Boolean): View {

@@ -13,6 +13,7 @@ import com.fcc.reco.data.model.EstadoPedido
 import com.fcc.reco.data.model.GrupoPedido
 import com.fcc.reco.data.model.Pedido
 import com.fcc.reco.data.model.PuntoEntrega
+import com.fcc.reco.domain.ReglasChat
 import com.fcc.reco.domain.ResumenVentas
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -40,6 +41,9 @@ private fun misAnuncios(correo: String): List<AnuncioConEstado> =
 /** Ventas = pedidos de otros estudiantes sobre equipos de este vendedor. */
 private fun ventasDe(pedidos: List<Pedido>) = pedidos.filter { it.comprador.isNotEmpty() }
 
+/** Una venta con su conversación (para escribir mientras está abierta o releerla después). */
+data class VentaConChat(val pedido: Pedido, val titulo: String)
+
 data class EstadoMisVentas(
     val nombre: String = "",
     val reputacion: Double? = null,
@@ -53,6 +57,8 @@ data class EstadoMisVentas(
     val vendidos: Int = 0,
     val proxima: Pedido? = null,
     val proximaTitulo: String = "",
+    /** Las abiertas primero y, dentro de cada grupo, la más reciente. */
+    val ventasConChat: List<VentaConChat> = emptyList(),
     val anuncios: List<AnuncioConEstado> = emptyList(),
     val hayMas: Boolean = false,
     val verTodo: Boolean = false
@@ -89,6 +95,8 @@ class MisVentasViewModel(aplicacion: Application) : AndroidViewModel(aplicacion)
             vendidos = todos.count { it.estado == EstadoAnuncio.VENDIDO },
             proxima = proxima,
             proximaTitulo = proxima?.productoIds?.firstOrNull()?.let { Repositorios.productos.obtenerPorId(it)?.titulo }.orEmpty(),
+            ventasConChat = ventas.sortedWith(compareByDescending<Pedido> { ReglasChat.abierto(it.estado) }.thenByDescending { it.creado })
+                .map { v -> VentaConChat(v, v.productoIds.firstOrNull()?.let { Repositorios.productos.obtenerPorId(it)?.titulo }.orEmpty()) },
             anuncios = lista,
             hayMas = todos.size > ANUNCIOS_VISIBLES,
             verTodo = todo

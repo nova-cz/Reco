@@ -1,5 +1,8 @@
 package com.fcc.reco.data.remote
 
+import com.fcc.reco.data.model.EstadoPropuesta
+import com.fcc.reco.data.model.Mensaje
+import com.fcc.reco.data.model.Propuesta
 import com.fcc.reco.data.model.VendedorResumen
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
@@ -52,4 +55,16 @@ class NubeDatos {
             return if (partes.size >= 2) "${partes.first()} ${partes.last().first().uppercase()}." else nombre
         }
     }
+}
+
+/** [mio] decide de qué lado se pinta: en el chat, lo que escribió quien usa la app. */
+fun MensajeDto.aMensaje(datos: NubeDatos, mio: Boolean): Mensaje {
+    val punto = datos.punto(propuestaPunto)?.nombre
+    val estado = propuestaEstado?.let { runCatching { EstadoPropuesta.valueOf(it.uppercase()) }.getOrNull() }
+    return Mensaje(
+        id = IdMapa.id(id), pedidoId = IdMapa.id(pedidoId), mio = mio,
+        autor = if (mio) "Tú" else datos.nombreCorto(autorId), texto = texto,
+        propuesta = if (punto != null && propuestaHorario != null && estado != null) Propuesta(punto, propuestaHorario, estado) else null,
+        creado = epochDe(creado)
+    )
 }

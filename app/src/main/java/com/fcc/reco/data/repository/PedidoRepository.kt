@@ -21,6 +21,8 @@ interface PedidoRepository {
     /** El comprador revisó el equipo y confirma: se libera el pago al vendedor. */
     fun confirmarEntrega(id: Int): Boolean
     fun registrarEstrellas(id: Int, estrellas: Int)
+    /** Vuelve a leer del servidor (por ejemplo, la cita que se aceptó en el chat). */
+    suspend fun refrescar() {}
 }
 
 /** Pedidos en memoria, guardados en un JSON interno. El dinero queda retenido hasta confirmar la entrega. */
@@ -53,6 +55,11 @@ class PedidoRepositorySimulado(private val almacen: AlmacenJson) : PedidoReposit
     }
 
     override fun obtener(id: Int): Pedido? = _pedidos.value.firstOrNull { it.id == id }
+
+    /** La otra parte aceptó cambiar el punto o la hora (chat de la demo). */
+    fun cambiarCita(id: Int, punto: String, horario: String) {
+        cambiar(id, desde = EstadoPedido.PAGADO_RETENIDO) { it.copy(puntoEntrega = punto, horario = horario) }
+    }
 
     /** El vendedor cambió su nombre: se actualizan sus ventas (pedidos de otros). Devuelve sus ids. */
     fun renombrarVentas(antes: String, ahora: String): Set<Int> {

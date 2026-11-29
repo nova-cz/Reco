@@ -35,12 +35,26 @@ class ReporteRepositorySimulado(
             .map { o -> listOf(o.getString("motivo"), o.optString("comentario")).filter { it.isNotBlank() }.joinToString(": ") }
     }
 
+    /** Conversaciones con reportes pendientes: id del pedido y sus motivos. */
+    fun conversacionesReportadas(): Map<Int, List<String>> {
+        val json = almacen.leer()
+        return (0 until json.length()).map { json.getJSONObject(it) }
+            .filter { it.getString("objetivo").startsWith(Reporte.CHAT) }
+            .groupBy({ it.getString("objetivo").removePrefix(Reporte.CHAT).toInt() }) { o ->
+                listOf(o.getString("motivo"), o.optString("comentario")).filter { it.isNotBlank() }.joinToString(": ")
+            }
+    }
+
     /** El anuncio ya se revisó: sus reportes dejan de contar. */
-    fun resolver(productoId: Int) {
+    fun resolver(productoId: Int) = quitar("anuncio:$productoId")
+
+    fun resolverConversacion(pedidoId: Int) = quitar("${Reporte.CHAT}$pedidoId")
+
+    private fun quitar(objetivo: String) {
         val json = almacen.leer()
         val quedan = JSONArray()
         (0 until json.length()).map { json.getJSONObject(it) }
-            .filter { it.getString("objetivo") != "anuncio:$productoId" }
+            .filter { it.getString("objetivo") != objetivo }
             .forEach { quedan.put(it) }
         almacen.guardar(quedan)
     }
@@ -73,6 +87,7 @@ class ReporteRepositorySupabase(
             put("usuario_id", uid)
             put("motivo", reporte.motivo)
             reporte.comentario.trim().takeIf { it.isNotEmpty() }?.let { put("comentario", it) }
+            if (reporte.conversacion) put("conversacion", true)
             when {
                 reporte.pedidoId != null -> put("pedido_id", IdMapa.uuid(reporte.pedidoId) ?: error("Pedido desconocido"))
                 reporte.productoId != null -> put("producto_id", IdMapa.uuid(reporte.productoId) ?: error("Equipo desconocido"))

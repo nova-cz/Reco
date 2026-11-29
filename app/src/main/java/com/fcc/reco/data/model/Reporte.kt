@@ -7,8 +7,15 @@ data class Reporte(
     val productoId: Int? = null,
     val pedidoId: Int? = null,
     val motivo: String,
-    val comentario: String
+    val comentario: String,
+    /** Se reporta la conversación de [pedidoId], no el anuncio ni el pedido. */
+    val conversacion: Boolean = false
 ) {
     /** A qué apunta: el anuncio (aunque se reporte desde su pedido) o el perfil del vendedor. */
-    val objetivo: String get() = productoId?.let { "anuncio:$it" } ?: "perfil:$vendedor"
+    val objetivo: String
+        get() = if (conversacion) "$CHAT$pedidoId" else productoId?.let { "anuncio:$it" } ?: "perfil:$vendedor"
+
+    companion object {
+        const val CHAT = "chat:"
+    }
 }

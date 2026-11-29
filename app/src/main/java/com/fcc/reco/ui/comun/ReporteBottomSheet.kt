@@ -44,7 +44,7 @@ class ReporteViewModel : ViewModel() {
     private val _eventos = Channel<Pair<Int, Boolean>>(Channel.BUFFERED)
     val eventos = _eventos.receiveAsFlow()
 
-    fun enviar(vendedor: String, pedidoId: Int?, comentario: String) {
+    fun enviar(vendedor: String, pedidoId: Int?, comentario: String, conversacion: Boolean) {
         val elegido = motivo
         if (elegido == null || !ReglasReporte.completo(elegido, comentario)) {
             _eventos.trySend(R.string.reporte_incompleto to false)
@@ -53,7 +53,9 @@ class ReporteViewModel : ViewModel() {
         if (_enviando.value) return
         viewModelScope.launch {
             _enviando.value = true
-            val resultado = Repositorios.reportes.reportar(Reporte(vendedor, anuncio, pedidoId, elegido, comentario.trim()))
+            val resultado = Repositorios.reportes.reportar(
+                Reporte(vendedor, anuncio, pedidoId, elegido, comentario.trim(), conversacion)
+            )
             _enviando.value = false
             _eventos.send(
                 resultado.fold(
@@ -78,7 +80,13 @@ class ReporteBottomSheet : BottomSheetDialogFragment() {
         val anuncios = requireArguments().getIntArray(ANUNCIOS)?.toList().orEmpty()
         if (delPedido != null) viewModel.anuncio = delPedido
 
-        b.titulo.text = if (pedidoId != null) getString(R.string.reportar_problema) else getString(R.string.reporte_a, vendedor)
+        val conversacion = requireArguments().getBoolean(CONVERSACION)
+        val motivos = if (conversacion) ReglasReporte.MOTIVOS_CONVERSACION else ReglasReporte.MOTIVOS
+        b.titulo.text = when {
+            conversacion -> getString(R.string.reporte_conversacion, vendedor)
+            pedidoId != null -> getString(R.string.reportar_problema)
+            else -> getString(R.string.reporte_a, vendedor)
+        }
 
         // Desde el perfil se puede señalar un anuncio concreto (así cuenta para su revisión).
         val elegibles = if (pedidoId == null) anuncios.mapNotNull { Repositorios.productos.obtenerPorId(it) } else emptyList()
@@ -89,15 +97,13 @@ class ReporteBottomSheet : BottomSheetDialogFragment() {
                 viewModel.anuncio = opciones[it].first
             }
         }
-        chipsUnicos(b.grupoMotivos, ReglasReporte.MOTIVOS, ReglasReporte.MOTIVOS.indexOf(viewModel.motivo)) {
-            viewModel.motivo = ReglasReporte.MOTIVOS[it]
-        }
+        chipsUnicos(b.grupoMotivos, motivos, motivos.indexOf(viewModel.motivo)) { viewModel.motivo = motivos[it] }
         // Con el teclado abierto la hoja deja ese espacio abajo, para poder llegar al botón de enviar.
         ViewCompat.setOnApplyWindowInsetsListener(b.root) { vista, insets ->
             vista.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
             insets
         }
-        b.botonEnviar.setOnClickListener { viewModel.enviar(vendedor, pedidoId, b.comentario.text.toString()) }
+        b.botonEnviar.setOnClickListener { viewModel.enviar(vendedor, pedidoId, b.comentario.text.toString(), conversacion) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -141,10 +147,14 @@ class ReporteBottomSheet : BottomSheetDialogFragment() {
         private const val PEDIDO = "pedidoId"
         private const val PRODUCTO = "productoId"
         private const val ANUNCIOS = "anuncios"
+        private const val CONVERSACION = "conversacion"
         private const val TAG = "reporte_sheet"
 
         fun deUnPedido(fm: FragmentManager, vendedor: String, pedidoId: Int, productoId: Int) =
             mostrar(fm, Bundle().apply { putString(VENDEDOR, vendedor); putInt(PEDIDO, pedidoId); putInt(PRODUCTO, productoId) })
+
+        fun deUnaConversacion(fm: FragmentManager, persona: String, pedidoId: Int) =
+            mostrar(fm, Bundle().apply { putString(VENDEDOR, persona); putInt(PEDIDO, pedidoId); putBoolean(CONVERSACION, true) })
 
         fun deUnPerfil(fm: FragmentManager, vendedor: String, anuncios: List<Int>) =
             mostrar(fm, Bundle().apply { putString(VENDEDOR, vendedor); putIntArray(ANUNCIOS, anuncios.toIntArray()) })

@@ -101,6 +101,11 @@
         tools:layout="@layout/fragment_revision" />
 
     <fragment
+        android:id="@+id/chat"
+        android:name="com.fcc.reco.ui.comun.ChatFragment"
+        tools:layout="@layout/fragment_chat" />
+
+    <fragment
         android:id="@+id/perfilPublico"
         android:name="com.fcc.reco.ui.comun.PerfilPublicoFragment"
         tools:layout="@layout/fragment_perfil_publico" />

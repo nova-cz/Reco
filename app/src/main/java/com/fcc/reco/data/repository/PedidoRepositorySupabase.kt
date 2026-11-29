@@ -33,7 +33,7 @@ class PedidoRepositorySupabase(
     private val _pedidos = MutableStateFlow<List<Pedido>>(emptyList())
     override val pedidos: StateFlow<List<Pedido>> = _pedidos.asStateFlow()
 
-    suspend fun refrescar() {
+    override suspend fun refrescar() {
         val filas = Nube.cliente.from("pedidos").select { order("creado", Order.ASCENDING) }.decodeList<PedidoDto>()
         productos.asegurar(filas.map { it.productoId })
         val estrellas = runCatching {

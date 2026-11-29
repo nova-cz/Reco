@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
+import com.fcc.reco.domain.ReglasChat
 import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.EstadoPedido
 import com.fcc.reco.databinding.FragmentDetallePedidoBinding
@@ -56,6 +57,10 @@ class DetallePedidoFragment : Fragment(R.layout.fragment_detalle_pedido) {
         b.filaVendedor.setOnClickListener {
             viewModel.estado.value?.pedido?.let { p -> nav.irA(R.id.perfilPublico, Bundle().apply { putString("vendedor", p.vendedor.nombre) }) }
         }
+        b.botonMensajes.setOnClickListener {
+            val p = viewModel.estado.value?.pedido ?: return@setOnClickListener
+            nav.irA(R.id.chat, Bundle().apply { putInt("pedidoId", p.id) })
+        }
         b.reportar.setOnClickListener {
             val p = viewModel.estado.value?.pedido ?: return@setOnClickListener
             ReporteBottomSheet.deUnPedido(childFragmentManager, p.vendedor.nombre, p.id, p.productoIds.first())
@@ -91,6 +96,7 @@ class DetallePedidoFragment : Fragment(R.layout.fragment_detalle_pedido) {
 
         // Línea de tiempo
         val liberado = p.estado == EstadoPedido.LIBERADO
+        b.botonMensajes.setText(if (ReglasChat.abierto(p.estado)) R.string.chat_abrir else R.string.chat_ver)
         b.pasos.removeAllViews()
         listOf(
             Triple(getString(R.string.paso_pago_realizado), p.creado.comoFechaHora(), Paso.HECHO),

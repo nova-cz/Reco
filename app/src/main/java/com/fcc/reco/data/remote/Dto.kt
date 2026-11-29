@@ -109,6 +109,29 @@ data class PedidoDto(
 data class EstrellasDto(@SerialName("pedido_id") val pedidoId: String, val estrellas: Int)
 
 @Serializable
+data class MensajeDto(
+    val id: String,
+    @SerialName("pedido_id") val pedidoId: String,
+    @SerialName("autor_id") val autorId: String,
+    val texto: String,
+    @SerialName("propuesta_punto") val propuestaPunto: String? = null,
+    @SerialName("propuesta_horario") val propuestaHorario: String? = null,
+    @SerialName("propuesta_estado") val propuestaEstado: String? = null,
+    val creado: String = ""
+)
+
+/** Fila de la función conversaciones_reportadas(). */
+@Serializable
+data class ConversacionDto(
+    @SerialName("pedido_id") val pedidoId: String,
+    val producto: String,
+    @SerialName("comprador_id") val compradorId: String,
+    val comprador: String,
+    val vendedor: String,
+    val motivos: List<String> = emptyList()
+)
+
+@Serializable
 data class ReporteDto(
     @SerialName("producto_id") val productoId: String? = null,
     val motivo: String,
