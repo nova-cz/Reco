@@ -5,40 +5,79 @@
    "carrera": "Ing. en Ciencias de la Computación",
    "reputacion": 4.8,
    "ventas": 12,
-   "dondeEntregas": "En la Biblioteca Central, planta baja",
+   "dondeEntregas": "En la Biblioteca Central o en la Cafetería FCC",
    "horario": "Lun a Vie, 10:00 a 16:00",
    "aceptaTarjeta": false,
-   "puntoEntrega": "Biblioteca Central · Ciudad Universitaria · planta baja"
+   "puntoEntrega": "Biblioteca Central · Ciudad Universitaria · planta baja",
+   "puntos": [
+    "Biblioteca Central",
+    "Cafetería FCC"
+   ],
+   "horarios": [
+    "Lun 11:00",
+    "Mar 13:00",
+    "Mié 16:00",
+    "Jue 12:00"
+   ]
   },
   {
    "nombre": "Diego C.",
    "carrera": "Ing. en Tecnologías de la Información",
    "reputacion": 4.5,
    "ventas": 8,
-   "dondeEntregas": "En la Cafetería FCC (CCO1)",
+   "dondeEntregas": "En la Cafetería FCC o en el Comedor universitario",
    "horario": "Mar y Jue, 12:00 a 18:00",
    "aceptaTarjeta": true,
-   "puntoEntrega": "Cafetería FCC · Edificio CCO1"
+   "puntoEntrega": "Cafetería FCC · Edificio CCO1",
+   "puntos": [
+    "Cafetería FCC",
+    "Comedor universitario"
+   ],
+   "horarios": [
+    "Mar 12:00",
+    "Mar 16:00",
+    "Jue 13:00",
+    "Jue 17:00"
+   ]
   },
   {
    "nombre": "Ximena S.",
    "carrera": "Ing. Mecatrónica",
    "reputacion": 5.0,
    "ventas": 5,
-   "dondeEntregas": "En la Explanada de Ingeniería",
+   "dondeEntregas": "En la Explanada de Ingeniería o en la Biblioteca Central",
    "horario": "Lun, Mié y Vie, 11:00 a 15:00",
    "aceptaTarjeta": false,
-   "puntoEntrega": "Explanada de Ingeniería · Ciudad Universitaria · frente a la Facultad"
+   "puntoEntrega": "Explanada de Ingeniería · Ciudad Universitaria · frente a la Facultad",
+   "puntos": [
+    "Explanada de Ingeniería",
+    "Biblioteca Central"
+   ],
+   "horarios": [
+    "Lun 11:00",
+    "Mié 13:00",
+    "Vie 14:00"
+   ]
   },
   {
    "nombre": "Andrés L.",
    "carrera": "Lic. en Diseño Digital",
    "reputacion": 4.2,
    "ventas": 3,
-   "dondeEntregas": "En la entrada del Comedor universitario",
+   "dondeEntregas": "En el Comedor universitario o en la Explanada de Ingeniería",
    "horario": "Lun a Jue, 13:00 a 17:00",
    "aceptaTarjeta": true,
-   "puntoEntrega": "Comedor universitario · Ciudad Universitaria · entrada principal"
+   "puntoEntrega": "Comedor universitario · Ciudad Universitaria · entrada principal",
+   "puntos": [
+    "Comedor universitario",
+    "Explanada de Ingeniería"
+   ],
+   "horarios": [
+    "Lun 13:00",
+    "Mar 15:00",
+    "Mié 14:00",
+    "Jue 16:00"
+   ]
   }
  ],
  "productos": [

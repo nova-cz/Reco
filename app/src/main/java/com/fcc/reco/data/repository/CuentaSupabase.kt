@@ -9,6 +9,7 @@ import com.fcc.reco.data.remote.Nube
 import com.fcc.reco.data.remote.NubeDatos
 import com.fcc.reco.data.remote.PerfilDto
 import com.fcc.reco.data.remote.epochDe
+import com.fcc.reco.domain.HorariosEntrega
 import com.fcc.reco.domain.ValidadorAcceso
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.OtpType
@@ -20,7 +21,6 @@ import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -32,7 +32,7 @@ import kotlinx.serialization.json.put
  * Mantiene la [Sesion] local (que leen las pantallas) al día con el perfil de Supabase.
  * Si la cuenta es nueva, crea su fila en `perfiles`.
  */
-class SesionNube(private val local: SesionLocal) {
+class SesionNube(private val local: SesionLocal, private val datos: NubeDatos) {
 
     suspend fun refrescar(): Sesion? {
         val usuario = Nube.cliente.auth.currentUserOrNull() ?: return null
@@ -52,20 +52,25 @@ class SesionNube(private val local: SesionLocal) {
 
     private suspend fun leerPerfil(uid: String): PerfilDto? =
         Nube.cliente.from("perfiles").select(
-            Columns.raw("id,nombre,carrera,verificado,es_vendedor,telefono,disponibilidad,clabe_simulada,apodo,acerca_de,creado,universidades(nombre),puntos_entrega(nombre)")
+            Columns.raw(
+                "id,nombre,carrera,verificado,es_vendedor,telefono,disponibilidad,clabe_simulada,apodo,acerca_de,creado," +
+                    "puntos_entrega_ids,horarios_entrega,universidades(nombre),puntos_entrega(nombre)"
+            )
         ) { filter { eq("id", uid) } }.decodeSingleOrNull<PerfilDto>()
 
     private fun aSesion(p: PerfilDto, correo: String): Sesion {
         fun lista(clave: String) = (p.disponibilidad?.get(clave) as? JsonArray)?.map { it.jsonPrimitive.content }.orEmpty()
         return Sesion(
-            correo = correo, nombre = ValidadorAcceso.nombreCorregido(p.nombre, correo), verificado = p.verificado,
+            correo = correo, nombre = p.nombre, verificado = p.verificado,
             universidad = p.universidades?.nombre, carrera = p.carrera,
             vendedor = if (p.esVendedor) PerfilVendedor(
                 telefono = p.telefono.orEmpty(), puntoEntrega = p.puntoEntrega?.nombre.orEmpty(),
                 dias = lista("dias"), franjas = lista("franjas"), clabe = p.clabe.orEmpty(),
-                apodo = p.apodo.orEmpty(), acerca = p.acercaDe.orEmpty()
+                apodo = p.apodo.orEmpty(), acerca = p.acercaDe.orEmpty(),
+                puntos = p.puntosEntregaIds.mapNotNull { datos.punto(it)?.nombre }, horarios = p.horariosEntrega
             ) else null,
-            creado = epochDe(p.creado)
+            creado = epochDe(p.creado),
+            telefono = p.telefono.orEmpty()
         )
     }
 }
@@ -136,36 +141,80 @@ class VerificacionRepositorySupabase(private val sesionNube: SesionNube) : Verif
 class PerfilRepositorySupabase(
     private val local: SesionLocal,
     private val sesionNube: SesionNube,
-    private val datos: NubeDatos
+    private val datos: NubeDatos,
+    private val alCambiar: suspend () -> Unit = {}
 ) : PerfilRepository {
 
     override fun obtenerPerfil(): Sesion? = local.leer()
 
+    private fun miId(): String = Nube.cliente.auth.currentUserOrNull()?.id ?: error("Sin sesión")
+
     override suspend fun guardarCarrera(carrera: String) {
-        val uid = Nube.cliente.auth.currentUserOrNull()?.id ?: return
+        val uid = miId()
         Nube.cliente.from("perfiles").update({ set("carrera", carrera) }) { filter { eq("id", uid) } }
         sesionNube.refrescar()
     }
 
     override suspend fun activarVendedor(datos: PerfilVendedor) {
-        val uid = Nube.cliente.auth.currentUserOrNull()?.id ?: return
-        val punto = this.datos.puntoPorNombre(datos.puntoEntrega)
+        val uid = miId()
+        val punto = this.datos.puntoPorNombre(datos.puntosElegidos.first()) ?: error("Punto desconocido")
         Nube.cliente.postgrest.rpc("activar_vendedor", buildJsonObject {
             put("p_telefono", datos.telefono)
-            put("p_punto", punto?.id?.let { JsonPrimitive(it) } ?: JsonNull)
-            put("p_disponibilidad", JsonObject(mapOf(
-                "dias" to JsonArray(datos.dias.map { JsonPrimitive(it) }),
-                "franjas" to JsonArray(datos.franjas.map { JsonPrimitive(it) })
-            )))
+            put("p_punto", punto.id)
+            put("p_disponibilidad", disponibilidad(datos.dias, datos.franjas))
             put("p_clabe", datos.clabe)
         })
-        // Datos públicos del vendedor y respuestas de las preguntas rápidas del Detalle.
+        // Datos públicos del vendedor.
         Nube.cliente.from("perfiles").update({
             set("apodo", datos.apodo.ifBlank { null })
             set("acerca_de", datos.acerca.ifBlank { null })
-            set("donde_entregas", "En ${datos.puntoEntrega}")
-            set("horario", "${datos.dias.joinToString(", ")} · ${datos.franjas.joinToString(", ").lowercase()}")
         }) { filter { eq("id", uid) } }
+        guardarEntrega(uid, datos.puntosElegidos, datos.horariosElegidos)
+        despuesDeCambiar()
+    }
+
+    override suspend fun actualizarDatos(nombre: String, carrera: String, telefono: String) {
+        val uid = miId()
+        Nube.cliente.from("perfiles").update({
+            set("nombre", nombre)
+            set("carrera", carrera)
+            set("telefono", telefono.ifBlank { null })
+        }) { filter { eq("id", uid) } }
+        despuesDeCambiar()
+    }
+
+    override suspend fun actualizarEntrega(puntos: List<String>, horarios: List<String>) {
+        guardarEntrega(miId(), puntos, horarios)
+        despuesDeCambiar()
+    }
+
+    override suspend fun actualizarClabe(clabe: String) {
+        val uid = miId()
+        Nube.cliente.from("perfiles").update({ set("clabe_simulada", clabe) }) { filter { eq("id", uid) } }
+        despuesDeCambiar()
+    }
+
+    /** Puntos, horarios y las respuestas de las preguntas rápidas del Detalle. */
+    private suspend fun guardarEntrega(uid: String, puntos: List<String>, horarios: List<String>) {
+        val ids = puntos.mapNotNull { datos.puntoPorNombre(it)?.id }
+        check(ids.isNotEmpty()) { "Punto desconocido" }
+        Nube.cliente.from("perfiles").update({
+            set("punto_preferido_id", ids.first())
+            set("puntos_entrega_ids", ids)
+            set("horarios_entrega", horarios)
+            set("donde_entregas", HorariosEntrega.textoPuntos(puntos))
+            set("horario", HorariosEntrega.texto(horarios))
+        }) { filter { eq("id", uid) } }
+    }
+
+    private fun disponibilidad(dias: List<String>, franjas: List<String>) = JsonObject(mapOf(
+        "dias" to JsonArray(dias.map { JsonPrimitive(it) }),
+        "franjas" to JsonArray(franjas.map { JsonPrimitive(it) })
+    ))
+
+    private suspend fun despuesDeCambiar() {
+        sesionNube.refrescar()
+        alCambiar()
         sesionNube.refrescar()
     }
 }

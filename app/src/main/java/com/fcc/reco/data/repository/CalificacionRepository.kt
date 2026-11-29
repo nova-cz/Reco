@@ -57,6 +57,12 @@ class CalificacionRepositorySimulado(
         return nueva
     }
 
+    /** Mueve las reseñas de unas ventas al nombre nuevo del vendedor. */
+    fun renombrarVendedor(pedidoIds: Set<Int>, ahora: String) {
+        _calificaciones.value = _calificaciones.value.map { if (it.pedidoId in pedidoIds) it.copy(vendedor = ahora) else it }
+        guardar()
+    }
+
     override fun obtenerPorPedido(pedidoId: Int): Calificacion? =
         _calificaciones.value.firstOrNull { it.pedidoId == pedidoId }
 

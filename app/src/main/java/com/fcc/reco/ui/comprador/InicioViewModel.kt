@@ -28,8 +28,13 @@ class InicioViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     val favoritos: StateFlow<Set<Int>> = favoritosRepo.ids
 
-    init {
-        val sesion = SesionLocal(aplicacion).leer()
+    private val local = SesionLocal(aplicacion)
+
+    init { refrescar() }
+
+    /** Se llama al volver a Inicio: el nombre puede haber cambiado en "Mis datos". */
+    fun refrescar() {
+        val sesion = local.leer()
         _estado.value = EstadoInicio(
             nombre = sesion?.nombre.orEmpty(),
             universidad = sesion?.universidad ?: "BUAP",

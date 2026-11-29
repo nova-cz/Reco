@@ -14,7 +14,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
-import com.fcc.reco.data.DatosSimulados
 import com.fcc.reco.databinding.FragmentComprarBinding
 import com.fcc.reco.databinding.ItemPedidoEntregaBinding
 import com.fcc.reco.databinding.ItemPuntoEntregaBinding
@@ -84,7 +83,8 @@ class ComprarFragment : Fragment(R.layout.fragment_comprar) {
             p.titulo.text = getString(R.string.comprar_linea, grupo.productos.first().modelo, nombre)
             p.monto.text = grupo.subtotal.comoPrecio()
 
-            DatosSimulados.puntosEntrega.forEachIndexed { i, punto ->
+            val opciones = estado.opciones.getValue(nombre)
+            opciones.puntos.forEachIndexed { i, punto ->
                 val fila = ItemPuntoEntregaBinding.inflate(inflater, p.puntos, false)
                 fila.nombre.text = punto.nombre
                 fila.descripcion.text = punto.descripcion
@@ -92,7 +92,7 @@ class ComprarFragment : Fragment(R.layout.fragment_comprar) {
                 fila.root.setOnClickListener { viewModel.elegirPunto(nombre, i) }
                 p.puntos.addView(fila.root)
             }
-            DatosSimulados.horariosEntrega.forEachIndexed { i, horario ->
+            opciones.horarios.forEachIndexed { i, horario ->
                 p.horarios.addView(ChipFiltro(requireContext()).apply {
                     text = horario
                     cerrarAlActivar = false

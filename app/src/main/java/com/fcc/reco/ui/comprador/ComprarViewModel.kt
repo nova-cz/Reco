@@ -10,6 +10,8 @@ import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.EntregaElegida
 import com.fcc.reco.data.model.GrupoPedido
 import com.fcc.reco.data.model.Producto
+import com.fcc.reco.data.model.PuntoEntrega
+import com.fcc.reco.domain.OpcionesEntrega
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,8 +23,12 @@ import kotlinx.coroutines.launch
 /** Índices del punto y del horario elegidos para un vendedor. */
 data class Seleccion(val punto: Int = 0, val horario: Int = 0)
 
+/** Lo que ofrece un vendedor para entregar. */
+data class Opciones(val puntos: List<PuntoEntrega>, val horarios: List<String>)
+
 data class EstadoPago(
     val grupos: List<GrupoPedido>,
+    val opciones: Map<String, Opciones>,
     val selecciones: Map<String, Seleccion>,
     val tarjetaUltimos4: String = "4242",
     val cargando: Boolean = false,
@@ -43,7 +49,16 @@ class ComprarViewModel(handle: SavedStateHandle) : ViewModel() {
     private val grupos = listOfNotNull(producto?.let { GrupoPedido(it.vendedor, listOf(it)) })
 
     private val _estado = MutableStateFlow(
-        EstadoPago(grupos, grupos.associate { it.vendedor.nombre to Seleccion() })
+        EstadoPago(
+            grupos,
+            grupos.associate {
+                it.vendedor.nombre to Opciones(
+                    OpcionesEntrega.puntos(DatosSimulados.puntosEntrega, it.vendedor.puntos),
+                    OpcionesEntrega.horarios(it.vendedor.horarios, DatosSimulados.horariosEntrega)
+                )
+            },
+            grupos.associate { it.vendedor.nombre to Seleccion() }
+        )
     )
     val estado: StateFlow<EstadoPago> = _estado.asStateFlow()
 
@@ -72,7 +87,8 @@ class ComprarViewModel(handle: SavedStateHandle) : ViewModel() {
                 onSuccess = { idPago ->
                     val entregas = actual.grupos.map { g ->
                         val s = actual.selecciones[g.vendedor.nombre] ?: Seleccion()
-                        EntregaElegida(g, DatosSimulados.puntosEntrega[s.punto], DatosSimulados.horariosEntrega[s.horario])
+                        val o = actual.opciones.getValue(g.vendedor.nombre)
+                        EntregaElegida(g, o.puntos[s.punto], o.horarios[s.horario])
                     }
                     runCatching { Repositorios.pedidos.crearPedidos(entregas, idPago) }.fold(
                         onSuccess = { pedidos -> _eventos.send(EventoPago.PagoExitoso(pedidos.map { it.id }.toIntArray())) },

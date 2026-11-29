@@ -47,7 +47,6 @@
     <string name="con_cuenta">¿Ya tienes cuenta? Iniciar sesión</string>
     <string name="error_correo">Escribe un correo válido</string>
     <string name="error_contrasena">La contraseña debe tener al menos 6 caracteres</string>
-    <string name="proximamente">Próximamente</string>
 
     <!-- Verificación -->
     <string name="verificacion">Verificación</string>
@@ -395,6 +394,26 @@
     <string name="perfil_mis_datos_valor">Carrera y teléfono</string>
     <string name="perfil_puntos">Puntos de entrega</string>
     <string name="perfil_cobro">Datos de cobro</string>
+    <string name="perfil_puntos_varios">%d puntos</string>
+    <string name="guardar">Guardar</string>
+    <string name="guardando">Guardando…</string>
+    <string name="guardado">Cambios guardados</string>
+    <string name="error_guardar">No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="datos_nombre">Nombre y apellido</string>
+    <string name="datos_nombre_hint">Como quieres aparecer</string>
+    <string name="datos_carrera">Carrera</string>
+    <string name="datos_telefono">Teléfono</string>
+    <string name="datos_telefono_hint">10 dígitos (no se muestra a otros)</string>
+    <string name="error_nombre">Escribe tu nombre (de 3 a 60 letras)</string>
+    <string name="entrega_puntos_titulo">¿Dónde entregas?</string>
+    <string name="entrega_dias_titulo">¿Qué días?</string>
+    <string name="entrega_horas_titulo">¿A qué horas? (hasta %d)</string>
+    <string name="entrega_ayuda">Quien compre solo podrá elegir entre estos puntos y horarios.</string>
+    <string name="error_entrega_punto">Elige al menos un punto</string>
+    <string name="error_entrega_horario">Elige al menos un día y una hora</string>
+    <string name="cobro_nota">La CLABE es simulada: aquí no se mueve dinero real.</string>
+    <string name="cobro_clabe">CLABE interbancaria</string>
+    <string name="cobro_clabe_hint">18 dígitos</string>
     <string name="perfil_clabe">CLABE ••• %s</string>
     <string name="perfil_ayuda">Ayuda y reglas</string>
     <string name="detalle_descripcion">%1$s\nIncluye %2$s.</string>

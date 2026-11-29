@@ -66,7 +66,9 @@ data class PerfilPublicoDto(
     @SerialName("donde_entregas") val dondeEntregas: String? = null,
     val horario: String? = null,
     @SerialName("acepta_tarjeta") val aceptaTarjeta: Boolean = false,
-    @SerialName("punto_preferido_id") val puntoPreferidoId: String? = null
+    @SerialName("punto_preferido_id") val puntoPreferidoId: String? = null,
+    @SerialName("puntos_entrega_ids") val puntosEntregaIds: List<String> = emptyList(),
+    @SerialName("horarios_entrega") val horariosEntrega: List<String> = emptyList()
 )
 
 /** El perfil propio (tabla perfiles) con la universidad y el punto de entrega ya resueltos. */
@@ -84,7 +86,9 @@ data class PerfilDto(
     @SerialName("acerca_de") val acercaDe: String? = null,
     val creado: String = "",
     val universidades: NombreDto? = null,
-    @SerialName("puntos_entrega") val puntoEntrega: NombreDto? = null
+    @SerialName("puntos_entrega") val puntoEntrega: NombreDto? = null,
+    @SerialName("puntos_entrega_ids") val puntosEntregaIds: List<String> = emptyList(),
+    @SerialName("horarios_entrega") val horariosEntrega: List<String> = emptyList()
 )
 
 @Serializable

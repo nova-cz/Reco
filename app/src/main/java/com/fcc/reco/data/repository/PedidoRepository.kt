@@ -54,6 +54,14 @@ class PedidoRepositorySimulado(private val almacen: AlmacenJson) : PedidoReposit
 
     override fun obtener(id: Int): Pedido? = _pedidos.value.firstOrNull { it.id == id }
 
+    /** El vendedor cambió su nombre: se actualizan sus ventas (pedidos de otros). Devuelve sus ids. */
+    fun renombrarVentas(antes: String, ahora: String): Set<Int> {
+        val ventas = _pedidos.value.filter { it.comprador.isNotEmpty() && it.vendedor.nombre == antes }.map { it.id }.toSet()
+        _pedidos.value = _pedidos.value.map { if (it.id in ventas) it.copy(vendedor = it.vendedor.copy(nombre = ahora)) else it }
+        guardar()
+        return ventas
+    }
+
     override fun marcarEntregado(id: Int): Boolean =
         cambiar(id, desde = EstadoPedido.PAGADO_RETENIDO) { it.copy(estado = EstadoPedido.ENTREGADO) }
 

@@ -27,7 +27,9 @@ private data class VendedorAsset(
     val dondeEntregas: String,
     val horario: String,
     val aceptaTarjeta: Boolean,
-    val puntoEntrega: String
+    val puntoEntrega: String,
+    val puntos: List<String>,
+    val horarios: List<String>
 )
 
 @Serializable
@@ -71,7 +73,10 @@ object CatalogoAssets {
     fun leerCatalogo(texto: String): CatalogoSimulado {
         val asset = json.decodeFromString<CatalogoAsset>(texto)
         val vendedores = asset.vendedores.map {
-            VendedorResumen(it.nombre, it.carrera, "BUAP", it.reputacion, it.ventas, it.dondeEntregas, it.horario, it.aceptaTarjeta)
+            VendedorResumen(
+                it.nombre, it.carrera, "BUAP", it.reputacion, it.ventas, it.dondeEntregas, it.horario, it.aceptaTarjeta,
+                it.puntos, it.horarios
+            )
         }
         val productos = asset.productos.map { p ->
             Producto(

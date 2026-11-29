@@ -3,7 +3,6 @@ package com.fcc.reco.ui.comun
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -30,6 +29,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentPerfilBinding.bind(view)
         b.raiz.ajustarPorBarrasDelSistema(arriba = true, abajo = true)
+        viewModel.refrescar()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -97,10 +97,12 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
             add(Fila(R.drawable.ic_favorito, getString(R.string.tab_favoritos), null) { nav.irA(R.id.favoritos) })
             if (esVendedor) {
                 val v = s.vendedor!!
-                add(Fila(R.drawable.ic_ubicacion, getString(R.string.perfil_puntos), v.puntoEntrega) { proximamente() })
-                add(Fila(R.drawable.ic_tarjeta, getString(R.string.perfil_cobro), getString(R.string.perfil_clabe, v.clabe.takeLast(4))) { proximamente() })
+                val puntos = v.puntosElegidos
+                val resumen = if (puntos.size > 1) getString(R.string.perfil_puntos_varios, puntos.size) else puntos.firstOrNull()
+                add(Fila(R.drawable.ic_ubicacion, getString(R.string.perfil_puntos), resumen) { nav.irA(R.id.puntosEntrega) })
+                add(Fila(R.drawable.ic_tarjeta, getString(R.string.perfil_cobro), getString(R.string.perfil_clabe, v.clabe.takeLast(4))) { nav.irA(R.id.datosCobro) })
             }
-            add(Fila(R.drawable.ic_perfil, getString(R.string.perfil_mis_datos), getString(R.string.perfil_mis_datos_valor)) { proximamente() })
+            add(Fila(R.drawable.ic_perfil, getString(R.string.perfil_mis_datos), getString(R.string.perfil_mis_datos_valor)) { nav.irA(R.id.misDatos) })
             add(Fila(R.drawable.ic_info, getString(R.string.perfil_ayuda), null) { mostrarReglas() })
             add(Fila(R.drawable.ic_cerrar, getString(R.string.cerrar_sesion), null, rojo = true, conChevron = false) { requireActivity().cerrarSesionYSalir() })
         }
@@ -125,8 +127,6 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
     }
 
     private class Fila(val icono: Int, val titulo: String, val valor: String?, val rojo: Boolean = false, val conChevron: Boolean = true, val alTocar: () -> Unit)
-
-    private fun proximamente() = Toast.makeText(requireContext(), R.string.proximamente, Toast.LENGTH_SHORT).show()
 
     private fun mostrarReglas() {
         AlertDialog.Builder(requireContext())

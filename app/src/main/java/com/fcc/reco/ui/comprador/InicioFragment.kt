@@ -50,6 +50,8 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
             mosaico.setOnClickListener { irAResultados(categoria = categoria) }
         }
 
+        viewModel.refrescar()
+
         // Búsqueda y accesos
         b.buscador.campoBusqueda.setOnEditorActionListener { campo, accion, _ ->
             if (accion == EditorInfo.IME_ACTION_SEARCH) {

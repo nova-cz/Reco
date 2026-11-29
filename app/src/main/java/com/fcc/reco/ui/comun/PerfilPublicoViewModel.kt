@@ -47,11 +47,12 @@ class PerfilPublicoViewModel(aplicacion: Application, handle: SavedStateHandle) 
     ) { pedidos, _, favoritos, tabActual ->
         val esPropio = sesion?.nombreCorto == nombre
         val vendedor = Repositorios.productos.buscarVendedor(nombre)
-            ?: sesion?.takeIf { esPropio }?.let { VendedorResumen(it.nombreCorto, it.carrera.orEmpty(), it.universidad ?: "BUAP", 5.0, 0) }
+            ?: sesion?.takeIf { esPropio }?.comoVendedor()
         if (vendedor == null) return@combine EstadoPerfilPublico(tab = tabActual)
         val resenas = Repositorios.calificaciones.resenasDe(vendedor)
         val aLaVenta = Repositorios.productos.obtenerPorVendedor(nombre)
-        val puntos = (aLaVenta.map { it.puntoEntrega } + listOfNotNull(sesion?.vendedor?.puntoEntrega.takeIf { esPropio })).distinct()
+        val elegidos = if (esPropio) sesion?.vendedor?.puntosElegidos.orEmpty() else vendedor.puntos
+        val puntos = elegidos.map { "$it · CU" }.ifEmpty { aLaVenta.map { it.puntoEntrega }.distinct() }
         EstadoPerfilPublico(
             vendedor = vendedor,
             miembroDesde = if (esPropio) sesion?.creado ?: 0L else miembroSimulado(nombre),

@@ -91,21 +91,25 @@ object Repositorios {
         DatosSimulados.cargar(CatalogoAssets.leerCatalogo(contexto.assets.open(CatalogoAssets.CATALOGO).bufferedReader().use { it.readText() }))
         auth = AuthRepositorySimulado(local)
         verificacion = VerificacionRepositorySimulado(local)
-        perfil = PerfilRepositorySimulado(local)
-        pedidos = PedidoRepositorySimulado(AlmacenJson(contexto, "pedidos"))
+        val misPedidos = PedidoRepositorySimulado(AlmacenJson(contexto, "pedidos"))
+        pedidos = misPedidos
         val vendidos = {
             pedidos.pedidos.value.filter { it.estado != EstadoPedido.CANCELADO }.flatMap { it.productoIds }.toSet()
         }
         anuncios = AnuncioRepositorySimulado(anunciosJson, vendidos)
-        productos = ProductoRepositorySimulado(vendidos, anuncios) { local.leer()?.correo }
+        productos = ProductoRepositorySimulado(vendidos, anuncios) { local.leer() }
         favoritos = FavoritoRepositorySimulado(AlmacenJson(contexto, "favoritos"))
-        calificaciones = CalificacionRepositorySimulado(AlmacenJson(contexto, "calificaciones"), pedidos) { productos.obtenerPorId(it)?.titulo.orEmpty() }
+        val misCalificaciones = CalificacionRepositorySimulado(AlmacenJson(contexto, "calificaciones"), pedidos) { productos.obtenerPorId(it)?.titulo.orEmpty() }
+        calificaciones = misCalificaciones
+        perfil = PerfilRepositorySimulado(local) { antes, ahora ->
+            misCalificaciones.renombrarVendedor(misPedidos.renombrarVentas(antes, ahora), ahora)
+        }
     }
 
     private fun iniciarNube(anunciosJson: AlmacenJson) {
         listo = false
         val datos = NubeDatos()
-        val sesion = SesionNube(local)
+        val sesion = SesionNube(local, datos)
         val prod = ProductoRepositorySupabase(datos)
         val ped = PedidoRepositorySupabase(datos, prod)
         val fav = FavoritoRepositorySupabase(datos, prod)
@@ -114,7 +118,12 @@ object Repositorios {
         nubeProductos = prod; nubePedidos = ped; nubeFavoritos = fav; nubeCalificaciones = cal
         auth = AuthRepositorySupabase(local, sesion)
         verificacion = VerificacionRepositorySupabase(sesion)
-        perfil = PerfilRepositorySupabase(local, sesion, datos)
+        perfil = PerfilRepositorySupabase(local, sesion, datos) {
+            // El nombre y los puntos salen en el catálogo y en Mis ventas: se vuelven a leer.
+            datos.cargarReferencias()
+            prod.refrescar()
+            runCatching { nubeAnuncios?.refrescar() }
+        }
         productos = prod; pedidos = ped; favoritos = fav; calificaciones = cal
         val anun = AnuncioRepositorySupabase(AnuncioRepositorySimulado(anunciosJson) { emptySet() }, datos, local)
         nubeAnuncios = anun; anuncios = anun

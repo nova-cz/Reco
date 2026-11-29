@@ -10,6 +10,7 @@ import com.fcc.reco.data.model.Resena
 import com.fcc.reco.data.model.Sesion
 import com.fcc.reco.data.model.VendedorResumen
 import com.fcc.reco.ui.vendedor.AnuncioConEstado
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -31,10 +32,15 @@ data class EstadoPerfil(
 class PerfilViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     private val local = SesionLocal(aplicacion)
 
+    /** Cambia al volver a Cuenta, para releer la sesión después de editar los datos. */
+    private val visita = MutableStateFlow(0)
+
+    fun refrescar() { visita.value++ }
+
     val estado: StateFlow<EstadoPerfil> = combine(
         Repositorios.pedidos.pedidos, Repositorios.anuncios.anuncios,
-        Repositorios.favoritos.ids, Repositorios.calificaciones.calificaciones
-    ) { pedidos, _, favoritos, calificaciones ->
+        Repositorios.favoritos.ids, Repositorios.calificaciones.calificaciones, visita
+    ) { pedidos, _, favoritos, calificaciones, _ ->
         val s = local.leer()
         val propios = pedidos.filter { it.comprador.isEmpty() }
         val ventas = pedidos.filter { it.comprador.isNotEmpty() }

@@ -15,7 +15,10 @@ data class VendedorResumen(
     /** Respuestas del vendedor a las preguntas rápidas del Detalle (null = respuesta de plantilla). */
     val dondeEntregas: String? = null,
     val horario: String? = null,
-    val aceptaTarjeta: Boolean? = null
+    val aceptaTarjeta: Boolean? = null,
+    /** Dónde y cuándo entrega (vacío: Comprar ofrece todos los puntos y horarios). */
+    val puntos: List<String> = emptyList(),
+    val horarios: List<String> = emptyList()
 ) {
     val iniciales: String
         get() = nombre.split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.first().uppercase() }

@@ -6,6 +6,7 @@ import com.fcc.reco.data.model.FiltrosProducto
 import com.fcc.reco.data.model.Grado
 import com.fcc.reco.data.model.Orden
 import com.fcc.reco.data.model.Producto
+import com.fcc.reco.data.model.Sesion
 import com.fcc.reco.data.model.VendedorResumen
 
 interface ProductoRepository {
@@ -24,13 +25,21 @@ interface ProductoRepository {
 class ProductoRepositorySimulado(
     private val idsVendidos: () -> Set<Int> = { emptySet() },
     private val anuncios: AnuncioRepository? = null,
-    private val correoActual: () -> String? = { null }
+    private val sesionActual: () -> Sesion? = { null }
 ) : ProductoRepository {
 
     private fun deAnuncios(soloPublicados: Boolean): List<Producto> =
         anuncios?.anuncios?.value.orEmpty()
             .filter { !soloPublicados || it.estado == EstadoAnuncio.PUBLICADO }
-            .map { it.comoProducto(esPropio = it.vendedorCorreo == correoActual()) }
+            .map { a ->
+                val yo = sesionActual()?.takeIf { it.correo == a.vendedorCorreo }
+                if (yo?.vendedor == null) a.comoProducto(esPropio = yo != null)
+                // Mi nombre y mis puntos pueden haber cambiado desde que publiqué.
+                else a.copy(
+                    vendedor = yo.comoVendedor(a.vendedor.reputacion, a.vendedor.ventas),
+                    puntoEntrega = yo.vendedor.puntoEntrega
+                ).comoProducto(esPropio = true)
+            }
 
     /** Todo lo que existe (para favoritos y pedidos), incluso lo ya vendido. */
     private val todos: List<Producto> get() = DatosSimulados.productos + deAnuncios(soloPublicados = false)

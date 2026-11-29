@@ -43,18 +43,25 @@ PUNTOS = {
 VENDEDORES = [
     # nombre, apodo, carrera, semestre, punto, acerca_de, donde, horario, tarjeta, reputación, ventas
     ("Valeria Mendoza Ortiz", "Vale Tech", "Ing. en Ciencias de la Computación", 7, "Biblioteca Central",
-     "Vendo mis equipos cuando me actualizo. Todo probado y con factura.", "En la Biblioteca Central, planta baja",
+     "Vendo mis equipos cuando me actualizo. Todo probado y con factura.", "En la Biblioteca Central o en la Cafetería FCC",
      "Lun a Vie, 10:00 a 16:00", False, 4.8, 12),
     ("Diego Hernández Cruz", "DiegoGadgets", "Ing. en Tecnologías de la Información", 6, "Cafetería FCC",
-     "Estudiante de TI. Si necesitas algo, pregúntame antes de comprar.", "En la Cafetería FCC (CCO1)",
+     "Estudiante de TI. Si necesitas algo, pregúntame antes de comprar.", "En la Cafetería FCC o en el Comedor universitario",
      "Mar y Jue, 12:00 a 18:00", True, 4.5, 8),
     ("Ximena Rojas Salazar", "Xime", "Ing. Mecatrónica", 8, "Explanada de Ingeniería",
-     "Cuido mis cosas como nuevas. Entrego rápido.", "En la Explanada de Ingeniería",
+     "Cuido mis cosas como nuevas. Entrego rápido.", "En la Explanada de Ingeniería o en la Biblioteca Central",
      "Lun, Mié y Vie, 11:00 a 15:00", False, 5.0, 5),
     ("Andrés Pérez Luna", "Andy_Retro", "Lic. en Diseño Digital", 5, "Comedor universitario",
-     "Coleccionista de cacharros. Precios negociables en persona.", "En la entrada del Comedor universitario",
+     "Coleccionista de cacharros. Precios negociables en persona.", "En el Comedor universitario o en la Explanada de Ingeniería",
      "Lun a Jue, 13:00 a 17:00", True, 4.2, 3),
 ]
+# apodo -> (puntos donde entrega, el primero es el principal; horarios)
+ENTREGAS = {
+    "Vale Tech": (["Biblioteca Central", "Cafetería FCC"], ["Lun 11:00", "Mar 13:00", "Mié 16:00", "Jue 12:00"]),
+    "DiegoGadgets": (["Cafetería FCC", "Comedor universitario"], ["Mar 12:00", "Mar 16:00", "Jue 13:00", "Jue 17:00"]),
+    "Xime": (["Explanada de Ingeniería", "Biblioteca Central"], ["Lun 11:00", "Mié 13:00", "Vie 14:00"]),
+    "Andy_Retro": (["Comedor universitario", "Explanada de Ingeniería"], ["Lun 13:00", "Mar 15:00", "Mié 14:00", "Jue 16:00"]),
+}
 FORMATOS = (".jpg", ".jpeg", ".png", ".webp")
 PRECIO_EXTRA = {"calculadoras": 600, "audio": 900}
 
@@ -143,6 +150,7 @@ def escribir_assets(productos):
     vendedores = [{
         "nombre": corto(v[0]), "carrera": v[2], "reputacion": v[9], "ventas": v[10], "dondeEntregas": v[6],
         "horario": v[7], "aceptaTarjeta": v[8], "puntoEntrega": f"{v[4]} · {PUNTOS[v[4]]}",
+        "puntos": ENTREGAS[v[1]][0], "horarios": ENTREGAS[v[1]][1],
     } for v in VENDEDORES]
     filas, creditos, peso = [], [], 0
     orden = sorted(enumerate(productos), key=lambda x: (ORDEN_CATEGORIA.index(x[1]["categoria"]), x[0]))
@@ -246,6 +254,10 @@ def escribir_sql(productos):
             f"select '{vid}', {sql(nombre)}, {sql(apodo)}, {sql(acerca)}, {sql(carrera)}, {sem}, u.id, {sql(correo)}, true, true, 'vendedor', "
             f"(select id from puntos_entrega where nombre = {sql(punto)} and universidad_id = u.id), {sql(donde)}, {sql(horario)}, "
             f"{sql(tarjeta)}, {rep}, {ventas}\nfrom universidades u where u.dominio = 'alumno.buap.mx'\non conflict (id) do nothing;")
+        puntos, horarios = ENTREGAS[apodo]
+        en_orden = ", ".join(f"(select id from puntos_entrega where nombre = {sql(n)} limit 1)" for n in puntos)
+        out.append(f"update perfiles set puntos_entrega_ids = array[{en_orden}], horarios_entrega = {sql(horarios)}, "
+                   f"donde_entregas = {sql(donde)}, horario = {sql(horario)} where id = '{vid}';")
     out.append("")
     for p in productos:
         alm = [p["almacenamiento"]] if p["almacenamiento"] else []

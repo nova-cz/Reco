@@ -81,6 +81,21 @@
         tools:layout="@layout/fragment_creditos_fotos" />
 
     <fragment
+        android:id="@+id/misDatos"
+        android:name="com.fcc.reco.ui.comun.MisDatosFragment"
+        tools:layout="@layout/fragment_mis_datos" />
+
+    <fragment
+        android:id="@+id/puntosEntrega"
+        android:name="com.fcc.reco.ui.comun.PuntosEntregaFragment"
+        tools:layout="@layout/fragment_puntos_entrega" />
+
+    <fragment
+        android:id="@+id/datosCobro"
+        android:name="com.fcc.reco.ui.comun.DatosCobroFragment"
+        tools:layout="@layout/fragment_datos_cobro" />
+
+    <fragment
         android:id="@+id/perfilPublico"
         android:name="com.fcc.reco.ui.comun.PerfilPublicoFragment"
         tools:layout="@layout/fragment_perfil_publico" />

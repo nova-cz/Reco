@@ -31,7 +31,9 @@ class NubeDatos {
             ventas = p?.ventasCompletadas ?: 0,
             dondeEntregas = p?.dondeEntregas?.takeIf { it.isNotBlank() },
             horario = p?.horario?.takeIf { it.isNotBlank() },
-            aceptaTarjeta = p?.takeIf { it.esVendedor }?.aceptaTarjeta
+            aceptaTarjeta = p?.takeIf { it.esVendedor }?.aceptaTarjeta,
+            puntos = p?.puntosEntregaIds.orEmpty().mapNotNull { punto(it)?.nombre },
+            horarios = p?.horariosEntrega.orEmpty()
         )
     }
 
