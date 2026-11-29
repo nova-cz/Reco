@@ -5,6 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -88,6 +91,11 @@ class ReporteBottomSheet : BottomSheetDialogFragment() {
         }
         chipsUnicos(b.grupoMotivos, ReglasReporte.MOTIVOS, ReglasReporte.MOTIVOS.indexOf(viewModel.motivo)) {
             viewModel.motivo = ReglasReporte.MOTIVOS[it]
+        }
+        // Con el teclado abierto la hoja deja ese espacio abajo, para poder llegar al botón de enviar.
+        ViewCompat.setOnApplyWindowInsetsListener(b.root) { vista, insets ->
+            vista.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+            insets
         }
         b.botonEnviar.setOnClickListener { viewModel.enviar(vendedor, pedidoId, b.comentario.text.toString()) }
 
