@@ -86,6 +86,7 @@ class InicioFragment : Fragment(R.layout.fragment_inicio) {
             ContextCompat.getColor(ctx, R.color.azul),
             ContextCompat.getColor(ctx, R.color.verde_reco)
         )
+        b.avatar.mostrarFoto(estado.foto)
         b.saludo.text = getString(R.string.hola_usuario, estado.nombre.substringBefore(' '))
         b.verificado.text = getString(R.string.verificado_universidad, estado.universidad)
 

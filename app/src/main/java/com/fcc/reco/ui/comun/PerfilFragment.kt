@@ -46,7 +46,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
         val esVendedor = s.esVendedor
 
         // Tarjeta
-        b.tarjeta.pintarBase(s.nombre, s.carrera.orEmpty(), s.creado, ContextCompat.getColor(ctx, R.color.azul), ContextCompat.getColor(ctx, R.color.verde_reco))
+        b.tarjeta.pintarBase(s.nombre, s.carrera.orEmpty(), s.creado, ContextCompat.getColor(ctx, R.color.azul), ContextCompat.getColor(ctx, R.color.verde_reco), s.foto)
         b.tarjeta.insigniaVerificado.configurar(ChipInsignia.Tipo.VERIFICADO_AZUL, getString(R.string.verificado_universidad, s.universidad ?: "BUAP"))
         if (esVendedor) {
             b.tarjeta.pintarCifras(

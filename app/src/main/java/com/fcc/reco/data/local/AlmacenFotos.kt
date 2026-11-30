@@ -18,20 +18,21 @@ import java.util.UUID
  */
 object AlmacenFotos {
     private const val LADO_MAX = 1280
+    const val LADO_PERFIL = 512
 
     private fun carpeta(contexto: Context) = File(contexto.applicationContext.filesDir, "fotos").apply { mkdirs() }
 
     /** Copia la imagen elegida y devuelve la ruta, o null si no se pudo leer. */
-    fun guardar(contexto: Context, uri: Uri): String? = runCatching {
+    fun guardar(contexto: Context, uri: Uri, lado: Int = LADO_MAX): String? = runCatching {
         val resolver = contexto.contentResolver
         val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, limites) }
         var muestreo = 1
-        while (maxOf(limites.outWidth, limites.outHeight) / muestreo > LADO_MAX * 2) muestreo *= 2
+        while (maxOf(limites.outWidth, limites.outHeight) / muestreo > lado * 2) muestreo *= 2
         val bitmap = resolver.openInputStream(uri)?.use {
             BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = muestreo })
         } ?: return null
-        escribir(contexto, bitmap)
+        escribir(contexto, bitmap, lado)
     }.getOrNull()
 
     /** Solo para pruebas en debug: una "foto" con degradado y número. */
@@ -49,8 +50,8 @@ object AlmacenFotos {
         runCatching { File(ruta).delete() }
     }
 
-    private fun escribir(contexto: Context, original: Bitmap): String {
-        val escala = LADO_MAX.toFloat() / maxOf(original.width, original.height)
+    private fun escribir(contexto: Context, original: Bitmap, lado: Int = LADO_MAX): String {
+        val escala = lado.toFloat() / maxOf(original.width, original.height)
         val bitmap = if (escala < 1f) Bitmap.createScaledBitmap(original, (original.width * escala).toInt(), (original.height * escala).toInt(), true) else original
         val archivo = File(carpeta(contexto), "${UUID.randomUUID()}.jpg")
         archivo.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }

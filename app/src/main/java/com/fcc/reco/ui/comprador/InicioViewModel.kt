@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 data class EstadoInicio(
     val nombre: String = "",
     val universidad: String = "",
+    val foto: String? = null,
     val destacado: Producto? = null,
     val marcas: List<String> = emptyList(),
     val enTuCampus: List<Producto> = emptyList()
@@ -41,6 +42,7 @@ class InicioViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         val sesion = local.leer()
         _estado.value = EstadoInicio(
             nombre = sesion?.nombre.orEmpty(),
+            foto = sesion?.foto,
             universidad = sesion?.universidad ?: "BUAP",
             destacado = productos.destacado(),
             marcas = productos.marcas().take(6),

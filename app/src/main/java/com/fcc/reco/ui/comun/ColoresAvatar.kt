@@ -16,4 +16,5 @@ private val paresDeColor = listOf(
 fun AvatarIniciales.configurarVendedor(vendedor: VendedorResumen) {
     val (inicio, fin) = paresDeColor[Math.floorMod(vendedor.nombre.hashCode(), paresDeColor.size)]
     configurar(vendedor.iniciales, ContextCompat.getColor(context, inicio), ContextCompat.getColor(context, fin))
+    mostrarFoto(vendedor.foto)
 }

@@ -36,7 +36,8 @@ class NubeDatos {
             horario = p?.horario?.takeIf { it.isNotBlank() },
             aceptaTarjeta = p?.takeIf { it.esVendedor }?.aceptaTarjeta,
             puntos = p?.puntosEntregaIds.orEmpty().mapNotNull { punto(it)?.nombre },
-            horarios = p?.horariosEntrega.orEmpty()
+            horarios = p?.horariosEntrega.orEmpty(),
+            foto = p?.avatarUrl
         )
     }
 

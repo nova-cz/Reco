@@ -18,8 +18,11 @@ private val local = Locale.forLanguageTag("es-MX")
 fun Long.comoMesYAnio(): String = SimpleDateFormat("MMM yyyy", local).format(Date(this)).replace(".", "")
 
 /** Pinta lo común de la tarjeta de perfil (propio y público): avatar, nombre, carrera y "Miembro desde". */
-fun LayoutTarjetaPerfilBinding.pintarBase(nombre: String, carrera: String, miembroDesde: Long, colorInicio: Int, colorFin: Int) {
+fun LayoutTarjetaPerfilBinding.pintarBase(
+    nombre: String, carrera: String, miembroDesde: Long, colorInicio: Int, colorFin: Int, foto: String? = null
+) {
     avatar.configurarConNombre(nombre, colorInicio, colorFin)
+    avatar.mostrarFoto(foto)
     this.nombre.text = nombre
     this.carrera.text = carrera
     miembro.text = root.context.getString(R.string.perfil_miembro, miembroDesde.comoMesYAnio())

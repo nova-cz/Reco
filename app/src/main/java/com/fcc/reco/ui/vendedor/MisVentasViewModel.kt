@@ -46,6 +46,7 @@ data class VentaConChat(val pedido: Pedido, val titulo: String)
 
 data class EstadoMisVentas(
     val nombre: String = "",
+    val foto: String? = null,
     val reputacion: Double? = null,
     val mes: String = "",
     val ganancias: Int = 0,
@@ -86,6 +87,7 @@ class MisVentasViewModel(aplicacion: Application) : AndroidViewModel(aplicacion)
         val lista = if (todo) todos else todos.filter { it.estado != EstadoAnuncio.BORRADOR }.take(ANUNCIOS_VISIBLES)
         EstadoMisVentas(
             nombre = s?.nombre.orEmpty(),
+            foto = s?.foto,
             reputacion = s?.nombreCorto?.let { Repositorios.calificaciones.obtenerReputacion(it)?.promedio },
             mes = SimpleDateFormat("MMMM", Locale.forLanguageTag("es-MX")).format(Date()),
             ganancias = resumen.total, disponible = resumen.disponible, retenido = resumen.porCobrar,

@@ -56,7 +56,7 @@ class PerfilPublicoFragment : Fragment(R.layout.fragment_perfil_publico) {
         // Nadie se reporta a sí mismo.
         b.reportar.visibility = if (e.esPropio) View.GONE else View.VISIBLE
         val tarjeta = b.tarjeta
-        tarjeta.pintarBase(v.nombre, getString(R.string.carrera_facultad, v.carrera, v.facultad), e.miembroDesde, ContextCompat.getColor(ctx, R.color.naranja), ContextCompat.getColor(ctx, R.color.rosa))
+        tarjeta.pintarBase(v.nombre, getString(R.string.carrera_facultad, v.carrera, v.facultad), e.miembroDesde, ContextCompat.getColor(ctx, R.color.naranja), ContextCompat.getColor(ctx, R.color.rosa), v.foto)
         tarjeta.iconoVerificado.visibility = View.VISIBLE
         tarjeta.insigniaVerificado.configurar(ChipInsignia.Tipo.VERIFICADO_AZUL, getString(R.string.perfil_estudiante_verificado))
         tarjeta.insigniaPuntual.visibility = if (e.puntual) View.VISIBLE else View.GONE

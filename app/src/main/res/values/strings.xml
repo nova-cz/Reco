@@ -398,6 +398,9 @@
     <string name="guardando">Guardando…</string>
     <string name="guardado">Cambios guardados</string>
     <string name="error_guardar">No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="foto_perfil">Foto de perfil</string>
+    <string name="foto_cambiar">Cambiar foto</string>
+    <string name="foto_quitar">Quitar</string>
     <string name="datos_nombre">Nombre y apellido</string>
     <string name="datos_nombre_hint">Como quieres aparecer</string>
     <string name="datos_carrera">Carrera</string>

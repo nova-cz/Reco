@@ -26,7 +26,8 @@ class SesionLocal(contexto: Context) {
             carrera = prefs.getString(CARRERA, null),
             vendedor = prefs.getString(VENDEDOR, null)?.let { leerVendedor(it) },
             creado = prefs.getLong(CREADO, 0L).takeIf { it > 0 } ?: System.currentTimeMillis().also { prefs.edit { putLong(CREADO, it) } },
-            telefono = prefs.getString(TELEFONO, "") ?: ""
+            telefono = prefs.getString(TELEFONO, "") ?: "",
+            foto = prefs.getString(FOTO, null)
         )
     }
 
@@ -35,6 +36,7 @@ class SesionLocal(contexto: Context) {
         putString(NOMBRE, sesion.nombre)
         putBoolean(NOMBRE_REVISADO, true)
         putString(TELEFONO, sesion.telefono)
+        putString(FOTO, sesion.foto)
         putBoolean(VERIFICADO, sesion.verificado)
         putString(UNIVERSIDAD, sesion.universidad)
         putString(CARRERA, sesion.carrera)
@@ -67,6 +69,7 @@ class SesionLocal(contexto: Context) {
         const val NOMBRE = "nombre"
         const val NOMBRE_REVISADO = "nombre_revisado"
         const val TELEFONO = "telefono"
+        const val FOTO = "foto"
         const val VERIFICADO = "verificado"
         const val UNIVERSIDAD = "universidad"
         const val CARRERA = "carrera"

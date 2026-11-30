@@ -53,6 +53,7 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.estado.collect { e ->
                     b.avatar.configurarConNombre(e.nombre, ContextCompat.getColor(requireContext(), R.color.naranja), ContextCompat.getColor(requireContext(), R.color.rosa))
+                    b.avatar.mostrarFoto(e.foto)
                     b.saludo.setText(R.string.mis_ventas)
                     b.subtitulo.text = e.reputacion?.let { getString(R.string.panel_vendedor_verificado_rep, it) } ?: getString(R.string.panel_vendedor_verificado)
                     b.gananciasTitulo.text = getString(R.string.panel_ganancias, e.mes)

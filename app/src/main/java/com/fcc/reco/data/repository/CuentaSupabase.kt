@@ -19,6 +19,10 @@ import io.github.jan.supabase.auth.providers.builtin.OTP
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Columns
+import io.github.jan.supabase.storage.storage
+import io.ktor.http.ContentType
+import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -54,7 +58,7 @@ class SesionNube(private val local: SesionLocal, private val datos: NubeDatos) {
         Nube.cliente.from("perfiles").select(
             Columns.raw(
                 "id,nombre,carrera,verificado,es_vendedor,telefono,disponibilidad,clabe_simulada,apodo,acerca_de,creado," +
-                    "puntos_entrega_ids,horarios_entrega,universidades(nombre),puntos_entrega(nombre)"
+                    "puntos_entrega_ids,horarios_entrega,avatar_url,universidades(nombre),puntos_entrega(nombre)"
             )
         ) { filter { eq("id", uid) } }.decodeSingleOrNull<PerfilDto>()
 
@@ -70,7 +74,8 @@ class SesionNube(private val local: SesionLocal, private val datos: NubeDatos) {
                 puntos = p.puntosEntregaIds.mapNotNull { datos.punto(it)?.nombre }, horarios = p.horariosEntrega
             ) else null,
             creado = epochDe(p.creado),
-            telefono = p.telefono.orEmpty()
+            telefono = p.telefono.orEmpty(),
+            foto = p.avatarUrl
         )
     }
 }
@@ -191,6 +196,24 @@ class PerfilRepositorySupabase(
     override suspend fun actualizarClabe(clabe: String) {
         val uid = miId()
         Nube.cliente.from("perfiles").update({ set("clabe_simulada", clabe) }) { filter { eq("id", uid) } }
+        despuesDeCambiar()
+    }
+
+    override suspend fun actualizarFoto(archivo: String?) {
+        val uid = miId()
+        val bucket = Nube.cliente.storage.from("fotos")
+        val anterior = local.leer()?.foto
+        val url = archivo?.let {
+            val ruta = "$uid/perfil/${UUID.randomUUID()}.jpg"
+            bucket.upload(ruta, File(it).readBytes()) { contentType = ContentType.Image.JPEG }
+            bucket.publicUrl(ruta)
+        }
+        Nube.cliente.from("perfiles").update({ set("avatar_url", url) }) { filter { eq("id", uid) } }
+        // La foto anterior ya no se usa (las de Google no están en Storage).
+        val marca = "/storage/v1/object/public/fotos/$uid/perfil/"
+        anterior?.takeIf { marca in it }?.let { vieja ->
+            runCatching { bucket.delete("$uid/perfil/${vieja.substringAfter(marca)}") }
+        }
         despuesDeCambiar()
     }
 

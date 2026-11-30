@@ -18,7 +18,9 @@ data class VendedorResumen(
     val aceptaTarjeta: Boolean? = null,
     /** Dónde y cuándo entrega (vacío: Comprar ofrece todos los puntos y horarios). */
     val puntos: List<String> = emptyList(),
-    val horarios: List<String> = emptyList()
+    val horarios: List<String> = emptyList(),
+    /** Foto de perfil (URL o archivo interno); null = iniciales. */
+    val foto: String? = null
 ) {
     val iniciales: String
         get() = nombre.split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.first().uppercase() }

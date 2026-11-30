@@ -22,6 +22,8 @@ interface PerfilRepository {
     suspend fun actualizarEntrega(puntos: List<String>, horarios: List<String>)
     /** "Datos de cobro". */
     suspend fun actualizarClabe(clabe: String)
+    /** Foto de perfil: ruta de un archivo ya reducido, o null para quitarla. */
+    suspend fun actualizarFoto(archivo: String?)
 }
 
 class PerfilRepositorySimulado(
@@ -54,6 +56,10 @@ class PerfilRepositorySimulado(
         val s = local.leer() ?: return
         val vendedor = s.vendedor ?: return
         local.guardar(s.copy(vendedor = vendedor.conEntrega(puntos, horarios)))
+    }
+
+    override suspend fun actualizarFoto(archivo: String?) {
+        local.leer()?.let { local.guardar(it.copy(foto = archivo)) }
     }
 
     override suspend fun actualizarClabe(clabe: String) {

@@ -14,7 +14,9 @@ data class Sesion(
     /** Cuándo se creó la cuenta (para "Miembro desde"). */
     val creado: Long = 0L,
     /** Teléfono de "Mis datos" (obligatorio para quien vende). */
-    val telefono: String = ""
+    val telefono: String = "",
+    /** Foto de perfil: URL (Storage o Google) o archivo interno en la demo. */
+    val foto: String? = null
 ) {
     val esVendedor: Boolean get() = vendedor != null
 
@@ -33,7 +35,7 @@ data class Sesion(
             nombreCorto, carrera.orEmpty(), universidad ?: "BUAP", reputacion, ventas,
             dondeEntregas = HorariosEntrega.textoPuntos(puntos).ifEmpty { null },
             horario = HorariosEntrega.texto(horarios).ifEmpty { null },
-            puntos = puntos, horarios = horarios
+            puntos = puntos, horarios = horarios, foto = foto
         )
     }
 

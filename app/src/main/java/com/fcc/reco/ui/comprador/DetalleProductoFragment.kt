@@ -103,6 +103,7 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
             ContextCompat.getColor(ctx, R.color.naranja),
             ContextCompat.getColor(ctx, R.color.rosa)
         )
+        b.avatarVendedor.mostrarFoto(v.foto)
         b.vendedorNombre.text = v.nombre
         b.vendedorCarrera.text = getString(R.string.carrera_facultad, v.carrera, v.facultad)
         b.vendedorReputacion.text = getString(R.string.reputacion_ventas, v.reputacion.toString(), v.ventas)
