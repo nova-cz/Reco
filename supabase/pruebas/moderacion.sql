@@ -91,6 +91,32 @@ begin
   execute 'reset role';
   assert (select estado = 'publicado' from productos where id = equipo), 'un solo reporte nuevo no debe ocultarlo';
 
+  -- Conflicto de interés: quien modera no cierra los reportes contra su propio anuncio (ni aprobando ni rechazando).
+  insert into moderadores (usuario_id) values (vendedor);
+  update productos set estado = 'en_revision' where id = equipo;
+  insert into reportes (producto_id, usuario_id, motivo) values (equipo, r2, 'Parece robado o falso');
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', vendedor, 'role', 'authenticated')::text, true);
+  begin
+    perform moderar_anuncio(equipo, true);
+    raise exception 'FALLA: aprobó su anuncio reportado';
+  exception when others then
+    if sqlerrm like 'FALLA:%' then raise; end if;
+    assert sqlerrm like '%otro moderador%', sqlerrm;
+  end;
+  begin
+    perform moderar_anuncio(equipo, false, 'x');
+    raise exception 'FALLA: rechazó su anuncio reportado';
+  exception when others then
+    if sqlerrm like 'FALLA:%' then raise; end if;
+    assert sqlerrm like '%otro moderador%', sqlerrm;
+  end;
+  perform set_config('request.jwt.claims', json_build_object('sub', moderador, 'role', 'authenticated')::text, true);
+  assert (select count(*) >= 1 from reportes where producto_id = equipo and not resuelto), 'los reportes deben seguir pendientes';
+  perform moderar_anuncio(equipo, true);
+  execute 'reset role';
+  assert not exists (select 1 from reportes where producto_id = equipo and not resuelto), 'otro moderador sí los cierra';
+
   execute 'set local role anon';
   begin
     perform es_moderador();
