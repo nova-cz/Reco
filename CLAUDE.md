@@ -31,7 +31,7 @@ La fuente completa es el documento ERS (IEEE 830). Este archivo resume el estado
 - **Sin modos**: una sola cuenta y una sola `MainActivity` con `nav_main`.
 - **Compra directa** de un equipo, sin carrito.
 - Barra inferior **Inicio · Favoritos · Compras · Cuenta** más el botón **Vender** aparte (abre "Vende en Reco" si aún no eres vendedor, o "Mis ventas" si ya lo eres).
-- **Preguntas rápidas** en Detalle (¿dónde entregas?, ¿horario?, ¿aceptas tarjeta?). Sin chat.
+- **Preguntas rápidas** en Detalle (¿dónde entregas?, ¿horario?, ¿aceptas tarjeta?). Antes de comprar no hay chat; después, mensajes solo para coordinar la entrega.
 - **Comentario obligatorio** al calificar con 3 estrellas o menos (en la app y en la base de datos).
 - **Publicar en 3 pasos** (Tu equipo, Fotos, Precio) con "Enviar a revisión".
 - Botones principales con degradado `#0E9AA7 → #1FA463`.
@@ -166,7 +166,7 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 ## Stack y convenciones
 
 - Kotlin, XML con Fragments, MVVM con repositorios (interfaces con implementación `...Simulado` y `...Supabase`), Navigation Component, StateFlow y corrutinas.
-- supabase-kt (Auth, Postgrest, Storage) con Ktor OkHttp, kotlinx.serialization y Coil para las fotos por URL.
+- supabase-kt (Auth con PKCE, Postgrest, Storage, Realtime) con Ktor OkHttp, kotlinx.serialization y Coil para las fotos por URL.
 - Interfaz y textos en español de México; nombres de clases y métodos en español. Textos en `strings.xml`.
 - Un ViewModel por pantalla o flujo; eventos de una sola vez por `Channel`; los fragments recolectan con `repeatOnLifecycle(STARTED)`.
 - Tema siempre claro, app bloqueada en vertical, fuente Inter, íconos Lucide como vector drawables.
@@ -176,15 +176,18 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 
 ## Pendientes
 
-1. **Moderadores**: ninguna cuenta real lo es todavía. Registra la tuya en la app (modo Supabase) y corre `supabase db query --remote "insert into moderadores (usuario_id) select id from auth.users where email = '<correo>'"`.
-2. **Verificar estudiante** con Supabase sigue diciendo "disponible pronto" sin `VERIFICACION_REAL`. Para probar o presentar se verifica desde el servidor (`update perfiles set verificado = true, universidad_id = (select id from universidades limit 1) where id = '<uid>';`); la app lo detecta al volver a esa pantalla.
-3. Activar Azure en Supabase, probar con una cuenta `@alumno.buap.mx` y cargar `azure_tenant_id`; el plan B (código) necesita SMTP propio.
-4. **Borradores en Supabase**: solo viven en el teléfono hasta enviar a revisión.
-5. Recuperar contraseña (`SMTP_ACTIVO`): manda el correo, pero falta la pantalla para escribir la nueva.
-6. Fotos: 11 equipos del catálogo tienen una sola foto exacta y 7 una genérica (`generica: true`). Especificaciones y precios sin cotejar con fuentes.
-7. Detalles: el asistente de publicar no pide descripción (se usa el texto según el grado); un vendedor sin ventas aparece como "★ 0.0"; en la hoja de calificar hay que cerrar el teclado para ver el botón.
-8. Puntos de entrega reales de CU. Foto de perfil. Google Sign-In solo si sobra tiempo.
+1. **Cuenta del autor en Supabase**: al 30 de noviembre no existe (el insert de moderador no encontró a quién). Registrarse en la app en modo Supabase y luego, con su correo:
+   `supabase db query --remote "update perfiles set verificado = true, universidad_id = (select id from universidades limit 1) where id = (select id from auth.users where email = '<correo>'); insert into moderadores (usuario_id) select id from auth.users where email = '<correo>' on conflict do nothing;"`
+2. **Verificar estudiante** con Supabase dice "disponible pronto" sin `VERIFICACION_REAL`. Para otras cuentas se verifica desde el servidor con el comando de arriba; la app lo detecta al volver a esa pantalla.
+3. **Activar Google** (ver su sección): falta la configuración en Google Cloud y Supabase; no se ha probado un inicio de sesión real. Antes de abrirlo a usuarios, confirmar correos (SMTP).
+4. Activar Azure, probar con una cuenta `@alumno.buap.mx` y cargar `azure_tenant_id`; el plan B (código) necesita SMTP propio.
+5. **Borradores en Supabase**: solo viven en el teléfono hasta enviar a revisión.
+6. Recuperar contraseña (`SMTP_ACTIVO`): manda el correo, pero falta la pantalla para escribir la nueva.
+7. Chat: sin notificaciones ni indicador de mensajes sin leer.
+8. Fotos: 11 equipos del catálogo tienen una sola foto exacta y 7 una genérica (`generica: true`). Especificaciones y precios sin cotejar con fuentes.
+9. Detalles: el asistente de publicar no pide descripción; un vendedor sin ventas aparece como "★ 0.0"; en la hoja de calificar hay que cerrar el teclado para ver el botón; los puntos del carrusel de fotos casi no se ven sobre fotos oscuras.
+10. Puntos de entrega reales de CU.
 
 ## Fuera de alcance
 
-Chat en tiempo real, ofertas, pasarela de pago real, consulta real de IMEI, notificaciones, meses sin intereses y recompra al terminar la carrera.
+Chat libre fuera de un pedido (los mensajes solo existen dentro de un pedido), fotos o archivos en los mensajes, ofertas, pasarela de pago real, consulta real de IMEI, notificaciones, meses sin intereses y recompra al terminar la carrera.
