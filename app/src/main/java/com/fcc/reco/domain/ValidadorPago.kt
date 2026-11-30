@@ -4,10 +4,10 @@ package com.fcc.reco.domain
 object ValidadorPago {
     fun soloDigitos(texto: String) = texto.filter { it.isDigit() }
 
-    fun numeroValido(numero: String): Boolean {
-        val d = soloDigitos(numero)
-        return d.length == 16 && Luhn.esValido(d)
-    }
+    const val TARJETA_PRUEBA = "4242424242424242"
+
+    /** El pago es simulado: solo se acepta la tarjeta de prueba (con o sin espacios), nunca una tarjeta real. */
+    fun numeroValido(numero: String): Boolean = numero.filterNot { it == ' ' } == TARJETA_PRUEBA
 
     /** "MM/AA" con mes 01-12 y que no esté vencida respecto a [anio] (4 dígitos) y [mes]. */
     fun vencimientoValido(texto: String, anio: Int, mes: Int): Boolean {

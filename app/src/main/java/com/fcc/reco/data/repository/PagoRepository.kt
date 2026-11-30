@@ -5,7 +5,7 @@ import kotlinx.coroutines.delay
 
 interface PagoRepository {
     fun calcularComision(monto: Int): Int
-    /** Devuelve el id del pago. Aquí se simula; con Stripe sería un PaymentIntent. */
+    /** Pago digital simulado (no hay pasarela ni efectivo). Devuelve el id del pago. */
     suspend fun procesarPago(monto: Int, ultimos4: String): Result<String>
 }
 

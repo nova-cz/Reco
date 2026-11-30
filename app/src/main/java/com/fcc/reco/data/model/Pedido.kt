@@ -19,7 +19,7 @@ data class Pedido(
     val horario: String,
     val estado: EstadoPedido,
     val creado: Long,
-    val stripePaymentId: String,
+    val idPago: String,
     val estrellas: Int? = null,
     /** Vacío si lo compró este usuario; con nombre si es una venta de uno de sus anuncios. */
     val comprador: String = ""

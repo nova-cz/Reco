@@ -57,14 +57,14 @@ class PedidoRepositorySupabase(
             horario = d.horario.orEmpty(),
             estado = runCatching { EstadoPedido.valueOf(d.estado.uppercase()) }.getOrDefault(EstadoPedido.PAGADO_RETENIDO),
             creado = epochDe(d.creado),
-            stripePaymentId = "",
+            idPago = "",
             estrellas = estrellas,
             comprador = if (soyComprador) "" else datos.nombreCorto(d.compradorId)
         )
     }
 
     /** Compra directa: un pedido por equipo. Lanza una excepción si el servidor lo rechaza (ya vendido, sin verificar...). */
-    override suspend fun crearPedidos(entregas: List<EntregaElegida>, stripePaymentId: String, comprador: String): List<Pedido> {
+    override suspend fun crearPedidos(entregas: List<EntregaElegida>, idPago: String, comprador: String): List<Pedido> {
         val creados = mutableListOf<String>()
         entregas.forEach { e ->
             val producto = e.grupo.productos.first()

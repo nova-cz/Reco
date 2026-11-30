@@ -26,7 +26,7 @@ class ProductoRepositorySupabase(private val datos: NubeDatos) : ProductoReposit
     private val conocidos = HashMap<Int, Producto>()
     private var vendidos: Set<Int> = emptySet()
 
-    /** Marca los equipos comprados por este usuario (para "Vendido" en Favoritos). */
+    /** Marca los equipos comprados por este usuario (para "Vendido" en Favoritos y Detalle). */
     fun marcarVendidos(ids: Set<Int>) { vendidos = ids }
 
     suspend fun refrescar() {
@@ -88,7 +88,9 @@ class ProductoRepositorySupabase(private val datos: NubeDatos) : ProductoReposit
     override fun buscarVendedor(nombre: String): VendedorResumen? =
         datos.uuidDeVendedor(nombre)?.let { datos.resumen(it) }
 
-    override fun estaVendido(id: Int): Boolean = id in vendidos
+    /** Comprado por mí, o de otra persona y ya fuera del catálogo (la base no deja leer lo que no está publicado). */
+    override fun estaVendido(id: Int): Boolean =
+        id in vendidos || (conocidos[id]?.esPropio == false && catalogo.none { it.id == id })
 
     internal companion object {
         val COLUMNAS = Columns.raw(

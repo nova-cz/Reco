@@ -47,9 +47,7 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         b.tarjetaVendedor.setOnClickListener {
             findNavController().irA(R.id.perfilPublico, Bundle().apply { putString("vendedor", producto.vendedor.nombre) })
         }
-        // Compra directa de un solo artículo (sin carrito). Nadie puede comprar sus propios anuncios.
-        b.botonComprar.isEnabled = !producto.esPropio
-        b.botonComprar.setText(if (producto.esPropio) R.string.anuncio_propio else R.string.comprar)
+        // Compra directa de un solo artículo (sin carrito). Nadie compra sus propios anuncios ni lo que ya se vendió.
         b.botonComprar.setOnClickListener {
             findNavController().irA(R.id.comprar, Bundle().apply { putInt("productoId", producto.id) })
         }
@@ -58,6 +56,18 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.vendido.collect { vendido ->
+                        b.botonComprar.isEnabled = !producto.esPropio && !vendido
+                        b.botonComprar.setText(
+                            when {
+                                vendido -> R.string.vendido
+                                producto.esPropio -> R.string.anuncio_propio
+                                else -> R.string.comprar
+                            }
+                        )
+                    }
+                }
                 launch {
                     viewModel.favoritos.collect { ids ->
                         b.iconoFavorito.setImageResource(

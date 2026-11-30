@@ -182,12 +182,12 @@
     <string name="respuesta_tarjeta">Sí. Pagas con tarjeta dentro de Reco y el dinero se libera a %1$s hasta que confirmes la entrega.</string>
     <string name="pagando">Pagando…</string>
     <string name="tarjeta_titulo">Tarjeta de prueba</string>
-    <string name="tarjeta_desc">No se cobra dinero real. Usa 4242 4242 4242 4242, cualquier fecha futura y 3 dígitos.</string>
+    <string name="tarjeta_desc">No se cobra dinero real. Solo se acepta la tarjeta de prueba 4242 4242 4242 4242, con cualquier fecha futura y 3 dígitos.</string>
     <string name="tarjeta_numero">Número de tarjeta</string>
     <string name="tarjeta_vence">Vence (MM/AA)</string>
     <string name="tarjeta_cvc">CVC</string>
     <string name="guardar_tarjeta">Guardar tarjeta</string>
-    <string name="error_tarjeta_numero">Número de tarjeta no válido</string>
+    <string name="error_tarjeta_numero">Usa la tarjeta de prueba 4242 4242 4242 4242</string>
     <string name="error_tarjeta_vence">Fecha no válida</string>
     <string name="error_tarjeta_cvc">3 dígitos</string>
     <string name="pedido_resumen_entrega">%1$s · %2$s</string>
