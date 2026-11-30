@@ -62,7 +62,7 @@ class PerfilPublicoFragment : Fragment(R.layout.fragment_perfil_publico) {
         tarjeta.insigniaPuntual.visibility = if (e.puntual) View.VISIBLE else View.GONE
         if (e.puntual) tarjeta.insigniaPuntual.configurar(ChipInsignia.Tipo.VERIFICADO_VERDE, getString(R.string.perfil_entrega_puntual), R.drawable.ic_check)
         tarjeta.pintarCifras(
-            (e.promedio?.let { getString(R.string.perfil_calificacion_valor, it) } ?: "—") to getString(R.string.perfil_n_resenas, e.resenas.size),
+            requireContext().textoCalificacion(e.promedio) to getString(R.string.perfil_n_resenas, e.resenas.size),
             e.ventas.toString() to getString(R.string.perfil_ventas),
             e.aLaVenta.size.toString() to getString(R.string.perfil_a_la_venta)
         )

@@ -28,7 +28,7 @@ data class Sesion(
         }
 
     /** Cómo aparece este estudiante cuando vende, con sus puntos, horarios y respuestas rápidas. */
-    fun comoVendedor(reputacion: Double = 5.0, ventas: Int = 0): VendedorResumen {
+    fun comoVendedor(reputacion: Double = 0.0, ventas: Int = 0): VendedorResumen {
         val puntos = vendedor?.puntosElegidos.orEmpty()
         val horarios = vendedor?.horariosElegidos.orEmpty()
         return VendedorResumen(

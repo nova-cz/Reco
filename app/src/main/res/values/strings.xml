@@ -239,7 +239,9 @@
     <string name="paso_completado">Completado</string>
     <string name="detalle_grado_bateria">Grado %1$s · Batería %2$d%%</string>
     <string name="detalle_grado">Grado %s</string>
-    <string name="vendedor_resumen">★ %1$.1f · %2$d ventas · %3$s</string>
+    <string name="vendedor_nuevo">Nuevo</string>
+    <string name="panel_vendedor_nuevo">Nuevo · Vendedor verificado</string>
+    <string name="vendedor_resumen">%1$s · %2$d ventas · %3$s</string>
     <string name="fecha_y_hora">Fecha y hora</string>
     <string name="codigo_entrega">Código de entrega</string>
     <string name="aviso_confirmar">Confirma solo cuando tengas el equipo y lo hayas revisado.</string>

@@ -15,6 +15,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
 import com.fcc.reco.data.Repositorios
+import com.fcc.reco.data.model.Reputacion
 import com.fcc.reco.data.model.EstadoAnuncio
 import com.fcc.reco.data.model.EstadoPedido
 import com.fcc.reco.data.model.Pedido
@@ -55,7 +56,8 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
                     b.avatar.configurarConNombre(e.nombre, ContextCompat.getColor(requireContext(), R.color.naranja), ContextCompat.getColor(requireContext(), R.color.rosa))
                     b.avatar.mostrarFoto(e.foto)
                     b.saludo.setText(R.string.mis_ventas)
-                    b.subtitulo.text = e.reputacion?.let { getString(R.string.panel_vendedor_verificado_rep, it) } ?: getString(R.string.panel_vendedor_verificado)
+                    b.subtitulo.text = Reputacion.visible(e.reputacion)?.let { getString(R.string.panel_vendedor_verificado_rep, it) }
+                        ?: getString(R.string.panel_vendedor_nuevo)
                     b.gananciasTitulo.text = getString(R.string.panel_ganancias, e.mes)
                     b.chipVentas.text = getString(R.string.panel_mas_ventas, e.ventasMes)
                     b.chipVentas.visibility = if (e.ventasMes > 0) View.VISIBLE else View.GONE

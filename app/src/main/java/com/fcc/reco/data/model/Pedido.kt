@@ -1,5 +1,7 @@
 package com.fcc.reco.data.model
 
+import com.fcc.reco.domain.Campos
+
 enum class EstadoPedido(val etiqueta: String) {
     PAGADO_RETENIDO("Pago retenido"),
     ENTREGADO("Entregado"),
@@ -53,12 +55,18 @@ data class Calificacion(
         fun comentarioObligatorio(estrellas: Int): Boolean = estrellas <= 3
 
         fun comentarioValido(estrellas: Int, comentario: String): Boolean =
-            !comentarioObligatorio(estrellas) || comentario.isNotBlank()
+            Campos.comentario(comentario, comentarioObligatorio(estrellas)) == null
+
         val ETIQUETAS = listOf(PUNTUAL, "Como se describió", "Amable", "Buen precio")
     }
 }
 
-data class Reputacion(val promedio: Double, val total: Int)
+data class Reputacion(val promedio: Double, val total: Int) {
+    companion object {
+        /** El promedio que se puede mostrar: sin calificaciones (null o 0) la persona es "Nuevo". */
+        fun visible(promedio: Double?): Double? = promedio?.takeIf { it > 0 }
+    }
+}
 
 /** Equipos de un mismo vendedor dentro de un pedido (en la v2, siempre uno solo). */
 data class GrupoPedido(val vendedor: VendedorResumen, val productos: List<Producto>) {

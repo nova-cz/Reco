@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -14,7 +15,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
 import com.fcc.reco.R
+import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.Producto
+import com.fcc.reco.data.model.Reputacion
 import com.fcc.reco.databinding.FragmentDetalleProductoBinding
 import com.fcc.reco.ui.comun.ChipFiltro
 import com.fcc.reco.ui.comun.ChipInsignia
@@ -25,6 +28,7 @@ import com.fcc.reco.ui.comun.dp
 import com.fcc.reco.ui.comun.irA
 import com.fcc.reco.ui.comun.sumarMargenInferiorDeBarras
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
 
@@ -116,7 +120,11 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         b.avatarVendedor.mostrarFoto(v.foto)
         b.vendedorNombre.text = v.nombre
         b.vendedorCarrera.text = getString(R.string.carrera_facultad, v.carrera, v.facultad)
-        b.vendedorReputacion.text = getString(R.string.reputacion_ventas, v.reputacion.toString(), v.ventas)
+        val promedio = Reputacion.visible(Repositorios.calificaciones.obtenerReputacion(v.nombre)?.promedio ?: v.reputacion)
+        b.vendedorEstrella.isVisible = promedio != null
+        b.vendedorReputacion.text = getString(
+            R.string.reputacion_ventas, promedio?.let { "%.1f".format(Locale.US, it) } ?: getString(R.string.vendedor_nuevo), v.ventas
+        )
 
         // Especificaciones
         CuadriculaProductos.mostrarEspecificaciones(b.listaSpecs, p.especificaciones)
@@ -184,7 +192,7 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
             }
             punto.background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = b.root.dp(3).toFloat()
-                setColor(if (esActivo) ContextCompat.getColor(requireContext(), R.color.tinta) else 0x4D111114)
+                setColor(if (esActivo) android.graphics.Color.WHITE else 0x8CFFFFFF.toInt())
             }
         }
     }

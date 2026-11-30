@@ -52,7 +52,7 @@ class PerfilFragment : Fragment(R.layout.fragment_perfil) {
             b.tarjeta.pintarCifras(
                 e.compras.toString() to getString(R.string.perfil_compras),
                 e.ventas.toString() to getString(R.string.perfil_ventas),
-                (e.calificacion?.let { getString(R.string.perfil_calificacion_valor, it) } ?: "—") to getString(R.string.perfil_calificacion)
+                requireContext().textoCalificacion(e.calificacion) to getString(R.string.perfil_calificacion)
             )
         } else {
             b.tarjeta.pintarCifras(

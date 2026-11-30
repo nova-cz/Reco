@@ -36,7 +36,7 @@ class ProductoRepositorySimulado(
                 if (yo?.vendedor == null) a.comoProducto(esPropio = yo != null)
                 // Mi nombre y mis puntos pueden haber cambiado desde que publiqué.
                 else a.copy(
-                    vendedor = yo.comoVendedor(a.vendedor.reputacion, a.vendedor.ventas),
+                    vendedor = yo.comoVendedor(ventas = a.vendedor.ventas),
                     puntoEntrega = yo.vendedor.puntoEntrega
                 ).comoProducto(esPropio = true)
             }

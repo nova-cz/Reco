@@ -23,6 +23,7 @@ import com.fcc.reco.data.model.EstadoPedido
 import com.fcc.reco.databinding.FragmentDetallePedidoBinding
 import com.fcc.reco.databinding.ItemPasoPedidoBinding
 import com.fcc.reco.databinding.ItemProductoPedidoBinding
+import com.fcc.reco.ui.comun.textoCalificacion
 import com.fcc.reco.ui.comun.ajustarPorBarrasDelSistema
 import com.fcc.reco.ui.comun.comoFechaHora
 import com.fcc.reco.ui.comun.comoPrecio
@@ -139,7 +140,7 @@ class DetallePedidoFragment : Fragment(R.layout.fragment_detalle_pedido) {
         b.avatar.configurarVendedor(p.vendedor)
         b.vendedor.text = p.vendedor.nombre
         b.vendedorDatos.text = getString(
-            R.string.vendedor_resumen, p.vendedor.reputacion, p.vendedor.ventas, p.vendedor.carrera
+            R.string.vendedor_resumen, requireContext().textoCalificacion(p.vendedor.reputacion), p.vendedor.ventas, p.vendedor.carrera
         )
 
         // Entrega
