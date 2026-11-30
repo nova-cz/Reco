@@ -15,6 +15,22 @@ object ValidadorAcceso {
 
     fun claveValida(clave: String): Boolean = clave.length >= LARGO_MINIMO_CLAVE
 
+    /** "Continuar con Google" necesita el proveedor activado en Supabase y una cuenta real. */
+    fun ofreceGoogle(googleActivo: Boolean, usaNube: Boolean): Boolean = googleActivo && usaNube
+
+    /**
+     * Nombre de una cuenta nueva: el de Google reducido a nombre y primer apellido (con cuatro palabras o más se toma
+     * como dos nombres y dos apellidos) o, si no hay, el que sale del correo.
+     */
+    fun nombreDeCuenta(nombreCompleto: String?, correo: String): String {
+        val partes = nombreCompleto.orEmpty().trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return when {
+            partes.isEmpty() -> nombreDesdeCorreo(correo)
+            partes.size >= 4 -> "${partes[0]} ${partes[2]}"
+            else -> partes.take(2).joinToString(" ")
+        }
+    }
+
     /** "¿Olvidaste tu contraseña?" necesita SMTP propio y una cuenta real; al crear cuenta no aplica. */
     fun ofreceRecuperarClave(smtpActivo: Boolean, usaNube: Boolean, esRegistro: Boolean): Boolean =
         smtpActivo && usaNube && !esRegistro

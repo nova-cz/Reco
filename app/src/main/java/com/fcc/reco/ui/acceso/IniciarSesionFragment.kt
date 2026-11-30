@@ -39,6 +39,9 @@ class IniciarSesionFragment : Fragment(R.layout.fragment_iniciar_sesion) {
         b.botonPrincipal.setOnClickListener {
             viewModel.iniciar(b.campoCorreo.texto, b.campoContrasena.texto, esRegistro)
         }
+        b.bloqueGoogle.visibility =
+            if (ValidadorAcceso.ofreceGoogle(Nube.googleActivo, Repositorios.usaNube)) View.VISIBLE else View.GONE
+        b.botonGoogle.setOnClickListener { viewModel.continuarConGoogle() }
         b.campoCorreo.editText.doAfterTextChanged { viewModel.limpiarError() }
         b.campoContrasena.editText.doAfterTextChanged { viewModel.limpiarError() }
 
@@ -53,6 +56,7 @@ class IniciarSesionFragment : Fragment(R.layout.fragment_iniciar_sesion) {
                         error?.takeIf { it.campo == ErrorAcceso.Campo.CLAVE }?.let { getString(it.mensaje) }
                     )
                     b.botonPrincipal.isEnabled = !estado.cargando
+                    b.botonGoogle.isEnabled = !estado.cargando
                     b.botonPrincipal.text = when {
                         estado.cargando -> getString(R.string.entrando)
                         esRegistro -> getString(R.string.crear_cuenta)

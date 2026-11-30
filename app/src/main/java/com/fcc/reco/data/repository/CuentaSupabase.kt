@@ -14,6 +14,7 @@ import com.fcc.reco.domain.ValidadorAcceso
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.OtpType
 import io.github.jan.supabase.auth.providers.Azure
+import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.providers.builtin.OTP
 import io.github.jan.supabase.postgrest.from
@@ -28,6 +29,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -45,7 +47,10 @@ class SesionNube(private val local: SesionLocal, private val datos: NubeDatos) {
         if (perfil == null) {
             Nube.cliente.from("perfiles").insert(buildJsonObject {
                 put("id", usuario.id)
-                put("nombre", ValidadorAcceso.nombreDesdeCorreo(correo))
+                // Con Google viene el nombre en los metadatos; la foto la copia un trigger de la base.
+                val metadatos = usuario.userMetadata
+                val nombre = listOf("full_name", "name").firstNotNullOfOrNull { (metadatos?.get(it) as? JsonPrimitive)?.contentOrNull }
+                put("nombre", ValidadorAcceso.nombreDeCuenta(nombre, correo))
             })
             perfil = leerPerfil(usuario.id)
         }
@@ -98,6 +103,13 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
         Nube.cliente.auth.signInWith(Email) { email = correo.trim().lowercase(); password = clave }
         sesionNube.refrescar() ?: error("Sin perfil")
     }
+
+    override suspend fun iniciarGoogle(): Result<Unit> = runCatching {
+        // Que Google pregunte con qué cuenta entrar, para no usar la equivocada sin darse cuenta.
+        Nube.cliente.auth.signInWith(Google) { queryParams["prompt"] = "select_account" }
+    }
+
+    override suspend fun completarGoogle(): Result<Sesion> = runCatching { sesionNube.refrescar() ?: error("Sin perfil") }
 
     override suspend fun recuperarClave(correo: String): Result<Unit> = runCatching {
         Nube.cliente.auth.resetPasswordForEmail(correo.trim().lowercase())

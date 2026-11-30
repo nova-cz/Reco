@@ -29,6 +29,8 @@ android {
         buildConfigField("boolean", "VERIFICACION_REAL", localProps.getProperty("VERIFICACION_REAL", "false").trim())
         // Pon SMTP_ACTIVO=true en local.properties cuando Supabase tenga SMTP propio: muestra "¿Olvidaste tu contraseña?".
         buildConfigField("boolean", "SMTP_ACTIVO", localProps.getProperty("SMTP_ACTIVO", "false").trim())
+        // Pon GOOGLE_ACTIVO=true en local.properties cuando el proveedor Google esté activo en Supabase.
+        buildConfigField("boolean", "GOOGLE_ACTIVO", localProps.getProperty("GOOGLE_ACTIVO", "false").trim())
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProps.getProperty("SUPABASE_ANON_KEY", "")}\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -91,6 +91,33 @@
             android:layout_marginTop="18dp"
             android:text="@string/iniciar_sesion" />
 
+        <LinearLayout
+            android:id="@+id/bloque_google"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                style="@style/Reco.Texto.Etiqueta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/separador_o"
+                android:textColor="@color/texto_secundario" />
+
+            <com.fcc.reco.ui.comun.BotonPildora
+                android:id="@+id/boton_google"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/continuar_google"
+                app:botonEstilo="secundario"
+                app:botonIcono="@drawable/ic_google"
+                app:botonIconoTinte="false" />
+        </LinearLayout>
+
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"

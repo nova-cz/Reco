@@ -23,6 +23,9 @@ object Nube {
     /** Verdadero cuando Azure está activo en Supabase (VERIFICACION_REAL=true en local.properties). */
     val verificacionRealActiva: Boolean get() = BuildConfig.VERIFICACION_REAL
 
+    /** Verdadero cuando Google está activo en Supabase (GOOGLE_ACTIVO=true en local.properties). */
+    val googleActivo: Boolean get() = BuildConfig.GOOGLE_ACTIVO
+
     /** Verdadero cuando Supabase manda correos con SMTP propio (SMTP_ACTIVO=true en local.properties). */
     val smtpActivo: Boolean get() = BuildConfig.SMTP_ACTIVO
 
@@ -42,6 +45,18 @@ object Nube {
     /** Para escrituras "en segundo plano" (favoritos, confirmaciones) que no bloquean la pantalla. */
     val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val escrituras = Escrituras(alcance)
+
+    // ---- Qué login está en el navegador (los dos regresan por reco://auth) ----
+    private const val ESPERA_GOOGLE = "esperando_google"
+
+    fun esperarGoogle(contexto: Context, esperando: Boolean) =
+        contexto.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(ESPERA_GOOGLE, esperando) }
+
+    /** Verdadero (una sola vez) si el regreso del navegador es de "Continuar con Google". */
+    fun consumirEsperaGoogle(contexto: Context): Boolean {
+        val prefs = contexto.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        return prefs.getBoolean(ESPERA_GOOGLE, false).also { prefs.edit { remove(ESPERA_GOOGLE) } }
+    }
 
     // ---- Switch de datos (solo se cambia desde el botón de debug de la Bienvenida) ----
     private const val PREFS = "reco_config"

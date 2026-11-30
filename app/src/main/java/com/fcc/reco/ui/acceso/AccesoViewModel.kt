@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.fcc.reco.R
 import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.Sesion
+import com.fcc.reco.data.remote.Nube
 import com.fcc.reco.data.repository.AuthRepository
 import com.fcc.reco.data.repository.PerfilRepository
 import com.fcc.reco.data.repository.VerificacionRepository
@@ -110,8 +111,39 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
+    fun continuarConGoogle() {
+        Nube.esperarGoogle(getApplication(), true)
+        viewModelScope.launch {
+            auth.iniciarGoogle().onFailure {
+                Nube.esperarGoogle(getApplication(), false)
+                _eventos.send(EventoAcceso.Mensaje(R.string.error_google))
+            }
+        }
+    }
+
+    /** Volvió de Google con sesión: a la app, a elegir carrera o a verificarse. */
+    fun googleDeVuelta() {
+        viewModelScope.launch {
+            auth.completarGoogle().fold(
+                onSuccess = { sesion ->
+                    when {
+                        sesion.completa -> abrirApp()
+                        sesion.verificado -> _eventos.send(EventoAcceso.MostrarCarrera)
+                        else -> _eventos.send(EventoAcceso.IrAVerificar)
+                    }
+                },
+                onFailure = { _eventos.send(EventoAcceso.Mensaje(R.string.error_google)) }
+            )
+        }
+    }
+
+    fun errorDeGoogle() {
+        viewModelScope.launch { _eventos.send(EventoAcceso.Mensaje(R.string.error_google)) }
+    }
+
     /** Plan A: login de Microsoft en el navegador; regresa por `reco://auth` y sigue en [microsoftDeVuelta]. */
     fun verificarConMicrosoft() {
+        Nube.esperarGoogle(getApplication(), false)
         viewModelScope.launch {
             verificacion.iniciarMicrosoft().onFailure { _eventos.send(EventoAcceso.Mensaje(R.string.error_microsoft)) }
         }

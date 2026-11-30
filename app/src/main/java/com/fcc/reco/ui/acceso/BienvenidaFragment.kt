@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
 import com.fcc.reco.data.Repositorios
@@ -17,12 +18,16 @@ import com.fcc.reco.ui.vendedor.esDebug
 
 class BienvenidaFragment : Fragment(R.layout.fragment_bienvenida) {
 
+    private val viewModel: AccesoViewModel by activityViewModels()
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentBienvenidaBinding.bind(view)
         b.raiz.ajustarPorBarrasDelSistema()
         b.botonCrear.setOnClickListener { findNavController().irAIniciarSesion(esRegistro = true) }
         b.botonYaTengo.setOnClickListener { findNavController().irAIniciarSesion(esRegistro = false) }
         if (esDebug() && Nube.configurada) agregarSwitchDeDatos(b)
+        // Si Android cerró la app mientras estaba en Google, el regreso se atiende aquí.
+        recolectarEventosAcceso(viewModel)
     }
 
     /** Solo en debug: alterna entre datos simulados (JSON local) y Supabase. Cierra la sesión al cambiar. */

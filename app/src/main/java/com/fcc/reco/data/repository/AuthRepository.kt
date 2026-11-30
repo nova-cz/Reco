@@ -12,6 +12,10 @@ interface AuthRepository {
     /** Manda el correo para cambiar la contraseña (solo con Supabase y SMTP propio). */
     suspend fun recuperarClave(correo: String): Result<Unit>
     fun cerrarSesion()
+    /** Abre Google en el navegador (solo con Supabase). Regresa por `reco://auth` y sigue en [completarGoogle]. */
+    suspend fun iniciarGoogle(): Result<Unit> = Result.failure(UnsupportedOperationException())
+    /** Con la sesión que dejó Google: crea el perfil si es nuevo y devuelve la sesión. */
+    suspend fun completarGoogle(): Result<Sesion> = Result.failure(UnsupportedOperationException())
 }
 
 /** Versión en memoria/local. La versión real usará supabase.auth. */

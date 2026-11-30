@@ -40,6 +40,9 @@
     <string name="campo_contrasena">Contraseña</string>
     <string name="campo_contrasena_hint">Mínimo 6 caracteres</string>
     <string name="clave_correo_enviado">Si la cuenta existe, te llegó un correo para cambiar tu contraseña.</string>
+    <string name="separador_o">o</string>
+    <string name="continuar_google">Continuar con Google</string>
+    <string name="error_google">No se pudo entrar con Google. Inténtalo de nuevo o usa tu correo.</string>
     <string name="olvidaste_contrasena">¿Olvidaste tu contraseña?</string>
     <string name="iniciar_sesion">Iniciar sesión</string>
     <string name="entrando">Un momento…</string>

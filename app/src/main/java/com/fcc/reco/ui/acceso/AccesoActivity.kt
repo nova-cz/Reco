@@ -62,13 +62,19 @@ class AccesoActivity : AppCompatActivity() {
         manejarEnlace(intent)
     }
 
-    /** `reco://auth` = regreso de Microsoft (Supabase Auth); `reco://verificado` = portal simulado. */
+    /** `reco://auth` = regreso de Google o de Microsoft (Supabase Auth); `reco://verificado` = portal simulado. */
     private fun manejarEnlace(intent: Intent) {
         val datos = intent.data ?: return
         if (datos.scheme == "reco" && datos.host == "auth") {
+            val deGoogle = Nube.consumirEsperaGoogle(this)
+            val fallar = { if (deGoogle) viewModel.errorDeGoogle() else viewModel.errorDeRegreso() }
             val error = datos.getQueryParameter("error") ?: datos.fragment?.takeIf { "error=" in it }
-            if (error != null) viewModel.errorDeRegreso()
-            else Nube.cliente.handleDeeplinks(intent, onSessionSuccess = { viewModel.microsoftDeVuelta() }, onError = { viewModel.errorDeRegreso() })
+            if (error != null) fallar()
+            else Nube.cliente.handleDeeplinks(
+                intent,
+                onSessionSuccess = { if (deGoogle) viewModel.googleDeVuelta() else viewModel.microsoftDeVuelta() },
+                onError = { fallar() }
+            )
         } else {
             viewModel.procesarDeepLink(datos)
         }

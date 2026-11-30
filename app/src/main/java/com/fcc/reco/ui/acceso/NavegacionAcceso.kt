@@ -31,7 +31,9 @@ fun Fragment.recolectarEventosAcceso(viewModel: AccesoViewModel) {
             viewModel.eventos.collect { evento ->
                 when (evento) {
                     EventoAcceso.IrAVerificar ->
-                        findNavController().irA(R.id.verificarEstudiante, popHasta = R.id.bienvenida)
+                        if (findNavController().currentDestination?.id != R.id.verificarEstudiante) {
+                            findNavController().irA(R.id.verificarEstudiante, popHasta = R.id.bienvenida)
+                        }
                     EventoAcceso.MostrarCarrera ->
                         if (parentFragmentManager.findFragmentByTag(CarreraBottomSheet.TAG) == null) {
                             CarreraBottomSheet().show(parentFragmentManager, CarreraBottomSheet.TAG)

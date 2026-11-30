@@ -22,6 +22,11 @@ enable_confirmations = false
 # subject = "Tu código de Reco"
 # content_path = "./supabase/templates/codigo.html"
 
+# [auth.external.google]  # se activa cuando estén el client ID y el secret (ver CLAUDE.md)
+# enabled = true
+# client_id = "env(GOOGLE_CLIENT_ID)"
+# secret = "env(GOOGLE_SECRET)"
+
 # [auth.external.azure]  # se activa cuando estén el client ID y el secret (ver CLAUDE.md)
 # enabled = true
 # client_id = "env(AZURE_CLIENT_ID)"
