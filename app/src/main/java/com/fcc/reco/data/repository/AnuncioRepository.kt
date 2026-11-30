@@ -7,6 +7,7 @@ import com.fcc.reco.data.model.Categoria
 import com.fcc.reco.data.model.EstadoAnuncio
 import com.fcc.reco.data.model.Grado
 import com.fcc.reco.data.model.VendedorResumen
+import com.fcc.reco.domain.Campos
 import com.fcc.reco.domain.ValidadorPublicacion
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,8 +17,29 @@ import org.json.JSONObject
 
 /** Motivos por los que un anuncio no se puede enviar a revisión. */
 enum class ErrorEnvio {
-    FALTAN_DATOS, LIMITE_ACTIVOS, FOTOS, PRECIO, RED,
+    FALTAN_DATOS, LIMITE_ACTIVOS, FOTOS, PRECIO, BATERIA, DESCRIPCION, RED,
     ID_VACIO, ID_FORMATO, ID_LUHN, ID_BLOQUEADO, ID_DUPLICADO
+}
+
+/**
+ * Lo que debe cumplir un anuncio para enviarse a revisión (la base revisa lo mismo con Supabase).
+ * [enUso] son los IMEI o números de serie de los demás anuncios vivos. Null si todo está bien.
+ */
+fun revisarAnuncio(a: Anuncio, enUso: Set<String>): ErrorEnvio? {
+    if (!ValidadorPublicacion.validarFotos(a.fotos.size)) return ErrorEnvio.FOTOS
+    if (ValidadorPublicacion.llevaBateria(a.categoria) && a.saludBateria !in 1..100) return ErrorEnvio.BATERIA
+    if (ValidadorPublicacion.evaluarPrecio(a.precio, a.precioReferencia) != ValidadorPublicacion.ResultadoPrecio.DENTRO_DE_RANGO) {
+        return ErrorEnvio.PRECIO
+    }
+    if (Campos.descripcion(a.descripcion) != null) return ErrorEnvio.DESCRIPCION
+    return when (ValidadorPublicacion.validarIdentificador(a.identificador, a.categoria, DatosSimulados.imeiBloqueados, enUso)) {
+        ValidadorPublicacion.ErrorIdentificador.VACIO -> ErrorEnvio.ID_VACIO
+        ValidadorPublicacion.ErrorIdentificador.FORMATO -> ErrorEnvio.ID_FORMATO
+        ValidadorPublicacion.ErrorIdentificador.LUHN -> ErrorEnvio.ID_LUHN
+        ValidadorPublicacion.ErrorIdentificador.BLOQUEADO -> ErrorEnvio.ID_BLOQUEADO
+        ValidadorPublicacion.ErrorIdentificador.DUPLICADO -> ErrorEnvio.ID_DUPLICADO
+        null -> null
+    }
 }
 
 interface AnuncioRepository {
@@ -75,19 +97,7 @@ class AnuncioRepositorySimulado(
     override suspend fun enviarARevision(a: Anuncio): ErrorEnvio? {
         val yaExiste = a.id != 0 && obtener(a.id)?.estado?.esActivo == true
         if (!yaExiste && !ValidadorPublicacion.puedePublicarMas(activos(a.vendedorCorreo))) return ErrorEnvio.LIMITE_ACTIVOS
-        if (!ValidadorPublicacion.validarFotos(a.fotos.size)) return ErrorEnvio.FOTOS
-        if (a.precio <= 0) return ErrorEnvio.PRECIO
-        ValidadorPublicacion.validarIdentificador(
-            a.identificador, a.categoria, DatosSimulados.imeiBloqueados, identificadoresEnUso(a.id)
-        )?.let {
-            return when (it) {
-                ValidadorPublicacion.ErrorIdentificador.VACIO -> ErrorEnvio.ID_VACIO
-                ValidadorPublicacion.ErrorIdentificador.FORMATO -> ErrorEnvio.ID_FORMATO
-                ValidadorPublicacion.ErrorIdentificador.LUHN -> ErrorEnvio.ID_LUHN
-                ValidadorPublicacion.ErrorIdentificador.BLOQUEADO -> ErrorEnvio.ID_BLOQUEADO
-                ValidadorPublicacion.ErrorIdentificador.DUPLICADO -> ErrorEnvio.ID_DUPLICADO
-            }
-        }
+        revisarAnuncio(a, identificadoresEnUso(a.id))?.let { return it }
         reemplazar(a.copy(id = if (a.id == 0) siguienteId() else a.id, estado = EstadoAnuncio.EN_REVISION, motivoRechazo = null))
         return null
     }
@@ -140,7 +150,7 @@ class AnuncioRepositorySimulado(
                 put("ident", a.identificador); put("accesorios", JSONArray(a.accesorios)); put("fotos", JSONArray(a.fotos))
                 put("precio", a.precio); put("certificar", a.certificar); put("certificado", a.certificado)
                 put("estado", a.estado.name); put("motivo", a.motivoRechazo ?: ""); put("manual", a.revisionManual)
-                put("punto", a.puntoEntrega); put("creado", a.creado)
+                put("punto", a.puntoEntrega); put("creado", a.creado); put("descripcion", a.descripcion)
             })
         }
         almacen.guardar(json)
@@ -163,7 +173,8 @@ class AnuncioRepositorySimulado(
                     accesorios = o.getJSONArray("accesorios").lista(), fotos = o.getJSONArray("fotos").lista(),
                     precio = o.getInt("precio"), certificar = o.getBoolean("certificar"), certificado = o.getBoolean("certificado"),
                     estado = EstadoAnuncio.valueOf(o.getString("estado")), motivoRechazo = o.getString("motivo").ifEmpty { null },
-                    revisionManual = o.getBoolean("manual"), puntoEntrega = o.getString("punto"), creado = o.getLong("creado")
+                    revisionManual = o.getBoolean("manual"), puntoEntrega = o.getString("punto"), creado = o.getLong("creado"),
+                    descripcion = o.optString("descripcion", "")
                 )
             }.getOrNull()
         }

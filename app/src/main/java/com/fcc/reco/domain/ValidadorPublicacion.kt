@@ -11,7 +11,11 @@ object ValidadorPublicacion {
     const val PRECIO_MAX = 1.00
 
     enum class ErrorIdentificador { VACIO, FORMATO, LUHN, BLOQUEADO, DUPLICADO }
-    enum class ResultadoPrecio { INVALIDO, DENTRO_DE_RANGO, REVISION_MANUAL }
+    enum class ResultadoPrecio { INVALIDO, DENTRO_DE_RANGO, FUERA_DE_RANGO }
+
+    /** Los equipos con batería piden su salud (de 1 a 100). */
+    fun llevaBateria(categoria: Categoria) =
+        categoria == Categoria.LAPTOPS || categoria == Categoria.CELULARES || categoria == Categoria.TABLETS || categoria == Categoria.AUDIO
 
     /** Celulares y tablets llevan IMEI de 15 dígitos; el resto, número de serie. */
     fun requiereImei(categoria: Categoria) = categoria == Categoria.CELULARES || categoria == Categoria.TABLETS
@@ -41,11 +45,11 @@ object ValidadorPublicacion {
 
     fun validarFotos(cantidad: Int) = cantidad in MIN_FOTOS..MAX_FOTOS
 
-    /** Entre 30 % y 100 % de la referencia es normal; fuera de ese rango va a revisión manual. */
+    /** Solo se acepta entre 30 % y 100 % de la referencia del modelo. */
     fun evaluarPrecio(precio: Int, referencia: Int): ResultadoPrecio = when {
         precio <= 0 || referencia <= 0 -> ResultadoPrecio.INVALIDO
         precio >= (referencia * PRECIO_MIN).toInt() && precio <= (referencia * PRECIO_MAX).toInt() -> ResultadoPrecio.DENTRO_DE_RANGO
-        else -> ResultadoPrecio.REVISION_MANUAL
+        else -> ResultadoPrecio.FUERA_DE_RANGO
     }
 
     fun rangoPermitido(referencia: Int): IntRange = (referencia * PRECIO_MIN).toInt()..(referencia * PRECIO_MAX).toInt()

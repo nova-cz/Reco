@@ -46,8 +46,8 @@ class ValidadorPublicacionTest {
         assertEquals(ResultadoPrecio.DENTRO_DE_RANGO, ValidadorPublicacion.evaluarPrecio(9800, 10500))
         assertEquals(ResultadoPrecio.DENTRO_DE_RANGO, ValidadorPublicacion.evaluarPrecio(3150, 10500))
         assertEquals(ResultadoPrecio.DENTRO_DE_RANGO, ValidadorPublicacion.evaluarPrecio(10500, 10500))
-        assertEquals(ResultadoPrecio.REVISION_MANUAL, ValidadorPublicacion.evaluarPrecio(3000, 10500))
-        assertEquals(ResultadoPrecio.REVISION_MANUAL, ValidadorPublicacion.evaluarPrecio(12000, 10500))
+        assertEquals(ResultadoPrecio.FUERA_DE_RANGO, ValidadorPublicacion.evaluarPrecio(3000, 10500))
+        assertEquals(ResultadoPrecio.FUERA_DE_RANGO, ValidadorPublicacion.evaluarPrecio(12000, 10500))
         assertEquals(ResultadoPrecio.INVALIDO, ValidadorPublicacion.evaluarPrecio(0, 10500))
     }
 

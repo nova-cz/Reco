@@ -1,11 +1,12 @@
 package com.fcc.reco.ui.vendedor
 
 import android.os.Bundle
+import android.text.InputFilter
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.widget.addTextChangedListener
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -13,11 +14,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
-import com.fcc.reco.data.model.Categoria
 import com.fcc.reco.data.model.Grado
 import com.fcc.reco.databinding.FragmentPublicar1Binding
 import com.fcc.reco.domain.BorradorAnuncio
+import com.fcc.reco.domain.Campos
 import com.fcc.reco.domain.ValidadorPublicacion
+import com.fcc.reco.ui.comun.Dato
+import com.fcc.reco.ui.comun.Formulario
 import com.fcc.reco.ui.comun.ajustarPorBarrasDelSistema
 import com.fcc.reco.ui.comun.dp
 import com.fcc.reco.ui.comun.irA
@@ -29,7 +32,6 @@ class Publicar1Fragment : Fragment(R.layout.fragment_publicar_1) {
 
     private val vm: PublicarViewModel by activityViewModels()
     private val accesorios = listOf("Cargador", "Caja", "Funda", "Cable")
-    private val categoriasConBateria = setOf(Categoria.LAPTOPS, Categoria.CELULARES, Categoria.TABLETS, Categoria.AUDIO)
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentPublicar1Binding.bind(view)
@@ -47,19 +49,34 @@ class Publicar1Fragment : Fragment(R.layout.fragment_publicar_1) {
         b.campoId.editText.hint = if (esImei) "490154203237518" else "C02FQ6LR9ABC"
         b.campoId.editText.inputType = if (esImei) android.text.InputType.TYPE_CLASS_NUMBER
             else android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-        b.bloqueBateria.visibility = if (inicial.categoria in categoriasConBateria) View.VISIBLE else View.GONE
+        val llevaBateria = ValidadorPublicacion.llevaBateria(inicial.categoria)
+        b.bloqueBateria.visibility = if (llevaBateria) View.VISIBLE else View.GONE
         if (inicial.saludBateria != null) b.campoBateria.texto = inicial.saludBateria.toString()
         b.campoId.texto = inicial.identificador
 
-        b.campoBateria.editText.addTextChangedListener {
-            vm.saludBateria(it?.toString()?.toIntOrNull())
-            b.campoBateria.ponerError(null)
+        // IMEI: 15 dígitos. Serie: hasta 20 letras o números. Sin espacios ni signos.
+        b.campoId.editText.filters = arrayOf(
+            InputFilter { origen, desde, hasta, _, _, _ ->
+                origen.subSequence(desde, hasta).filter { it.isLetterOrDigit() && it.code < 128 }
+                    .takeIf { it.length != hasta - desde }
+            },
+            InputFilter.LengthFilter(if (esImei) 15 else 20)
+        )
+        // "Siguiente" se habilita solo con un identificador válido y, si lleva batería, su salud de 1 a 100.
+        var bateriaBien = !llevaBateria
+        fun pintarBoton() {
+            b.botonSiguiente.isEnabled = bateriaBien && vm.errorIdentificador() == null
         }
-        b.campoId.editText.addTextChangedListener {
+        val formulario = Formulario { valido -> bateriaBien = valido || !llevaBateria; pintarBoton() }
+        b.campoBateria.editText.doAfterTextChanged { vm.saludBateria(it?.toString()?.toIntOrNull()) }
+        if (llevaBateria) formulario.campo(b.campoBateria, Dato.BATERIA, Campos::bateria)
+        b.campoId.editText.doAfterTextChanged {
             vm.identificador(it?.toString().orEmpty())
-            pintarEstadoId(b, esImei, mostrarVacio = false)
+            pintarEstadoId(b, esImei)
+            pintarBoton()
         }
-        pintarEstadoId(b, esImei, mostrarVacio = false)
+        pintarEstadoId(b, esImei)
+        pintarBoton()
 
         // Grados A / B / C
         val descripciones = mapOf(Grado.A to R.string.grado_a_desc, Grado.B to R.string.grado_b_desc, Grado.C to R.string.grado_c_desc)
@@ -92,15 +109,7 @@ class Publicar1Fragment : Fragment(R.layout.fragment_publicar_1) {
         }
 
         b.modelo.modeloCambiar.setOnClickListener { findNavController().popBackStack(R.id.elegirModelo, false) }
-        b.botonSiguiente.setOnClickListener {
-            var ok = true
-            val bateria = vm.borrador.saludBateria
-            if (b.bloqueBateria.visibility == View.VISIBLE && (bateria == null || bateria !in 1..100)) {
-                b.campoBateria.ponerError(getString(R.string.err_bateria)); ok = false
-            }
-            if (!pintarEstadoId(b, esImei, mostrarVacio = true)) ok = false
-            if (ok) findNavController().irA(R.id.publicar2)
-        }
+        b.botonSiguiente.setOnClickListener { findNavController().irA(R.id.publicar2) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -128,18 +137,15 @@ class Publicar1Fragment : Fragment(R.layout.fragment_publicar_1) {
         (tarjeta.getChildAt(2) as TextView).setTextColor(if (activo) 0xCCFFFFFF.toInt() else gris)
     }
 
-    /** Muestra si el IMEI/serie es válido. Devuelve verdadero si no hay error. */
-    private fun pintarEstadoId(b: FragmentPublicar1Binding, esImei: Boolean, mostrarVacio: Boolean): Boolean {
+    /** Muestra bajo el campo si el IMEI o número de serie es válido (nada mientras esté vacío). */
+    private fun pintarEstadoId(b: FragmentPublicar1Binding, esImei: Boolean) {
         val error = vm.errorIdentificador()
-        val vacio = vm.borrador.identificador.isEmpty()
         val texto = b.estadoId
-        if (vacio && !mostrarVacio) { texto.visibility = View.GONE; return error == null }
-        texto.visibility = View.VISIBLE
+        texto.visibility = if (vm.borrador.identificador.isEmpty()) View.GONE else View.VISIBLE
         if (error == null) {
             texto.pintarAviso(getString(if (esImei) R.string.pub_id_ok_imei else R.string.pub_id_ok_serie), R.color.estado_verde, R.color.estado_verde_fondo, R.drawable.ic_check)
         } else {
             texto.pintarAviso(getString(error.mensaje(esImei)), R.color.estado_rojo, R.color.estado_rojo_fondo, R.drawable.ic_info)
         }
-        return error == null
     }
 }

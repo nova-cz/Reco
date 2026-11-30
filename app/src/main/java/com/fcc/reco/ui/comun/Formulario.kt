@@ -67,7 +67,7 @@ fun EditText.limitarA(dato: Dato) {
  * Reúne los campos de un formulario: pone el error debajo de cada uno mientras se escribe (no en los que aún no se tocan)
  * y avisa con [alCambiar] si ya se puede continuar. El botón de continuar se habilita solo con [valido].
  */
-class Formulario(private val alCambiar: () -> Unit) {
+class Formulario(private val alCambiar: (valido: Boolean) -> Unit) {
     private class Entrada(val revisar: () -> Boolean)
 
     private val entradas = mutableListOf<Entrada>()
@@ -93,7 +93,7 @@ class Formulario(private val alCambiar: () -> Unit) {
     fun revisar() {
         // Se revisan todos para que cada campo muestre lo suyo.
         valido = entradas.map { it.revisar() }.all { it }
-        alCambiar()
+        alCambiar(valido)
     }
 
     private fun agregar(campo: EditText, regla: (String) -> ErrorCampo?, mostrar: (ErrorCampo?) -> Unit) {

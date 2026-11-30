@@ -21,7 +21,8 @@ data class BorradorAnuncio(
     val accesorios: Set<String> = emptySet(),
     val fotos: List<String> = emptyList(),
     val precio: Int = 0,
-    val certificar: Boolean = false
+    val certificar: Boolean = false,
+    val descripcion: String = ""
 )
 
 /**
@@ -83,6 +84,7 @@ class AnuncioBuilder(inicial: BorradorAnuncio = BorradorAnuncio()) {
     /** Paso 4 */
     fun precio(valor: Int) = apply { borrador = borrador.copy(precio = valor) }
     fun certificar(valor: Boolean) = apply { borrador = borrador.copy(certificar = valor) }
+    fun descripcion(valor: String) = apply { borrador = borrador.copy(descripcion = valor) }
 
     /** Paso 5: arma el anuncio. Falla si todavía no se eligió modelo o color. */
     fun construir(
@@ -98,8 +100,8 @@ class AnuncioBuilder(inicial: BorradorAnuncio = BorradorAnuncio()) {
             grado = b.grado, saludBateria = b.saludBateria, identificador = b.identificador.trim().uppercase().replace(" ", ""),
             accesorios = b.accesorios.toList(), fotos = b.fotos, precio = b.precio,
             certificar = b.certificar, certificado = false, estado = estado, motivoRechazo = null,
-            revisionManual = ValidadorPublicacion.evaluarPrecio(b.precio, m.precioReferencia) == ValidadorPublicacion.ResultadoPrecio.REVISION_MANUAL,
-            puntoEntrega = puntoEntrega, creado = creado
+            revisionManual = ValidadorPublicacion.evaluarPrecio(b.precio, m.precioReferencia) == ValidadorPublicacion.ResultadoPrecio.FUERA_DE_RANGO,
+            puntoEntrega = puntoEntrega, creado = creado, descripcion = b.descripcion.trim()
         )
     }
 
@@ -111,7 +113,8 @@ class AnuncioBuilder(inicial: BorradorAnuncio = BorradorAnuncio()) {
                 BorradorAnuncio(
                     id = a.id, categoria = a.categoria, modelo = modelo, almacenamiento = a.almacenamiento, ram = a.ram,
                     color = a.color, grado = a.grado, saludBateria = a.saludBateria, identificador = a.identificador,
-                    accesorios = a.accesorios.toSet(), fotos = a.fotos, precio = a.precio, certificar = a.certificar
+                    accesorios = a.accesorios.toSet(), fotos = a.fotos, precio = a.precio, certificar = a.certificar,
+                    descripcion = a.descripcion
                 )
             )
         }

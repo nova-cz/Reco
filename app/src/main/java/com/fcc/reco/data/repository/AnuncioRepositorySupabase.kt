@@ -1,6 +1,5 @@
 package com.fcc.reco.data.repository
 
-import com.fcc.reco.data.DatosSimulados
 import com.fcc.reco.data.local.SesionLocal
 import com.fcc.reco.data.model.Anuncio
 import com.fcc.reco.data.model.EstadoAnuncio
@@ -103,7 +102,8 @@ class AnuncioRepositorySupabase(
             precio = d.precio, certificar = d.certificar, certificado = d.certificado,
             estado = runCatching { EstadoAnuncio.valueOf(d.estado.uppercase()) }.getOrDefault(EstadoAnuncio.EN_REVISION),
             motivoRechazo = d.motivoRechazo, revisionManual = d.revisionManual,
-            puntoEntrega = datos.textoPunto(datos.perfiles[d.vendedorId]?.puntoPreferidoId), creado = epochDe(d.creado)
+            puntoEntrega = datos.textoPunto(datos.perfiles[d.vendedorId]?.puntoPreferidoId), creado = epochDe(d.creado),
+            descripcion = d.descripcion.orEmpty()
         )
     }
 
@@ -111,19 +111,7 @@ class AnuncioRepositorySupabase(
         val uid = datos.miUid ?: return ErrorEnvio.RED
         val existente = esRemoto(a.id)
         if (!existente && !ValidadorPublicacion.puedePublicarMas(activos(a.vendedorCorreo))) return ErrorEnvio.LIMITE_ACTIVOS
-        if (!ValidadorPublicacion.validarFotos(a.fotos.size)) return ErrorEnvio.FOTOS
-        if (a.precio <= 0) return ErrorEnvio.PRECIO
-        ValidadorPublicacion.validarIdentificador(
-            a.identificador, a.categoria, DatosSimulados.imeiBloqueados, identificadoresEnUso(a.id)
-        )?.let {
-            return when (it) {
-                ValidadorPublicacion.ErrorIdentificador.VACIO -> ErrorEnvio.ID_VACIO
-                ValidadorPublicacion.ErrorIdentificador.FORMATO -> ErrorEnvio.ID_FORMATO
-                ValidadorPublicacion.ErrorIdentificador.LUHN -> ErrorEnvio.ID_LUHN
-                ValidadorPublicacion.ErrorIdentificador.BLOQUEADO -> ErrorEnvio.ID_BLOQUEADO
-                ValidadorPublicacion.ErrorIdentificador.DUPLICADO -> ErrorEnvio.ID_DUPLICADO
-            }
-        }
+        revisarAnuncio(a, identificadoresEnUso(a.id))?.let { return it }
         return runCatching {
             if (modeloIds.isEmpty()) refrescar()
             val modeloId = modeloIds[a.marca to a.modelo] ?: return ErrorEnvio.FALTAN_DATOS
@@ -154,6 +142,7 @@ class AnuncioRepositorySupabase(
                 put("accesorios", JsonArray(a.accesorios.map { JsonPrimitive(it) }))
                 put("precio", a.precio)
                 put("certificar", a.certificar)
+                put("descripcion", a.descripcion)
             }
             if (existente) {
                 val estado = if (obtener(a.id)?.estado == EstadoAnuncio.RECHAZADO) JsonPrimitive("en_revision") else null

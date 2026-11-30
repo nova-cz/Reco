@@ -92,13 +92,14 @@ class PublicarViewModel(private val aplicacion: Application) : AndroidViewModel(
 
     // Paso 4
     fun precio(v: Int) = cambiar { precio(v) }
+    fun descripcion(v: String) = cambiar { descripcion(v) }
     fun certificar(v: Boolean) = cambiar { certificar(v) }
 
     // Paso 5 y borrador
     private fun construir(estado: EstadoAnuncio): Anuncio? {
         if (borrador.modelo == null) return null
         val sesion = SesionLocal(aplicacion).leer() ?: return null
-        val vendedor = VendedorResumen(sesion.nombreCorto, sesion.carrera.orEmpty(), sesion.universidad ?: "BUAP", 5.0, 0)
+        val vendedor = VendedorResumen(sesion.nombreCorto, sesion.carrera.orEmpty(), sesion.universidad ?: "BUAP", 0.0, 0)
         val punto = sesion.vendedor?.puntoEntrega ?: DatosSimulados.puntosEntrega.first().nombre
         return builder.construir(sesion.correo, vendedor, punto, estado)
     }

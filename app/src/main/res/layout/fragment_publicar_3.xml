@@ -80,6 +80,15 @@
                     android:layout_height="wrap_content"
                     android:text="@string/pub_mxn"
                     android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/error_precio"
+                    style="@style/Reco.Texto.Etiqueta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/estado_rojo"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout
@@ -247,6 +256,62 @@
                         android:textColor="@color/estado_verde"
                         android:textSize="16sp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_tarjeta"
+                android:elevation="@dimen/elevacion_suave"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Reco.Texto.Boton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:labelFor="@+id/campo_descripcion"
+                        android:text="@string/pub_descripcion"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:id="@+id/contador_descripcion"
+                        style="@style/Reco.Texto.Secundario"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <EditText
+                    android:id="@+id/campo_descripcion"
+                    style="@style/Reco.Texto.Cuerpo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_campo"
+                    android:gravity="top|start"
+                    android:hint="@string/pub_descripcion_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="4"
+                    android:padding="14dp"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/error_descripcion"
+                    style="@style/Reco.Texto.Etiqueta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/estado_rojo"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView

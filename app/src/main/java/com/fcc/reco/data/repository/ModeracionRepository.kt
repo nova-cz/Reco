@@ -71,7 +71,7 @@ class ModeracionRepositorySimulado(
                 id = a.id, titulo = "${a.marca} ${a.titulo}", categoria = a.categoria, vendedor = a.vendedor.nombre,
                 precio = a.precio, precioReferencia = a.precioReferencia, grado = a.grado, color = a.color,
                 saludBateria = a.saludBateria, identificador = a.identificador.takeLast(4),
-                accesorios = a.accesorios.joinToString(", "), descripcion = null, fotos = a.fotos,
+                accesorios = a.accesorios.joinToString(", "), descripcion = a.descripcion.ifBlank { null }, fotos = a.fotos,
                 revisionManual = a.revisionManual, pideCertificado = a.certificar, reportes = reportes.motivosDe(a.id)
             )
         }

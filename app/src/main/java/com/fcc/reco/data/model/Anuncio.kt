@@ -42,10 +42,12 @@ data class Anuncio(
     val certificado: Boolean,
     val estado: EstadoAnuncio,
     val motivoRechazo: String?,
-    /** Precio fuera del 30 %–100 % de la referencia: el moderador lo revisa a mano. */
+    /** Anuncios anteriores con precio fuera del rango: el moderador los revisa a mano. */
     val revisionManual: Boolean,
     val puntoEntrega: String,
-    val creado: Long
+    val creado: Long,
+    /** Lo que escribe el vendedor (de 20 a 500 caracteres); vacía en borradores a medias y anuncios viejos. */
+    val descripcion: String = ""
 ) {
     val titulo: String get() = if (almacenamiento != null) "$modelo · $almacenamiento" else modelo
 
@@ -61,7 +63,7 @@ data class Anuncio(
             imeiUltimos4 = identificador.takeLast(4).takeIf { ValidadorPublicacion.requiereImei(categoria) && identificador.length >= 4 },
             puntoEntrega = puntoEntrega,
             diasPublicado = ((System.currentTimeMillis() - creado) / 86_400_000L).toInt().coerceAtLeast(0),
-            fotos = fotos, esPropio = esPropio
+            fotos = fotos, esPropio = esPropio, descripcionVendedor = descripcion.ifBlank { null }
         )
     }
 }

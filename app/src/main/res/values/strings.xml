@@ -342,7 +342,7 @@
     <string name="pub_mxn">MXN</string>
     <string name="pub_rango">Rango permitido</string>
     <string name="pub_precio_ok">Tu precio está dentro del rango. Se venden más rápido.</string>
-    <string name="pub_precio_fuera">Tu precio está fuera del rango (%1$s – %2$s). Pasará a revisión manual.</string>
+    <string name="pub_precio_fuera">El precio debe estar entre %1$s y %2$s.</string>
     <string name="pub_precio_vacio">Escribe el precio de venta.</string>
     <string name="pub_recibes">Lo que recibes</string>
     <string name="pub_precio_venta">Precio de venta</string>
@@ -355,8 +355,12 @@
     <string name="pub_aviso_revision">Revisamos tu anuncio en menos de 24 h. Al aprobarlo aparece en el catálogo de tu campus.</string>
     <string name="pub_enviado">Tu anuncio quedó en revisión.</string>
     <string name="err_envio_limite">Ya tienes 3 anuncios activos. Pausa o elimina uno para publicar otro.</string>
+    <string name="err_envio_descripcion">Escribe una descripción de 20 a 500 caracteres.</string>
+    <string name="pub_descripcion">Descripción</string>
+    <string name="pub_descripcion_hint">Cuánto lo usaste, detalles que tenga y qué incluye</string>
+    <string name="pub_descripcion_contador">%1$d/%2$d</string>
     <string name="err_envio_fotos">Agrega de 2 a 8 fotos.</string>
-    <string name="err_envio_precio">Escribe el precio de venta.</string>
+    <string name="err_envio_precio">El precio está fuera del rango permitido.</string>
     <string name="err_envio_red">No se pudo enviar el anuncio. Revisa tu internet e intenta de nuevo.</string>
     <string name="pub_enviando">Subiendo fotos y enviando a revisión…</string>
     <string name="pub_camara">Cámara</string>

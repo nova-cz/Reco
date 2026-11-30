@@ -102,6 +102,8 @@ fun ErrorEnvio.mensaje(): Int = when (this) {
     ErrorEnvio.LIMITE_ACTIVOS -> R.string.err_envio_limite
     ErrorEnvio.FOTOS -> R.string.err_envio_fotos
     ErrorEnvio.PRECIO -> R.string.err_envio_precio
+    ErrorEnvio.BATERIA -> R.string.err_bateria
+    ErrorEnvio.DESCRIPCION -> R.string.err_envio_descripcion
     ErrorEnvio.FALTAN_DATOS -> R.string.err_envio_datos
     ErrorEnvio.RED -> R.string.err_envio_red
     ErrorEnvio.ID_VACIO -> R.string.err_id_vacio
