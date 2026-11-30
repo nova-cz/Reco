@@ -51,6 +51,21 @@ Sin verificación no se puede comprar ni vender (`crear_pedido` y `activar_vende
 
 **Nombre**: sale del correo y lleva solo nombre y primer apellido (`ValidadorAcceso.nombreDesdeCorreo`). En `@alumno.buap.mx` se quitan las 2 letras del segundo apellido (`miguel.cruzre` es "Miguel Cruz") si lo que queda tiene al menos 3 letras; los nombres guardados con el formato anterior se corrigen al leerlos.
 
+## Activar Google
+
+Usa el login OAuth en el navegador (regresa por `reco://auth`), no Credential Manager: basta un cliente OAuth **web**, sin SHA-1.
+
+1. Google Cloud Console → crea o elige un proyecto → "Google Auth Platform": nombre Reco, correo de soporte, público **Externo**; en "Audience" publica la app o agrega tus correos como usuarios de prueba. Permisos: `openid`, `email`, `profile`.
+2. "Clients" → crear cliente **Web application** con el URI de redirección `https://otkbruduudshhnoagadi.supabase.co/auth/v1/callback`. Copia Client ID y Client secret.
+3. Supabase → Authentication → Sign In / Providers → Google: actívalo y pega ambos. En Authentication → URL Configuration agrega `reco://auth` a Redirect URLs.
+4. En `local.properties`: `GOOGLE_ACTIVO=true` y recompila.
+
+**Antes de activarlo** (seguridad): primero registra en la app las cuentas que importan (la del moderador) para que nadie pueda registrar su correo antes; para usuarios reales, activa la confirmación de correo (necesita SMTP propio) y borra las cuentas con contraseña que nunca confirmaron. El login usa PKCE.
+
+Quien entre con Google usando el correo de una cuenta que ya existe queda como el **mismo usuario** (Supabase liga identidades por correo verificado), así que conserva moderador, pedidos y anuncios. Ojo: con la confirmación de correo desactivada, alguien podría registrarse antes con un correo ajeno y luego compartir la cuenta con el dueño cuando este entre con Google; para producción hay que confirmar correos.
+
+**Foto de perfil** (`perfiles.avatar_url`): triggers copian la de Google (`avatar_url` o `picture`, solo de `googleusercontent.com`) al crear el perfil o al ligar Google; se cambia o quita en Cuenta → Mis datos (sube a `fotos/<uid>/perfil/`) y después Google ya no la pisa (`avatar_elegido`).
+
 ## Datos: simulados o Supabase (switch)
 
 `data/Repositorios.kt` elige las implementaciones al iniciar la app:
@@ -108,7 +123,7 @@ scripts/
 - **IMEI bloqueado**: además de la app, lo rechaza un trigger del servidor (`imei_bloqueados`).
 - **Anónimo (anon key)**: puede leer solo anuncios publicados, sus fotos, modelos y puntos de entrega. Todo lo demás exige sesión.
 - **Reseñas**: la vista `resenas_publicas` expone quién calificó, a quién y qué equipo.
-- **Auth**: correo y contraseña (sin confirmación por correo, para la demo), Microsoft (Azure) y código OTP. `enable_manual_linking = true` y `reco://auth` están en `config.toml`. Sin Google Sign-In (no hay botón). "¿Olvidaste tu contraseña?" solo aparece con Supabase y `SMTP_ACTIVO=true` en `local.properties`; manda el correo de recuperación, pero todavía no hay pantalla para escribir la contraseña nueva.
+- **Auth**: correo y contraseña (sin confirmación por correo, para la demo), Microsoft (Azure) y código OTP. `enable_manual_linking = true` y `reco://auth` están en `config.toml`. **Google** está preparado pero sin activar: el botón "Continuar con Google" solo aparece con Supabase y `GOOGLE_ACTIVO=true` (ver "Activar Google"). "¿Olvidaste tu contraseña?" solo aparece con Supabase y `SMTP_ACTIVO=true` en `local.properties`; manda el correo de recuperación, pero todavía no hay pantalla para escribir la contraseña nueva.
 - **Correo OTP**: para que el correo lleve el **código** (y no solo el enlace) hay que cambiar la plantilla (`supabase/templates/codigo.html`), y el plan gratis con el SMTP por defecto no lo permite; hace falta SMTP propio. Ese SMTP también quita el límite de correos por hora y que solo llegue a miembros de la organización.
 - **Secretos de Microsoft**: `AZURE_CLIENT_ID` y `AZURE_SECRET` van en `supabase/.env.local` (ignorado por git); `config.toml` los lee con `env(...)`.
 
@@ -130,6 +145,15 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 - **Reportes** (`reportes`, desde Detalle de pedido y Perfil del vendedor): solo cuentas verificadas. Con 3 pendientes de personas distintas el anuncio publicado vuelve a revisión; uno pausado va a revisión al reactivarlo. El límite de 3 anuncios solo aplica a acciones del propio vendedor.
 - **Moderación**: tabla `moderadores`, `es_moderador()` y `moderar_anuncio(...)`; Cuenta → Revisión. Aprobar certifica si el vendedor lo pidió. En la demo, Revisión aparece en builds debug.
 - **Pruebas de la base**: `python3 scripts/probar_sql.py` (crea datos y revierte todo; con `--con <migración>` prueba antes de aplicarla).
+
+## Mensajes de la entrega
+
+- Tabla `mensajes` (solo texto, 1 a 300 caracteres), una conversación por pedido. La leen sus dos partes (RLS); se escribe solo con `enviar_mensaje`, `proponer_cambio` y `aceptar_cambio`.
+- Abierta hasta que el pedido queda `liberado` o `cancelado`; después, solo lectura.
+- Cambiar la cita: solo antes de la entrega, entre los puntos y horarios del vendedor; la acepta la otra persona y actualiza `pedidos.punto_id` y `horario`.
+- Entradas: Detalle de pedido (comprador) y Mis ventas (vendedor). Realtime en la publicación `supabase_realtime`; además se recarga al abrir y al volver.
+- "Reportar" crea un reporte con `conversacion = true`; los moderadores la ven en Revisión (`conversaciones_reportadas`, `revisar_conversacion`) y solo mientras el reporte esté pendiente.
+- En la demo se guarda en el teléfono; en debug hay un botón "Que responda la otra persona".
 
 ## Pedidos y pago
 

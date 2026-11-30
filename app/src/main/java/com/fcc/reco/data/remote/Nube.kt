@@ -5,6 +5,7 @@ import androidx.core.content.edit
 import com.fcc.reco.BuildConfig
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.FlowType
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.realtime.Realtime
@@ -35,6 +36,9 @@ object Nube {
                 // Regreso del login con Microsoft: reco://auth (también está en el manifiesto y en Supabase).
                 scheme = "reco"
                 host = "auth"
+                // PKCE: el enlace de regreso solo trae un código que no sirve sin el verificador guardado en el teléfono
+                // (otra app podría registrar el esquema reco:// y quedarse con el enlace).
+                flowType = FlowType.PKCE
             }
             install(Postgrest)
             install(Storage)
