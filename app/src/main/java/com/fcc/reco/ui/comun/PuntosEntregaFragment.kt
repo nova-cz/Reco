@@ -30,9 +30,16 @@ import kotlinx.coroutines.launch
 data class EstadoEntrega(
     val puntos: Set<String> = emptySet(),
     val dias: Set<String> = emptySet(),
-    val horas: Set<String> = emptySet(),
-    val error: Int? = null
-)
+    val horas: Set<String> = emptySet()
+) {
+    /** Lo primero que falta para poder guardar; null si está completo. */
+    val falta: Int?
+        get() = when {
+            puntos.isEmpty() -> R.string.error_entrega_punto
+            HorariosEntrega.combinar(dias, horas).isEmpty() -> R.string.error_entrega_horario
+            else -> null
+        }
+}
 
 class PuntosEntregaViewModel(aplicacion: Application) : EdicionViewModel(aplicacion) {
     private val vendedor = SesionLocal(aplicacion).leer()?.vendedor
@@ -48,28 +55,23 @@ class PuntosEntregaViewModel(aplicacion: Application) : EdicionViewModel(aplicac
     )
     val estado: StateFlow<EstadoEntrega> = _estado.asStateFlow()
 
-    fun alternarPunto(punto: String) = _estado.update { it.copy(puntos = it.puntos.alternar(punto), error = null) }
-    fun alternarDia(dia: String) = _estado.update { it.copy(dias = it.dias.alternar(dia), error = null) }
+    fun alternarPunto(punto: String) = _estado.update { it.copy(puntos = it.puntos.alternar(punto)) }
+    fun alternarDia(dia: String) = _estado.update { it.copy(dias = it.dias.alternar(dia)) }
 
     fun alternarHora(hora: String) = _estado.update {
         if (hora !in it.horas && it.horas.size >= HorariosEntrega.MAXIMO_HORAS) it
-        else it.copy(horas = it.horas.alternar(hora), error = null)
+        else it.copy(horas = it.horas.alternar(hora))
     }
 
     private fun Set<String>.alternar(valor: String) = if (valor in this) this - valor else this + valor
 
     fun guardar() {
         val e = _estado.value
+        if (e.falta != null) return
         // En el orden del catálogo: el primero queda como punto principal.
         val puntos = DatosSimulados.puntosEntrega.map { it.nombre }.filter { it in e.puntos }
         val horarios = HorariosEntrega.combinar(e.dias, e.horas)
-        val error = when {
-            puntos.isEmpty() -> R.string.error_entrega_punto
-            horarios.isEmpty() -> R.string.error_entrega_horario
-            else -> null
-        }
-        _estado.update { it.copy(error = error) }
-        if (error == null) guardarCambios { Repositorios.perfil.actualizarEntrega(puntos, horarios) }
+        guardarCambios { Repositorios.perfil.actualizarEntrega(puntos, horarios) }
     }
 }
 
@@ -102,12 +104,13 @@ class PuntosEntregaFragment : Fragment(R.layout.fragment_puntos_entrega) {
                     filas.forEachIndexed { i, fila -> pintarPunto(fila, DatosSimulados.puntosEntrega[i].nombre in e.puntos) }
                     dias.forEach { (valor, chip) -> chip.activo = valor in e.dias }
                     horas.forEach { (valor, chip) -> chip.activo = valor in e.horas }
-                    b.error.visibility = if (e.error == null) View.GONE else View.VISIBLE
-                    e.error?.let { b.error.setText(it) }
+                    b.error.visibility = if (e.falta == null) View.GONE else View.VISIBLE
+                    e.falta?.let { b.error.setText(it) }
+                    b.botonGuardar.isEnabled = e.falta == null && !viewModel.guardando.value
                 }
             }
         }
-        observarGuardado(viewModel, b.botonGuardar)
+        observarGuardado(viewModel, b.botonGuardar) { viewModel.estado.value.falta == null }
     }
 
     private fun chips(grupo: ChipGroup, valores: List<String>, alTocar: (String) -> Unit): List<Pair<String, ChipFiltro>> =

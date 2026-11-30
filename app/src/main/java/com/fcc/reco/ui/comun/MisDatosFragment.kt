@@ -23,7 +23,7 @@ import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.local.AlmacenFotos
 import com.fcc.reco.data.local.SesionLocal
 import com.fcc.reco.databinding.FragmentMisDatosBinding
-import com.fcc.reco.domain.ValidadorVendedor
+import com.fcc.reco.domain.Campos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,8 +38,6 @@ data class EstadoMisDatos(
     val nombre: String = "",
     val carrera: String = "",
     val telefono: String = "",
-    val errorNombre: Int? = null,
-    val errorTelefono: Int? = null,
     val foto: String? = null
 )
 
@@ -59,8 +57,11 @@ class MisDatosViewModel(aplicacion: Application) : EdicionViewModel(aplicacion) 
     )
     val estado: StateFlow<EstadoMisDatos> = _estado.asStateFlow()
 
-    fun ponerNombre(texto: String) = _estado.update { it.copy(nombre = texto, errorNombre = null) }
-    fun ponerTelefono(texto: String) = _estado.update { it.copy(telefono = texto, errorTelefono = null) }
+    /** Quien vende necesita teléfono; los demás pueden dejarlo vacío. */
+    val telefonoObligatorio = sesion?.esVendedor == true
+
+    fun ponerNombre(texto: String) = _estado.update { it.copy(nombre = texto) }
+    fun ponerTelefono(texto: String) = _estado.update { it.copy(telefono = texto) }
     fun elegirCarrera(carrera: String) = _estado.update { it.copy(carrera = carrera) }
 
     /** La foto se guarda al elegirla (null la quita); los demás datos, con "Guardar". */
@@ -83,13 +84,8 @@ class MisDatosViewModel(aplicacion: Application) : EdicionViewModel(aplicacion) 
 
     fun guardar() {
         val e = _estado.value
-        val errorNombre = if (ValidadorVendedor.nombreValido(e.nombre)) null else R.string.error_nombre
-        val telefonoBien = ValidadorVendedor.telefonoDePerfilValido(e.telefono, sesion?.esVendedor == true)
-        _estado.update { it.copy(errorNombre = errorNombre, errorTelefono = if (telefonoBien) null else R.string.error_telefono) }
-        if (errorNombre != null || !telefonoBien) return
-        guardarCambios {
-            Repositorios.perfil.actualizarDatos(e.nombre.trim(), e.carrera, ValidadorVendedor.soloDigitos(e.telefono))
-        }
+        if (Campos.nombre(e.nombre) != null || Campos.telefono(e.telefono, telefonoObligatorio) != null) return
+        guardarCambios { Repositorios.perfil.actualizarDatos(e.nombre, e.carrera, e.telefono) }
     }
 }
 
@@ -112,6 +108,9 @@ class MisDatosFragment : Fragment(R.layout.fragment_mis_datos) {
         b.campoTelefono.texto = inicial.telefono
         b.campoNombre.editText.doAfterTextChanged { viewModel.ponerNombre(it?.toString().orEmpty()) }
         b.campoTelefono.editText.doAfterTextChanged { viewModel.ponerTelefono(it?.toString().orEmpty()) }
+        val formulario = Formulario { b.botonGuardar.isEnabled = it && !viewModel.guardando.value }
+        formulario.campo(b.campoNombre, Dato.NOMBRE, Campos::nombre)
+        formulario.campo(b.campoTelefono, Dato.TELEFONO) { Campos.telefono(it, viewModel.telefonoObligatorio) }
         b.selectorCarrera.setOnClickListener {
             PopupMenu(requireContext(), b.selectorCarrera).apply {
                 DatosSimulados.carreras.forEachIndexed { i, c -> menu.add(0, i, i, c) }
@@ -134,11 +133,9 @@ class MisDatosFragment : Fragment(R.layout.fragment_mis_datos) {
                     b.avatar.mostrarFoto(e.foto)
                     b.quitarFoto.visibility = if (e.foto == null) View.GONE else View.VISIBLE
                     b.carreraTexto.text = e.carrera
-                    b.campoNombre.ponerError(e.errorNombre?.let { getString(it) })
-                    b.campoTelefono.ponerError(e.errorTelefono?.let { getString(it) })
                 }
             }
         }
-        observarGuardado(viewModel, b.botonGuardar)
+        observarGuardado(viewModel, b.botonGuardar) { formulario.valido }
     }
 }

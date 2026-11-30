@@ -17,6 +17,9 @@ import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
 import com.fcc.reco.data.DatosSimulados
 import com.fcc.reco.databinding.FragmentRegistroVendedorBinding
+import com.fcc.reco.domain.Campos
+import com.fcc.reco.ui.comun.Dato
+import com.fcc.reco.ui.comun.Formulario
 import com.fcc.reco.ui.comun.ChipFiltro
 import com.fcc.reco.ui.comun.ajustarPorBarrasDelSistema
 import com.fcc.reco.ui.comun.dp
@@ -73,6 +76,21 @@ class RegistroVendedorFragment : Fragment(R.layout.fragment_registro_vendedor) {
             }
         }
 
+        // "Unirme" se habilita con los campos válidos y todo lo demás elegido.
+        fun pintarBoton(formularioValido: Boolean) {
+            val e = viewModel.estado.value
+            b.botonCrear.isEnabled = formularioValido && e.falta == null
+            // Con los campos listos, se explica qué falta elegir.
+            val aviso = e.errorGeneral ?: e.falta.takeIf { formularioValido }
+            b.error.visibility = if (aviso == null) View.GONE else View.VISIBLE
+            aviso?.let { b.error.setText(it) }
+        }
+        val formulario = Formulario(::pintarBoton)
+        formulario.campo(b.campoApodo, Dato.APODO, Campos::apodo)
+        formulario.campo(b.campoAcerca, Dato.ACERCA, Campos::acerca)
+        formulario.campo(b.campoTelefono, Dato.TELEFONO) { Campos.telefono(it) }
+        formulario.campo(b.campoClabe, Dato.CLABE, Campos::clabe)
+
         b.filaReglas.setOnClickListener { viewModel.alternarReglas() }
         b.botonCrear.setOnClickListener { viewModel.crear(b.campoApodo.texto, b.campoAcerca.texto, b.campoTelefono.texto, b.campoClabe.texto) }
 
@@ -91,10 +109,7 @@ class RegistroVendedorFragment : Fragment(R.layout.fragment_registro_vendedor) {
                     dias.forEachIndexed { i, (_, clave) -> pintarChipDia(chipsDias[i], clave in e.dias) }
                     franjas.forEachIndexed { i, (_, clave) -> chipsFranjas[i].activo = clave in e.franjas }
                     pintarCasilla(b, e.reglas)
-                    b.campoTelefono.ponerError(e.errorTelefono?.let { getString(it) })
-                    b.campoClabe.ponerError(e.errorClabe?.let { getString(it) })
-                    b.error.visibility = if (e.errorGeneral == null) View.GONE else View.VISIBLE
-                    e.errorGeneral?.let { b.error.setText(it) }
+                    formulario.revisar()
                 }
             }
         }

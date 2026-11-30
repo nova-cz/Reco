@@ -37,13 +37,13 @@ abstract class EdicionViewModel(aplicacion: Application) : AndroidViewModel(apli
     }
 }
 
-/** Deshabilita el botón mientras guarda; al terminar avisa y, si salió bien, regresa. */
-fun Fragment.observarGuardado(viewModel: EdicionViewModel, boton: BotonPildora) {
+/** Deshabilita el botón mientras guarda (o si los datos no son [valido]s); al terminar avisa y, si salió bien, regresa. */
+fun Fragment.observarGuardado(viewModel: EdicionViewModel, boton: BotonPildora, valido: () -> Boolean = { true }) {
     viewLifecycleOwner.lifecycleScope.launch {
         viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             launch {
                 viewModel.guardando.collect {
-                    boton.isEnabled = !it
+                    boton.isEnabled = !it && valido()
                     boton.setText(if (it) R.string.guardando else R.string.guardar)
                 }
             }

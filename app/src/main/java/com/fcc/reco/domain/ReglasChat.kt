@@ -6,11 +6,11 @@ import com.fcc.reco.data.model.Mensaje
 
 /** Reglas de la conversación de un pedido (la base aplica las mismas en `enviar_mensaje`, `proponer_cambio` y `aceptar_cambio`). */
 object ReglasChat {
-    const val LARGO_MAXIMO = 300
+    const val LARGO_MAXIMO = Campos.MENSAJE_MAXIMO
 
     enum class ErrorPropuesta { INCOMPLETA, NO_PERMITIDA, IGUAL }
 
-    fun textoValido(texto: String): Boolean = texto.trim().length in 1..LARGO_MAXIMO
+    fun textoValido(texto: String): Boolean = Campos.mensaje(texto) == null
 
     /** Se puede escribir hasta que el pedido se confirma o se cancela; después queda de solo lectura. */
     fun abierto(estado: EstadoPedido): Boolean = estado != EstadoPedido.LIBERADO && estado != EstadoPedido.CANCELADO

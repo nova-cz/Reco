@@ -51,6 +51,11 @@ class ValidadorPublicacionTest {
         assertEquals(ResultadoPrecio.INVALIDO, ValidadorPublicacion.evaluarPrecio(0, 10500))
     }
 
+    @Test fun elRangoSeCalculaConEnterosComoEnElServidor() {
+        assertEquals(3150..10500, ValidadorPublicacion.rangoPermitido(10500))
+        (1..40_000).forEach { assertEquals(it * 30 / 100, ValidadorPublicacion.rangoPermitido(it).first) }
+    }
+
     @Test fun maximoTresAnunciosActivos() {
         assertTrue(ValidadorPublicacion.puedePublicarMas(2))
         assertFalse(ValidadorPublicacion.puedePublicarMas(3))

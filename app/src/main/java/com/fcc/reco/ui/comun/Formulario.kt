@@ -26,7 +26,10 @@ enum class Dato(val minimo: Int, val maximo: Int) {
     COMENTARIO(Campos.COMENTARIO_MINIMO, Campos.COMENTARIO_MAXIMO),
     REPORTE(Campos.REPORTE_MINIMO, Campos.REPORTE_MAXIMO),
     MOTIVO(Campos.MOTIVO_MINIMO, Campos.MOTIVO_MAXIMO),
-    MENSAJE(1, Campos.MENSAJE_MAXIMO)
+    MENSAJE(1, Campos.MENSAJE_MAXIMO),
+    TARJETA(0, Campos.LARGO_TARJETA),
+    VENCE(0, Campos.LARGO_VENCE),
+    CVC(Campos.LARGO_CVC, Campos.LARGO_CVC)
 }
 
 /** El texto que va bajo el campo; null si no hay error. */
@@ -45,16 +48,30 @@ fun Context.textoDeError(dato: Dato, error: ErrorCampo?): String? = when (error)
         }
     )
     ErrorCampo.DOS_PALABRAS -> getString(R.string.campo_dos_palabras)
-    ErrorCampo.FORMATO -> getString(if (dato == Dato.CORREO) R.string.error_correo else R.string.campo_caracteres)
+    ErrorCampo.FORMATO -> getString(
+        when (dato) {
+            Dato.CORREO -> R.string.error_correo
+            Dato.TARJETA -> R.string.error_tarjeta_numero
+            Dato.VENCE -> R.string.error_tarjeta_vence
+            else -> R.string.campo_caracteres
+        }
+    )
     ErrorCampo.DIGITOS -> when (dato) {
         Dato.TELEFONO -> getString(R.string.error_telefono)
         Dato.CLABE -> getString(R.string.error_clabe)
         Dato.CODIGO -> getString(R.string.campo_codigo_digitos)
         Dato.BATERIA -> getString(R.string.campo_bateria_rango)
+        Dato.CVC -> getString(R.string.error_tarjeta_cvc)
         else -> getString(R.string.campo_solo_numeros)
     }
-    ErrorCampo.FUERA_DE_RANGO ->
-        getString(if (dato == Dato.BATERIA) R.string.campo_bateria_rango else R.string.campo_fuera_de_rango)
+    ErrorCampo.FUERA_DE_RANGO -> getString(
+        when (dato) {
+            Dato.BATERIA -> R.string.campo_bateria_rango
+            Dato.VENCE -> R.string.error_tarjeta_vencida
+            else -> R.string.campo_fuera_de_rango
+        }
+    )
+    ErrorCampo.NO_INSTITUCIONAL -> getString(R.string.error_dominio)
     ErrorCampo.NO_COINCIDE -> getString(R.string.campo_no_coincide)
 }
 

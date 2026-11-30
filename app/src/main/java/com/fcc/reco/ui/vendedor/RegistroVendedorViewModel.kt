@@ -6,7 +6,7 @@ import com.fcc.reco.R
 import androidx.lifecycle.viewModelScope
 import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.PerfilVendedor
-import com.fcc.reco.domain.ValidadorVendedor
+import com.fcc.reco.domain.Campos
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,12 +18,19 @@ data class EstadoRegistro(
     val dias: Set<String> = emptySet(),
     val franjas: Set<String> = emptySet(),
     val reglas: Boolean = false,
-    val errorTelefono: Int? = null,
-    val errorClabe: Int? = null,
-    /** Error de punto, días/franjas o reglas (un solo mensaje, el primero que falle). */
+    /** No se pudo guardar (sin red o el servidor lo rechazó). */
     val errorGeneral: Int? = null,
     val registrado: Boolean = false
-)
+) {
+    /** Lo primero que falta de lo que se elige tocando; null si está todo. */
+    val falta: Int?
+        get() = when {
+            punto == null -> R.string.error_registro_punto
+            dias.isEmpty() || franjas.isEmpty() -> R.string.error_registro_dias
+            !reglas -> R.string.error_registro_reglas
+            else -> null
+        }
+}
 
 class RegistroVendedorViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
@@ -44,26 +51,19 @@ class RegistroVendedorViewModel(aplicacion: Application) : AndroidViewModel(apli
 
     fun alternarReglas() = _estado.update { it.copy(reglas = !it.reglas, errorGeneral = null) }
 
+    /** La pantalla solo deja continuar con los campos válidos; aquí se vuelve a comprobar. */
     fun crear(apodo: String, acerca: String, telefono: String, clabe: String) {
         val e = _estado.value
-        val errorTelefono = if (ValidadorVendedor.telefonoValido(telefono)) null else R.string.error_telefono
-        val errorClabe = if (ValidadorVendedor.clabeValida(clabe)) null else R.string.error_clabe
-        val errorGeneral = when {
-            e.punto == null -> R.string.error_registro_punto
-            e.dias.isEmpty() || e.franjas.isEmpty() -> R.string.error_registro_dias
-            !e.reglas -> R.string.error_registro_reglas
-            else -> null
-        }
-        _estado.update { it.copy(errorTelefono = errorTelefono, errorClabe = errorClabe, errorGeneral = errorGeneral) }
-        if (errorTelefono != null || errorClabe != null || errorGeneral != null) return
+        val campos = listOf(Campos.apodo(apodo), Campos.acerca(acerca), Campos.telefono(telefono), Campos.clabe(clabe))
+        if (e.falta != null || campos.any { it != null }) return
 
         val datos = PerfilVendedor(
-            telefono = ValidadorVendedor.soloDigitos(telefono),
+            telefono = telefono,
             puntoEntrega = e.punto!!,
             dias = e.dias.toList(),
             franjas = e.franjas.toList(),
-            clabe = ValidadorVendedor.soloDigitos(clabe),
-            apodo = apodo.trim(),
+            clabe = clabe,
+            apodo = apodo,
             acerca = acerca.trim()
         )
         viewModelScope.launch {

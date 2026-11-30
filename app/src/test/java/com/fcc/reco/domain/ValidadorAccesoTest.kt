@@ -19,11 +19,6 @@ class ValidadorAccesoTest {
         assertFalse(ValidadorAcceso.correoValido("a@b"))
     }
 
-    @Test fun claveValida_pideSeisCaracteres() {
-        assertFalse(ValidadorAcceso.claveValida("12345"))
-        assertTrue(ValidadorAcceso.claveValida("123456"))
-    }
-
     @Test fun esInstitucional_validaElDominio() {
         assertTrue(ValidadorAcceso.esInstitucional("a@alumno.buap.mx", dominios))
         assertTrue(ValidadorAcceso.esInstitucional("A@ALUMNO.BUAP.MX", dominios))
@@ -48,7 +43,17 @@ class ValidadorAccesoTest {
         assertEquals("Juan Perez", ValidadorAcceso.nombreDesdeCorreo("juan.perez.lopez@gmail.com"))
         // Fuera de la BUAP el apellido no se recorta.
         assertEquals("Miguel Cruzre", ValidadorAcceso.nombreDesdeCorreo("miguel.cruzre@gmail.com"))
-        assertEquals("202012345", ValidadorAcceso.nombreDesdeCorreo("202012345@alumno.buap.mx"))
+        // Un nombre solo lleva letras: con la matrícula no hay nombre que sacar.
+        assertEquals("Estudiante", ValidadorAcceso.nombreDesdeCorreo("202012345@alumno.buap.mx"))
+        assertEquals("Ana Paz", ValidadorAcceso.nombreDesdeCorreo("ana99.paz+uni@gmail.com"))
+    }
+
+    @Test fun nombreDeCuenta_dejaSoloLetras() {
+        assertEquals("Juan Pérez", ValidadorAcceso.nombreDeCuenta("\"Juan\" Pérez 😀", "jp@gmail.com"))
+        listOf("Juan (JP) \"Pérez\" 😀", "12345", "   ", "Ana-María O'Neil").forEach {
+            val nombre = ValidadorAcceso.nombreDeCuenta(it, "ana.paz@gmail.com")
+            assertTrue(nombre, nombre.all { c -> c.isLetter() || c == ' ' } && nombre.isNotBlank())
+        }
     }
 
     @Test fun nombreCorregido_arreglaElNombreGuardadoConElFormatoAnterior() {

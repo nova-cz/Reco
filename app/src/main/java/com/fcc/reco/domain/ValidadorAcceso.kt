@@ -2,18 +2,13 @@ package com.fcc.reco.domain
 
 /** Reglas de validación del acceso. Lógica pura, sin Android, para poder probarla. */
 object ValidadorAcceso {
-    private val regexCorreo = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
-    const val LARGO_MINIMO_CLAVE = 6
-
-    fun correoValido(correo: String): Boolean = regexCorreo.matches(correo.trim())
+    fun correoValido(correo: String): Boolean = Campos.correo(correo.trim()) == null
 
     /** Formato del correo institucional de la BUAP: nombre.apellido@alumno.buap.mx (o la matrícula), en minúsculas. */
     private val regexInstitucional = Regex("^[a-z0-9]+(\\.[a-z0-9]+)*@alumno\\.buap\\.mx$")
 
     /** Se compara en minúsculas y sin espacios alrededor (en el teléfono es fácil que la primera letra salga en mayúscula). */
     fun correoInstitucionalValido(correo: String): Boolean = regexInstitucional.matches(correo.trim().lowercase())
-
-    fun claveValida(clave: String): Boolean = clave.length >= LARGO_MINIMO_CLAVE
 
     /** "Continuar con Google" necesita el proveedor activado en Supabase y una cuenta real. */
     fun ofreceGoogle(googleActivo: Boolean, usaNube: Boolean): Boolean = googleActivo && usaNube
@@ -23,7 +18,7 @@ object ValidadorAcceso {
      * como dos nombres y dos apellidos) o, si no hay, el que sale del correo.
      */
     fun nombreDeCuenta(nombreCompleto: String?, correo: String): String {
-        val partes = nombreCompleto.orEmpty().trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val partes = soloLetras(nombreCompleto.orEmpty().trim().split(Regex("\\s+")))
         return when {
             partes.isEmpty() -> nombreDesdeCorreo(correo)
             partes.size >= 4 -> "${partes[0]} ${partes[2]}"
@@ -49,13 +44,14 @@ object ValidadorAcceso {
     /** Solo nombre y primer apellido: "miguel.cruzre@alumno.buap.mx" -> "Miguel Cruz". */
     fun nombreDesdeCorreo(correo: String): String {
         val limpio = correo.trim().lowercase()
-        val partes = partesDelNombre(limpio).take(2).toMutableList()
-        if (dominioDe(limpio) == DOMINIO_BUAP && partes.size == 2) {
+        val partes = partesDelNombre(limpio.substringBefore('+') + "@" + dominioDe(limpio)).toMutableList()
+        val nombre = soloLetras(partes).take(2).toMutableList()
+        if (dominioDe(limpio) == DOMINIO_BUAP && nombre.size == 2) {
             // Con menos de 5 letras ("cruz") se entiende que el apellido no trae las 2 extra y se deja igual.
-            val apellido = partes[1].trimEnd { it.isDigit() }
-            if (apellido.length >= APELLIDO_MINIMO + LETRAS_SEGUNDO_APELLIDO) partes[1] = apellido.dropLast(LETRAS_SEGUNDO_APELLIDO)
+            val apellido = nombre[1]
+            if (apellido.length >= APELLIDO_MINIMO + LETRAS_SEGUNDO_APELLIDO) nombre[1] = apellido.dropLast(LETRAS_SEGUNDO_APELLIDO)
         }
-        return capitalizar(partes)
+        return capitalizar(nombre)
     }
 
     /**
@@ -65,6 +61,10 @@ object ValidadorAcceso {
     fun nombreCorregido(guardado: String, correo: String): String =
         if (guardado.equals(capitalizar(partesDelNombre(correo.trim().lowercase())), ignoreCase = true)) nombreDesdeCorreo(correo)
         else guardado
+
+    /** Un nombre solo lleva letras (la base lo exige): se quitan números y signos, y las palabras que queden vacías. */
+    private fun soloLetras(partes: List<String>): List<String> =
+        partes.map { parte -> parte.filter { Campos.nombre("$it $it") == null } }.filter { it.isNotEmpty() }
 
     private fun partesDelNombre(correo: String): List<String> =
         correo.substringBefore('@').split('.', '_', '-').filter { it.isNotEmpty() }

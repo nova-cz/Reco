@@ -46,25 +46,4 @@ class EntregaVendedorTest {
         assertEquals(listOf("Mar 12:00"), OpcionesEntrega.horarios(listOf("Mar 12:00"), listOf("Lun 11:00")))
         assertEquals(listOf("Lun 11:00"), OpcionesEntrega.horarios(emptyList(), listOf("Lun 11:00")))
     }
-
-    @Test fun nombreYTelefonoDeMisDatos() {
-        assertTrue(ValidadorVendedor.nombreValido("Miguel Cruz"))
-        assertTrue(ValidadorVendedor.nombreValido("  María José Ñúñez  "))
-        assertFalse(ValidadorVendedor.nombreValido("  "))
-        assertFalse(ValidadorVendedor.nombreValido("Al"))
-        assertFalse(ValidadorVendedor.nombreValido("12345"))
-        assertFalse(ValidadorVendedor.nombreValido("a".repeat(61)))
-        // El teléfono es obligatorio solo para quien vende.
-        assertTrue(ValidadorVendedor.telefonoDePerfilValido("", esVendedor = false))
-        assertFalse(ValidadorVendedor.telefonoDePerfilValido("", esVendedor = true))
-        assertFalse(ValidadorVendedor.telefonoDePerfilValido("12345", esVendedor = false))
-        assertTrue(ValidadorVendedor.telefonoDePerfilValido("222 123 4567", esVendedor = true))
-    }
-
-    @Test fun clabeDeDieciochoDigitos() {
-        assertTrue(ValidadorVendedor.clabeValida("012 180 01234567891 4"))
-        assertFalse(ValidadorVendedor.clabeValida("01218001234567891"))
-        assertFalse(ValidadorVendedor.clabeValida("0121800123456789145"))
-        assertFalse(ValidadorVendedor.clabeValida("01218001234567891X"))
-    }
 }

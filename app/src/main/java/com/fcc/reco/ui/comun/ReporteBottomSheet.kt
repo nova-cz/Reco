@@ -5,9 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
+import androidx.core.view.isVisible
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -20,9 +19,8 @@ import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.Reporte
 import com.fcc.reco.data.repository.ReporteDuplicado
 import com.fcc.reco.databinding.SheetReporteBinding
+import com.fcc.reco.domain.Campos
 import com.fcc.reco.domain.ReglasReporte
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.channels.Channel
@@ -46,10 +44,7 @@ class ReporteViewModel : ViewModel() {
 
     fun enviar(vendedor: String, pedidoId: Int?, comentario: String, conversacion: Boolean) {
         val elegido = motivo
-        if (elegido == null || !ReglasReporte.completo(elegido, comentario)) {
-            _eventos.trySend(R.string.reporte_incompleto to false)
-            return
-        }
+        if (elegido == null || !ReglasReporte.completo(elegido, comentario)) return
         if (_enviando.value) return
         viewModelScope.launch {
             _enviando.value = true
@@ -97,17 +92,28 @@ class ReporteBottomSheet : BottomSheetDialogFragment() {
                 viewModel.anuncio = opciones[it].first
             }
         }
-        chipsUnicos(b.grupoMotivos, motivos, motivos.indexOf(viewModel.motivo)) { viewModel.motivo = motivos[it] }
-        // Con el teclado abierto la hoja deja ese espacio abajo, para poder llegar al botón de enviar.
-        ViewCompat.setOnApplyWindowInsetsListener(b.root) { vista, insets ->
-            vista.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
-            insets
+        var enviando = false
+        // "Enviar" se habilita con un motivo y un comentario que sirva (obligatorio con "Otro").
+        fun revisar() {
+            val comentario = b.comentario.text.toString()
+            val otro = viewModel.motivo == ReglasReporte.OTRO
+            val error = Campos.reporte(comentario, obligatorio = otro)
+            val texto = requireContext().textoDeError(Dato.REPORTE, error)
+            b.errorComentario.isVisible = error != null && (comentario.isNotEmpty() || otro)
+            b.errorComentario.text = texto
+            b.botonEnviar.isEnabled = !enviando && ReglasReporte.completo(viewModel.motivo, comentario)
         }
+        chipsUnicos(b.grupoMotivos, motivos, motivos.indexOf(viewModel.motivo)) { viewModel.motivo = motivos[it]; revisar() }
+        b.comentario.limitarA(Dato.REPORTE)
+        b.comentario.doAfterTextChanged { revisar() }
+        revisar()
+        // Con el teclado abierto la hoja deja ese espacio abajo: el botón queda justo encima.
+        b.root.dejarSitioAlTeclado()
         b.botonEnviar.setOnClickListener { viewModel.enviar(vendedor, pedidoId, b.comentario.text.toString(), conversacion) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch { viewModel.enviando.collect { b.botonEnviar.isEnabled = !it } }
+                launch { viewModel.enviando.collect { enviando = it; revisar() } }
                 launch {
                     viewModel.eventos.collect { (mensaje, cerrar) ->
                         Toast.makeText(requireContext(), mensaje, Toast.LENGTH_LONG).show()
@@ -122,7 +128,7 @@ class ReporteBottomSheet : BottomSheetDialogFragment() {
     /** Completa desde el inicio, para que se vea el botón de enviar. */
     override fun onStart() {
         super.onStart()
-        (dialog as? BottomSheetDialog)?.behavior?.apply { state = BottomSheetBehavior.STATE_EXPANDED; skipCollapsed = true }
+        expandirHoja()
     }
 
     private fun chipsUnicos(grupo: ChipGroup, textos: List<String>, elegido: Int, alElegir: (Int) -> Unit) {

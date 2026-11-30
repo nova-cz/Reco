@@ -9,6 +9,7 @@ import com.fcc.reco.domain.ErrorCampo.FORMATO
 import com.fcc.reco.domain.ErrorCampo.FUERA_DE_RANGO
 import com.fcc.reco.domain.ErrorCampo.LARGO
 import com.fcc.reco.domain.ErrorCampo.NO_COINCIDE
+import com.fcc.reco.domain.ErrorCampo.NO_INSTITUCIONAL
 import com.fcc.reco.domain.ErrorCampo.VACIO
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -145,5 +146,28 @@ class CamposTest {
         sirve(Campos.mensaje("Va 👍"), Campos.mensaje("  " + "a".repeat(300) + "  "))
         assertEquals(VACIO, Campos.mensaje("   "))
         assertEquals(LARGO, Campos.mensaje("a".repeat(301)))
+    }
+
+    @Test fun correoInstitucionalDelPortal() {
+        sirve(Campos.correoInstitucional("miguel.cruzre@alumno.buap.mx"), Campos.correoInstitucional("Miguel.Cruz@Alumno.BUAP.mx"))
+        assertEquals(VACIO, Campos.correoInstitucional(""))
+        assertEquals(ESPACIOS, Campos.correoInstitucional("ana.paz@alumno.buap.mx "))
+        assertEquals(FORMATO, Campos.correoInstitucional("ana.paz"))
+        assertEquals(NO_INSTITUCIONAL, Campos.correoInstitucional("ana.paz@gmail.com"))
+        assertEquals(NO_INSTITUCIONAL, Campos.correoInstitucional("ana_paz@alumno.buap.mx"))
+    }
+
+    @Test fun tarjetaDePruebaFechaFuturaYCvc() {
+        sirve(Campos.tarjeta("4242424242424242"), Campos.tarjeta("4242 4242 4242 4242"))
+        assertEquals(VACIO, Campos.tarjeta(""))
+        assertEquals(FORMATO, Campos.tarjeta("4111111111111111"))
+        sirve(Campos.vencimiento("12/30", 2026, 11), Campos.vencimiento("11/26", 2026, 11))
+        assertEquals(VACIO, Campos.vencimiento("", 2026, 11))
+        assertEquals(FORMATO, Campos.vencimiento("13/30", 2026, 11))
+        assertEquals(FORMATO, Campos.vencimiento("1230", 2026, 11))
+        assertEquals(FUERA_DE_RANGO, Campos.vencimiento("10/26", 2026, 11))
+        sirve(Campos.cvc("123"))
+        assertEquals(VACIO, Campos.cvc(""))
+        assertEquals(DIGITOS, Campos.cvc("12"))
     }
 }

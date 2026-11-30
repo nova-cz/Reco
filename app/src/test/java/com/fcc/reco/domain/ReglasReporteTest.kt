@@ -16,6 +16,8 @@ class ReglasReporteTest {
         assertTrue(ReglasReporte.completo("Parece robado o falso", ""))
         assertFalse(ReglasReporte.completo(ReglasReporte.OTRO, "   "))
         assertTrue(ReglasReporte.completo(ReglasReporte.OTRO, "Me pidió pagar por fuera"))
+        assertFalse(ReglasReporte.completo(ReglasReporte.OTRO, "feo"))
+        assertFalse(ReglasReporte.completo("Parece robado o falso", "Dice \"nuevo\" y no lo es"))
         assertFalse(ReglasReporte.completo("Parece robado o falso", "a".repeat(501)))
     }
 

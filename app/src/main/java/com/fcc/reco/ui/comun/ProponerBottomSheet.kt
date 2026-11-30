@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentManager
 import com.fcc.reco.R
 import com.fcc.reco.databinding.SheetProponerBinding
@@ -28,15 +28,19 @@ class ProponerBottomSheet : BottomSheetDialogFragment() {
         var horario: String? = estado?.getString(HORARIO) ?: horarioActual.takeIf { it in horarios }
         elegido = { Bundle().apply { putString(PUNTO, punto); putString(HORARIO, horario) } }
 
-        chipsUnicos(b.grupoPuntos, puntos, punto) { punto = it }
-        chipsUnicos(b.grupoHorarios, horarios, horario) { horario = it }
-        b.botonProponer.setOnClickListener {
+        // "Proponer" se habilita con un punto y un horario del vendedor distintos a la cita actual.
+        fun revisar() {
             val error = ReglasChat.errorDePropuesta(punto, horario, puntos, horarios, puntoActual, horarioActual)
+            b.botonProponer.isEnabled = error == null
+            b.error.isVisible = error != null
             if (error != null) {
-                val mensaje = if (error == ReglasChat.ErrorPropuesta.IGUAL) R.string.chat_propuesta_igual else R.string.chat_propuesta_incompleta
-                Toast.makeText(requireContext(), mensaje, Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+                b.error.setText(if (error == ReglasChat.ErrorPropuesta.IGUAL) R.string.chat_propuesta_igual else R.string.chat_propuesta_incompleta)
             }
+        }
+        chipsUnicos(b.grupoPuntos, puntos, punto) { punto = it; revisar() }
+        chipsUnicos(b.grupoHorarios, horarios, horario) { horario = it; revisar() }
+        revisar()
+        b.botonProponer.setOnClickListener {
             parentFragmentManager.setFragmentResult(RESULTADO, Bundle().apply { putString(PUNTO, punto); putString(HORARIO, horario) })
             dismiss()
         }

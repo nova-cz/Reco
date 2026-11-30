@@ -188,8 +188,9 @@
     <string name="tarjeta_cvc">CVC</string>
     <string name="guardar_tarjeta">Guardar tarjeta</string>
     <string name="error_tarjeta_numero">Usa la tarjeta de prueba 4242 4242 4242 4242</string>
-    <string name="error_tarjeta_vence">Fecha no válida</string>
+    <string name="error_tarjeta_vence">Usa mes/año, ej. 12/30</string>
     <string name="error_tarjeta_cvc">3 dígitos</string>
+    <string name="error_tarjeta_vencida">La tarjeta ya venció</string>
     <string name="pedido_resumen_entrega">%1$s · %2$s</string>
     <string name="error_pago">No se pudo procesar el pago. Intenta de nuevo.</string>
 
@@ -442,7 +443,6 @@
     <string name="datos_carrera">Carrera</string>
     <string name="datos_telefono">Teléfono</string>
     <string name="datos_telefono_hint">10 dígitos (no se muestra a otros)</string>
-    <string name="error_nombre">Escribe tu nombre (de 3 a 60 letras)</string>
     <string name="entrega_puntos_titulo">¿Dónde entregas?</string>
     <string name="entrega_dias_titulo">¿Qué días?</string>
     <string name="entrega_horas_titulo">¿A qué horas? (hasta %d)</string>
@@ -484,7 +484,6 @@
     <string name="reporte_enviar">Enviar reporte</string>
     <string name="reporte_enviado">Gracias. Recibimos tu reporte y lo vamos a revisar.</string>
     <string name="reporte_duplicado">Ya habías reportado esto; lo estamos revisando.</string>
-    <string name="reporte_incompleto">Elige un motivo; si es Otro, cuéntanos qué pasó.</string>
     <string name="reporte_error">No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="revision_titulo">Revisión</string>
     <string name="revision_cargando">Cargando…</string>
@@ -501,7 +500,6 @@
     <string name="revision_rechazar">Rechazar</string>
     <string name="revision_motivo_titulo">¿Por qué se rechaza?</string>
     <string name="revision_motivo_hint">Ej. Fotos borrosas</string>
-    <string name="revision_falta_motivo">Escribe el motivo</string>
     <string name="revision_aprobado">Anuncio publicado</string>
     <string name="revision_rechazado">Anuncio rechazado</string>
     <string name="revision_error">No se pudo guardar la decisión</string>

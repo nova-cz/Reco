@@ -1,7 +1,6 @@
 package com.fcc.reco.ui.comun
 
 import android.os.Bundle
-import android.text.InputFilter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +11,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -28,6 +28,7 @@ import com.fcc.reco.databinding.FragmentRevisionBinding
 import com.fcc.reco.databinding.ItemConversacionBinding
 import com.fcc.reco.databinding.ItemMensajeBinding
 import com.fcc.reco.databinding.ItemRevisionBinding
+import com.fcc.reco.domain.Campos
 import com.fcc.reco.domain.ReglasModeracion
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -184,10 +185,11 @@ class RevisionFragment : Fragment(R.layout.fragment_revision) {
         return c.root
     }
 
+    /** El motivo del rechazo: "Rechazar" se habilita cuando sirve. */
     private fun pedirMotivo(id: Int) {
         val campo = EditText(requireContext()).apply {
             hint = getString(R.string.revision_motivo_hint)
-            filters = arrayOf(InputFilter.LengthFilter(ReglasModeracion.LARGO_MOTIVO))
+            limitarA(Dato.MOTIVO)
         }
         val margen = (24 * resources.displayMetrics.density).toInt()
         val contenedor = FrameLayout(requireContext()).apply { setPadding(margen, 8, margen, 0); addView(campo) }
@@ -195,13 +197,15 @@ class RevisionFragment : Fragment(R.layout.fragment_revision) {
             .setTitle(R.string.revision_motivo_titulo)
             .setView(contenedor)
             .setNegativeButton(R.string.cancelar, null)
-            .setPositiveButton(R.string.revision_rechazar, null)
+            .setPositiveButton(R.string.revision_rechazar) { _, _ -> viewModel.rechazar(id, campo.text.toString().trim()) }
             .create()
         dialogo.setOnShowListener {
-            dialogo.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val motivo = campo.text.toString()
-                if (!ReglasModeracion.motivoValido(motivo)) campo.error = getString(R.string.revision_falta_motivo)
-                else { dialogo.dismiss(); viewModel.rechazar(id, motivo) }
+            val boton = dialogo.getButton(AlertDialog.BUTTON_POSITIVE)
+            boton.isEnabled = false
+            campo.doAfterTextChanged {
+                val error = Campos.motivo(it?.toString().orEmpty())
+                campo.error = requireContext().textoDeError(Dato.MOTIVO, error)
+                boton.isEnabled = error == null
             }
         }
         dialogo.show()

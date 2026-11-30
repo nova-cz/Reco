@@ -113,6 +113,7 @@
 
                 <EditText
                     android:id="@+id/campo_busqueda"
+            android:maxLength="60"
                     style="@style/Reco.Texto.Cuerpo"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"

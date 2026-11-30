@@ -59,6 +59,15 @@
             app:chipSpacingHorizontal="8dp"
             app:chipSpacingVertical="8dp" />
 
+        <TextView
+            android:id="@+id/error"
+            style="@style/Reco.Texto.Etiqueta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/estado_rojo"
+            android:visibility="gone" />
+
         <com.fcc.reco.ui.comun.BotonPildora
             android:id="@+id/boton_proponer"
             android:layout_width="match_parent"

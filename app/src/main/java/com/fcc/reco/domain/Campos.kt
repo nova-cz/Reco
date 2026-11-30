@@ -1,7 +1,9 @@
 package com.fcc.reco.domain
 
 /** Por qué no sirve lo escrito en un campo. La pantalla lo convierte en un texto bajo el campo. */
-enum class ErrorCampo { VACIO, ESPACIOS, CORTO, LARGO, CARACTERES, DOS_PALABRAS, FORMATO, DIGITOS, FUERA_DE_RANGO, NO_COINCIDE }
+enum class ErrorCampo {
+    VACIO, ESPACIOS, CORTO, LARGO, CARACTERES, DOS_PALABRAS, FORMATO, DIGITOS, FUERA_DE_RANGO, NO_COINCIDE, NO_INSTITUCIONAL
+}
 
 /**
  * Las reglas de todos los campos que se escriben en la app. Cada función devuelve null si el valor sirve.
@@ -33,12 +35,16 @@ object Campos {
     const val MOTIVO_MAXIMO = 200
     const val MENSAJE_MAXIMO = 300
     const val BUSQUEDA_MAXIMA = 60
+    const val LARGO_CVC = 3
+    const val LARGO_VENCE = 5
+    const val LARGO_TARJETA = 19
 
     /** Letras del español y de otros alfabetos latinos (sin × ni ÷, que caen en medio del bloque). */
     private const val LETRA = "A-Za-zÀ-ÖØ-öø-ÿ"
     private val regexCorreo = Regex(
         "^[A-Za-z0-9_%+-]+(\\.[A-Za-z0-9_%+-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\\.)+[A-Za-z]{2,}$"
     )
+    private val regexVence = Regex("^(0[1-9]|1[0-2])/[0-9]{2}$")
     private val regexNombre = Regex("^[$LETRA ]*$")
     private val regexApodo = Regex("^[${LETRA}0-9 _.-]*$")
     /** Letras, números, espacios, saltos de línea y la puntuación común: sin comillas, signos raros ni emojis. */
@@ -51,6 +57,27 @@ object Campos {
         !regexCorreo.matches(texto) || texto.substringBefore('@').length > CORREO_LOCAL_MAXIMO -> ErrorCampo.FORMATO
         else -> null
     }
+
+    /** El portal simulado solo acepta el correo de la universidad. */
+    fun correoInstitucional(texto: String): ErrorCampo? =
+        correo(texto) ?: if (ValidadorAcceso.correoInstitucionalValido(texto)) null else ErrorCampo.NO_INSTITUCIONAL
+
+    /** El pago es simulado: solo la tarjeta de prueba. */
+    fun tarjeta(texto: String): ErrorCampo? = when {
+        texto.isEmpty() -> ErrorCampo.VACIO
+        !ValidadorPago.numeroValido(texto) -> ErrorCampo.FORMATO
+        else -> null
+    }
+
+    /** "MM/AA" que no esté vencida respecto a [anio] y [mes]. */
+    fun vencimiento(texto: String, anio: Int, mes: Int): ErrorCampo? = when {
+        texto.isEmpty() -> ErrorCampo.VACIO
+        !regexVence.matches(texto) -> ErrorCampo.FORMATO
+        !ValidadorPago.vencimientoValido(texto, anio, mes) -> ErrorCampo.FUERA_DE_RANGO
+        else -> null
+    }
+
+    fun cvc(texto: String): ErrorCampo? = digitos(texto, LARGO_CVC)
 
     fun clave(texto: String): ErrorCampo? = when {
         texto.isEmpty() -> ErrorCampo.VACIO

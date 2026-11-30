@@ -4,11 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.widget.addTextChangedListener
 import com.fcc.reco.R
 import com.fcc.reco.data.DatosSimulados
 import com.fcc.reco.databinding.ActivityPortalSimuladoBinding
-import com.fcc.reco.domain.ValidadorAcceso
+import com.fcc.reco.domain.Campos
+import com.fcc.reco.ui.comun.Dato
+import com.fcc.reco.ui.comun.Formulario
 import com.fcc.reco.ui.comun.ajustarPorBarrasDelSistema
 import com.fcc.reco.ui.comun.edgeToEdgeClaro
 
@@ -27,14 +28,12 @@ class PortalSimuladoActivity : AppCompatActivity() {
         b.raiz.ajustarPorBarrasDelSistema()
 
         b.botonCerrar.setOnClickListener { finish() }
-        // El mensaje de error se quita en cuanto el estudiante corrige el correo.
-        b.campoCorreo.editText.addTextChangedListener { b.campoCorreo.ponerError(null) }
+        val formulario = Formulario { b.botonEntrar.isEnabled = it }
+        formulario.campo(b.campoCorreo, Dato.CORREO, Campos::correoInstitucional)
+        formulario.campo(b.campoContrasena, Dato.CLAVE, Campos::clave)
         b.botonEntrar.setOnClickListener {
-            val correo = b.campoCorreo.texto.trim()
-            if (!ValidadorAcceso.correoInstitucionalValido(correo)) {
-                b.campoCorreo.ponerError(getString(R.string.error_dominio))
-                return@setOnClickListener
-            }
+            val correo = b.campoCorreo.texto
+            if (!formulario.valido) return@setOnClickListener
             val enlace = Uri.Builder().scheme("reco").authority("verificado")
                 .appendQueryParameter("correo", correo.lowercase()).build()
             startActivity(

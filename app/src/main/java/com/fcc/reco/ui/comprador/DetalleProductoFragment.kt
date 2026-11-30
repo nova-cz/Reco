@@ -15,7 +15,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.viewpager2.widget.ViewPager2
 import com.fcc.reco.R
-import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.Producto
 import com.fcc.reco.data.model.Reputacion
 import com.fcc.reco.databinding.FragmentDetalleProductoBinding
@@ -120,7 +119,8 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         b.avatarVendedor.mostrarFoto(v.foto)
         b.vendedorNombre.text = v.nombre
         b.vendedorCarrera.text = getString(R.string.carrera_facultad, v.carrera, v.facultad)
-        val promedio = Reputacion.visible(Repositorios.calificaciones.obtenerReputacion(v.nombre)?.promedio ?: v.reputacion)
+        // La calificación de su cuenta (no se busca por nombre: dos personas pueden llamarse igual).
+        val promedio = Reputacion.visible(v.reputacion)
         b.vendedorEstrella.isVisible = promedio != null
         b.vendedorReputacion.text = getString(
             R.string.reputacion_ventas, promedio?.let { "%.1f".format(Locale.US, it) } ?: getString(R.string.vendedor_nuevo), v.ventas
