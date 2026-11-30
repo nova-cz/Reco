@@ -7,7 +7,7 @@ import com.fcc.reco.domain.HorariosEntrega
 
 /** El vendedor con sus puntos y horarios nuevos; el primer punto queda como principal. */
 internal fun PerfilVendedor.conEntrega(puntos: List<String>, horarios: List<String>) = copy(
-    puntoEntrega = "${puntos.first()} · CU", puntos = puntos, horarios = horarios,
+    puntoEntrega = puntos.first(), puntos = puntos, horarios = horarios,
     dias = HorariosEntrega.dias(horarios).toList()
 )
 

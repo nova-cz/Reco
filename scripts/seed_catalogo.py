@@ -37,32 +37,43 @@ ESPACIO = uuid.UUID("5ec0a11c-0000-4000-8000-000000000001")  # espacio de nombre
 ORDEN_CATEGORIA = ["laptops", "celulares", "tablets", "audio", "gaming", "calculadoras"]
 
 PUNTOS = {
-    "Biblioteca Central": "Ciudad Universitaria · planta baja",
-    "Cafetería FCC": "Edificio CCO1",
-    "Explanada de Ingeniería": "Ciudad Universitaria · frente a la Facultad",
-    "Comedor universitario": "Ciudad Universitaria · entrada principal",
+    "Facultad de Administración": "Ciudad Universitaria · edificio ADM1",
+    "Facultad de Arquitectura": "Ciudad Universitaria · Blvd. Valsequillo",
+    "Facultad de Ciencias Biológicas": "Ciudad Universitaria · edificio 112-A",
+    "Facultad de Ciencias de la Computación": "Ciudad Universitaria · Av. San Claudio y 14 Sur",
+    "Facultad de Ciencias de la Electrónica": "Ciudad Universitaria · edificio FCE1",
+    "Facultad de Ciencias Físico Matemáticas": "Ciudad Universitaria · edificio FM1",
+    "Facultad de Ciencias Políticas y Sociales": "Ciudad Universitaria · Av. San Claudio y 22 Sur",
+    "Facultad de Ciencias Químicas": "Ciudad Universitaria · edificio FCQ1",
+    "Facultad de Contaduría Pública": "Ciudad Universitaria · Blvd. Valsequillo",
+    "Facultad de Cultura Física": "Ciudad Universitaria · edificio 1FCF3",
+    "Facultad de Derecho": "Ciudad Universitaria · edificio DER3",
+    "Facultad de Economía": "Ciudad Universitaria · Calle de la Academia",
+    "Facultad de Ingeniería": "Ciudad Universitaria · edificio ING4",
+    "Facultad de Ingeniería Química": "Ciudad Universitaria · edificio 106H",
+    "Complejo Cultural Universitario (CCU)": "Vía Atlixcáyotl 2299",
 }
 VENDEDORES = [
     # nombre, apodo, carrera, semestre, punto, acerca_de, donde, horario, tarjeta, reputación, ventas
-    ("Valeria Mendoza Ortiz", "Vale Tech", "Ing. en Ciencias de la Computación", 7, "Biblioteca Central",
-     "Vendo mis equipos cuando me actualizo. Todo probado y con factura.", "En la Biblioteca Central o en la Cafetería FCC",
+    ("Valeria Mendoza Ortiz", "Vale Tech", "Ing. en Ciencias de la Computación", 7, "Facultad de Ciencias de la Computación",
+     "Vendo mis equipos cuando me actualizo. Todo probado y con factura.", "En la Facultad de Computación o en la Facultad de Ingeniería",
      "Lun a Vie, 10:00 a 16:00", False, 4.8, 12),
-    ("Diego Hernández Cruz", "DiegoGadgets", "Ing. en Tecnologías de la Información", 6, "Cafetería FCC",
-     "Estudiante de TI. Si necesitas algo, pregúntame antes de comprar.", "En la Cafetería FCC o en el Comedor universitario",
+    ("Diego Hernández Cruz", "DiegoGadgets", "Ing. en Tecnologías de la Información", 6, "Facultad de Ciencias de la Electrónica",
+     "Estudiante de TI. Si necesitas algo, pregúntame antes de comprar.", "En la Facultad de Electrónica o en la Facultad de Ciencias Químicas",
      "Mar y Jue, 12:00 a 18:00", True, 4.5, 8),
-    ("Ximena Rojas Salazar", "Xime", "Ing. Mecatrónica", 8, "Explanada de Ingeniería",
-     "Cuido mis cosas como nuevas. Entrego rápido.", "En la Explanada de Ingeniería o en la Biblioteca Central",
+    ("Ximena Rojas Salazar", "Xime", "Ing. Mecatrónica", 8, "Facultad de Ingeniería",
+     "Cuido mis cosas como nuevas. Entrego rápido.", "En la Facultad de Ingeniería o en la Facultad de Arquitectura",
      "Lun, Mié y Vie, 11:00 a 15:00", False, 5.0, 5),
-    ("Andrés Pérez Luna", "Andy_Retro", "Lic. en Diseño Digital", 5, "Comedor universitario",
-     "Coleccionista de cacharros. Precios negociables en persona.", "En el Comedor universitario o en la Explanada de Ingeniería",
+    ("Andrés Pérez Luna", "Andy_Retro", "Lic. en Diseño Digital", 5, "Facultad de Derecho",
+     "Coleccionista de cacharros. Precios negociables en persona.", "En la Facultad de Derecho o en el CCU",
      "Lun a Jue, 13:00 a 17:00", True, 4.2, 3),
 ]
 # apodo -> (puntos donde entrega, el primero es el principal; horarios)
 ENTREGAS = {
-    "Vale Tech": (["Biblioteca Central", "Cafetería FCC"], ["Lun 11:00", "Mar 13:00", "Mié 16:00", "Jue 12:00"]),
-    "DiegoGadgets": (["Cafetería FCC", "Comedor universitario"], ["Mar 12:00", "Mar 16:00", "Jue 13:00", "Jue 17:00"]),
-    "Xime": (["Explanada de Ingeniería", "Biblioteca Central"], ["Lun 11:00", "Mié 13:00", "Vie 14:00"]),
-    "Andy_Retro": (["Comedor universitario", "Explanada de Ingeniería"], ["Lun 13:00", "Mar 15:00", "Mié 14:00", "Jue 16:00"]),
+    "Vale Tech": (["Facultad de Ciencias de la Computación", "Facultad de Ingeniería"], ["Lun 11:00", "Mar 13:00", "Mié 16:00", "Jue 12:00"]),
+    "DiegoGadgets": (["Facultad de Ciencias de la Electrónica", "Facultad de Ciencias Químicas"], ["Mar 12:00", "Mar 16:00", "Jue 13:00", "Jue 17:00"]),
+    "Xime": (["Facultad de Ingeniería", "Facultad de Arquitectura"], ["Lun 11:00", "Mié 13:00", "Vie 14:00"]),
+    "Andy_Retro": (["Facultad de Derecho", "Complejo Cultural Universitario (CCU)"], ["Lun 13:00", "Mar 15:00", "Mié 14:00", "Jue 16:00"]),
 }
 # Bloqueo "para siempre" de los vendedores ficticios. No usar 'infinity': Supabase Auth no puede leer esa fecha y
 # falla al listar usuarios (también en el panel).
@@ -282,8 +293,14 @@ def escribir_sql(productos):
             f"{sql(tarjeta)}, {rep}, {ventas}\nfrom universidades u where u.dominio = 'alumno.buap.mx'\non conflict (id) do nothing;")
         puntos, horarios = ENTREGAS[apodo]
         en_orden = ", ".join(f"(select id from puntos_entrega where nombre = {sql(n)} limit 1)" for n in puntos)
-        out.append(f"update perfiles set puntos_entrega_ids = array[{en_orden}], horarios_entrega = {sql(horarios)}, "
+        out.append(f"update perfiles set punto_preferido_id = (select id from puntos_entrega where nombre = {sql(puntos[0])} limit 1), "
+                   f"puntos_entrega_ids = array[{en_orden}], horarios_entrega = {sql(horarios)}, "
                    f"donde_entregas = {sql(donde)}, horario = {sql(horario)} where id = '{vid}';")
+    out += ["", "-- Se retiran los puntos que ya no existen (si nadie los usa).",
+            "delete from puntos_entrega x where x.nombre not in (" + ", ".join(sql(n) for n in PUNTOS) + ")",
+            "  and not exists (select 1 from perfiles p where p.punto_preferido_id = x.id or x.id = any (p.puntos_entrega_ids))",
+            "  and not exists (select 1 from pedidos o where o.punto_id = x.id)",
+            "  and not exists (select 1 from mensajes m where m.propuesta_punto = x.id);"]
     out.append("")
     for p in productos:
         opciones = p.get("opciones") or {

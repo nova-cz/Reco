@@ -7,10 +7,21 @@ insert into puntos_entrega (universidad_id, nombre, descripcion)
 select u.id, p.nombre, p.descripcion
 from universidades u,
   (values
-    ('Biblioteca Central',      'Ciudad Universitaria · planta baja'),
-    ('Cafetería FCC',           'Edificio CCO1'),
-    ('Explanada de Ingeniería', 'Ciudad Universitaria · frente a la Facultad'),
-    ('Comedor universitario',   'Ciudad Universitaria · entrada principal')
+    ('Facultad de Administración', 'Ciudad Universitaria · edificio ADM1'),
+    ('Facultad de Arquitectura', 'Ciudad Universitaria · Blvd. Valsequillo'),
+    ('Facultad de Ciencias Biológicas', 'Ciudad Universitaria · edificio 112-A'),
+    ('Facultad de Ciencias de la Computación', 'Ciudad Universitaria · Av. San Claudio y 14 Sur'),
+    ('Facultad de Ciencias de la Electrónica', 'Ciudad Universitaria · edificio FCE1'),
+    ('Facultad de Ciencias Físico Matemáticas', 'Ciudad Universitaria · edificio FM1'),
+    ('Facultad de Ciencias Políticas y Sociales', 'Ciudad Universitaria · Av. San Claudio y 22 Sur'),
+    ('Facultad de Ciencias Químicas', 'Ciudad Universitaria · edificio FCQ1'),
+    ('Facultad de Contaduría Pública', 'Ciudad Universitaria · Blvd. Valsequillo'),
+    ('Facultad de Cultura Física', 'Ciudad Universitaria · edificio 1FCF3'),
+    ('Facultad de Derecho', 'Ciudad Universitaria · edificio DER3'),
+    ('Facultad de Economía', 'Ciudad Universitaria · Calle de la Academia'),
+    ('Facultad de Ingeniería', 'Ciudad Universitaria · edificio ING4'),
+    ('Facultad de Ingeniería Química', 'Ciudad Universitaria · edificio 106H'),
+    ('Complejo Cultural Universitario (CCU)', 'Vía Atlixcáyotl 2299')
   ) as p(nombre, descripcion)
 where u.dominio = 'alumno.buap.mx'
   and not exists (select 1 from puntos_entrega x where x.universidad_id = u.id and x.nombre = p.nombre);
@@ -58,37 +69,43 @@ values ('00000000-0000-0000-0000-000000000000', '8a0a934a-6213-53bc-9319-c419c2f
 on conflict (id) do nothing;
 update auth.users set banned_until = '2999-12-31' where id = '8a0a934a-6213-53bc-9319-c419c2f94a14';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
-select '8a0a934a-6213-53bc-9319-c419c2f94a14', 'Valeria Mendoza Ortiz', 'Vale Tech', 'Vendo mis equipos cuando me actualizo. Todo probado y con factura.', 'Ing. en Ciencias de la Computación', 7, u.id, 'vale.tech@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Biblioteca Central' and universidad_id = u.id), 'En la Biblioteca Central o en la Cafetería FCC', 'Lun a Vie, 10:00 a 16:00', false, 4.8, 12
+select '8a0a934a-6213-53bc-9319-c419c2f94a14', 'Valeria Mendoza Ortiz', 'Vale Tech', 'Vendo mis equipos cuando me actualizo. Todo probado y con factura.', 'Ing. en Ciencias de la Computación', 7, u.id, 'vale.tech@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Facultad de Ciencias de la Computación' and universidad_id = u.id), 'En la Facultad de Computación o en la Facultad de Ingeniería', 'Lun a Vie, 10:00 a 16:00', false, 4.8, 12
 from universidades u where u.dominio = 'alumno.buap.mx'
 on conflict (id) do nothing;
-update perfiles set puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Biblioteca Central' limit 1), (select id from puntos_entrega where nombre = 'Cafetería FCC' limit 1)], horarios_entrega = '{"Lun 11:00","Mar 13:00","Mié 16:00","Jue 12:00"}', donde_entregas = 'En la Biblioteca Central o en la Cafetería FCC', horario = 'Lun a Vie, 10:00 a 16:00' where id = '8a0a934a-6213-53bc-9319-c419c2f94a14';
+update perfiles set punto_preferido_id = (select id from puntos_entrega where nombre = 'Facultad de Ciencias de la Computación' limit 1), puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Facultad de Ciencias de la Computación' limit 1), (select id from puntos_entrega where nombre = 'Facultad de Ingeniería' limit 1)], horarios_entrega = '{"Lun 11:00","Mar 13:00","Mié 16:00","Jue 12:00"}', donde_entregas = 'En la Facultad de Computación o en la Facultad de Ingeniería', horario = 'Lun a Vie, 10:00 a 16:00' where id = '8a0a934a-6213-53bc-9319-c419c2f94a14';
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, banned_until)
 values ('00000000-0000-0000-0000-000000000000', '631caeed-5511-583b-9fec-57e6e1bcb06b', 'authenticated', 'authenticated', 'diegogadgets@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '2999-12-31')
 on conflict (id) do nothing;
 update auth.users set banned_until = '2999-12-31' where id = '631caeed-5511-583b-9fec-57e6e1bcb06b';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
-select '631caeed-5511-583b-9fec-57e6e1bcb06b', 'Diego Hernández Cruz', 'DiegoGadgets', 'Estudiante de TI. Si necesitas algo, pregúntame antes de comprar.', 'Ing. en Tecnologías de la Información', 6, u.id, 'diegogadgets@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Cafetería FCC' and universidad_id = u.id), 'En la Cafetería FCC o en el Comedor universitario', 'Mar y Jue, 12:00 a 18:00', true, 4.5, 8
+select '631caeed-5511-583b-9fec-57e6e1bcb06b', 'Diego Hernández Cruz', 'DiegoGadgets', 'Estudiante de TI. Si necesitas algo, pregúntame antes de comprar.', 'Ing. en Tecnologías de la Información', 6, u.id, 'diegogadgets@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Facultad de Ciencias de la Electrónica' and universidad_id = u.id), 'En la Facultad de Electrónica o en la Facultad de Ciencias Químicas', 'Mar y Jue, 12:00 a 18:00', true, 4.5, 8
 from universidades u where u.dominio = 'alumno.buap.mx'
 on conflict (id) do nothing;
-update perfiles set puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Cafetería FCC' limit 1), (select id from puntos_entrega where nombre = 'Comedor universitario' limit 1)], horarios_entrega = '{"Mar 12:00","Mar 16:00","Jue 13:00","Jue 17:00"}', donde_entregas = 'En la Cafetería FCC o en el Comedor universitario', horario = 'Mar y Jue, 12:00 a 18:00' where id = '631caeed-5511-583b-9fec-57e6e1bcb06b';
+update perfiles set punto_preferido_id = (select id from puntos_entrega where nombre = 'Facultad de Ciencias de la Electrónica' limit 1), puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Facultad de Ciencias de la Electrónica' limit 1), (select id from puntos_entrega where nombre = 'Facultad de Ciencias Químicas' limit 1)], horarios_entrega = '{"Mar 12:00","Mar 16:00","Jue 13:00","Jue 17:00"}', donde_entregas = 'En la Facultad de Electrónica o en la Facultad de Ciencias Químicas', horario = 'Mar y Jue, 12:00 a 18:00' where id = '631caeed-5511-583b-9fec-57e6e1bcb06b';
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, banned_until)
 values ('00000000-0000-0000-0000-000000000000', '609236b1-964c-505b-b7ec-d351cff62f33', 'authenticated', 'authenticated', 'xime@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '2999-12-31')
 on conflict (id) do nothing;
 update auth.users set banned_until = '2999-12-31' where id = '609236b1-964c-505b-b7ec-d351cff62f33';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
-select '609236b1-964c-505b-b7ec-d351cff62f33', 'Ximena Rojas Salazar', 'Xime', 'Cuido mis cosas como nuevas. Entrego rápido.', 'Ing. Mecatrónica', 8, u.id, 'xime@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Explanada de Ingeniería' and universidad_id = u.id), 'En la Explanada de Ingeniería o en la Biblioteca Central', 'Lun, Mié y Vie, 11:00 a 15:00', false, 5.0, 5
+select '609236b1-964c-505b-b7ec-d351cff62f33', 'Ximena Rojas Salazar', 'Xime', 'Cuido mis cosas como nuevas. Entrego rápido.', 'Ing. Mecatrónica', 8, u.id, 'xime@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Facultad de Ingeniería' and universidad_id = u.id), 'En la Facultad de Ingeniería o en la Facultad de Arquitectura', 'Lun, Mié y Vie, 11:00 a 15:00', false, 5.0, 5
 from universidades u where u.dominio = 'alumno.buap.mx'
 on conflict (id) do nothing;
-update perfiles set puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Explanada de Ingeniería' limit 1), (select id from puntos_entrega where nombre = 'Biblioteca Central' limit 1)], horarios_entrega = '{"Lun 11:00","Mié 13:00","Vie 14:00"}', donde_entregas = 'En la Explanada de Ingeniería o en la Biblioteca Central', horario = 'Lun, Mié y Vie, 11:00 a 15:00' where id = '609236b1-964c-505b-b7ec-d351cff62f33';
+update perfiles set punto_preferido_id = (select id from puntos_entrega where nombre = 'Facultad de Ingeniería' limit 1), puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Facultad de Ingeniería' limit 1), (select id from puntos_entrega where nombre = 'Facultad de Arquitectura' limit 1)], horarios_entrega = '{"Lun 11:00","Mié 13:00","Vie 14:00"}', donde_entregas = 'En la Facultad de Ingeniería o en la Facultad de Arquitectura', horario = 'Lun, Mié y Vie, 11:00 a 15:00' where id = '609236b1-964c-505b-b7ec-d351cff62f33';
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new, banned_until)
 values ('00000000-0000-0000-0000-000000000000', '95c0f57a-4573-51f5-ade0-67d723e9126e', 'authenticated', 'authenticated', 'andy.retro@example.invalid', '', now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '2999-12-31')
 on conflict (id) do nothing;
 update auth.users set banned_until = '2999-12-31' where id = '95c0f57a-4573-51f5-ade0-67d723e9126e';
 insert into perfiles (id, nombre, apodo, acerca_de, carrera, semestre, universidad_id, correo_institucional, verificado, es_vendedor, ultimo_modo, punto_preferido_id, donde_entregas, horario, acepta_tarjeta, reputacion, ventas_completadas)
-select '95c0f57a-4573-51f5-ade0-67d723e9126e', 'Andrés Pérez Luna', 'Andy_Retro', 'Coleccionista de cacharros. Precios negociables en persona.', 'Lic. en Diseño Digital', 5, u.id, 'andy.retro@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Comedor universitario' and universidad_id = u.id), 'En el Comedor universitario o en la Explanada de Ingeniería', 'Lun a Jue, 13:00 a 17:00', true, 4.2, 3
+select '95c0f57a-4573-51f5-ade0-67d723e9126e', 'Andrés Pérez Luna', 'Andy_Retro', 'Coleccionista de cacharros. Precios negociables en persona.', 'Lic. en Diseño Digital', 5, u.id, 'andy.retro@example.invalid', true, true, 'vendedor', (select id from puntos_entrega where nombre = 'Facultad de Derecho' and universidad_id = u.id), 'En la Facultad de Derecho o en el CCU', 'Lun a Jue, 13:00 a 17:00', true, 4.2, 3
 from universidades u where u.dominio = 'alumno.buap.mx'
 on conflict (id) do nothing;
-update perfiles set puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Comedor universitario' limit 1), (select id from puntos_entrega where nombre = 'Explanada de Ingeniería' limit 1)], horarios_entrega = '{"Lun 13:00","Mar 15:00","Mié 14:00","Jue 16:00"}', donde_entregas = 'En el Comedor universitario o en la Explanada de Ingeniería', horario = 'Lun a Jue, 13:00 a 17:00' where id = '95c0f57a-4573-51f5-ade0-67d723e9126e';
+update perfiles set punto_preferido_id = (select id from puntos_entrega where nombre = 'Facultad de Derecho' limit 1), puntos_entrega_ids = array[(select id from puntos_entrega where nombre = 'Facultad de Derecho' limit 1), (select id from puntos_entrega where nombre = 'Complejo Cultural Universitario (CCU)' limit 1)], horarios_entrega = '{"Lun 13:00","Mar 15:00","Mié 14:00","Jue 16:00"}', donde_entregas = 'En la Facultad de Derecho o en el CCU', horario = 'Lun a Jue, 13:00 a 17:00' where id = '95c0f57a-4573-51f5-ade0-67d723e9126e';
+
+-- Se retiran los puntos que ya no existen (si nadie los usa).
+delete from puntos_entrega x where x.nombre not in ('Facultad de Administración', 'Facultad de Arquitectura', 'Facultad de Ciencias Biológicas', 'Facultad de Ciencias de la Computación', 'Facultad de Ciencias de la Electrónica', 'Facultad de Ciencias Físico Matemáticas', 'Facultad de Ciencias Políticas y Sociales', 'Facultad de Ciencias Químicas', 'Facultad de Contaduría Pública', 'Facultad de Cultura Física', 'Facultad de Derecho', 'Facultad de Economía', 'Facultad de Ingeniería', 'Facultad de Ingeniería Química', 'Complejo Cultural Universitario (CCU)')
+  and not exists (select 1 from perfiles p where p.punto_preferido_id = x.id or x.id = any (p.puntos_entrega_ids))
+  and not exists (select 1 from pedidos o where o.punto_id = x.id)
+  and not exists (select 1 from mensajes m where m.propuesta_punto = x.id);
 
 insert into modelos (id, categoria, marca, modelo, anio, precio_referencia, almacenamientos, rams, colores, procesador, pantalla) values ('3c48c6d1-f6ae-56a9-a0b3-72c6cfa79d13', 'laptops', 'Apple', 'MacBook Air M1', 2020, 10500, '{"256 GB","512 GB"}', '{"8 GB","16 GB"}', '{"Gris espacial","Plata","Oro"}', 'Apple M1', '13.3"')
 on conflict (marca, modelo) do update set anio = excluded.anio, precio_referencia = excluded.precio_referencia, procesador = excluded.procesador, pantalla = excluded.pantalla, almacenamientos = excluded.almacenamientos, rams = excluded.rams, colores = excluded.colores;

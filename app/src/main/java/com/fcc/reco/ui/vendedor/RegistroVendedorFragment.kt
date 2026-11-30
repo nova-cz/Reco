@@ -40,9 +40,9 @@ class RegistroVendedorFragment : Fragment(R.layout.fragment_registro_vendedor) {
         // Punto de entrega: menú desplegable con los puntos del campus.
         b.selectorPunto.setOnClickListener {
             PopupMenu(requireContext(), b.selectorPunto).apply {
-                DatosSimulados.puntosEntrega.forEachIndexed { i, p -> menu.add(0, i, i, "${p.nombre} · CU") }
+                DatosSimulados.puntosEntrega.forEachIndexed { i, p -> menu.add(0, i, i, p.nombre) }
                 setOnMenuItemClickListener { item ->
-                    viewModel.elegirPunto("${DatosSimulados.puntosEntrega[item.itemId].nombre} · CU")
+                    viewModel.elegirPunto(DatosSimulados.puntosEntrega[item.itemId].nombre)
                     true
                 }
                 show()

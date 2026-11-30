@@ -46,7 +46,7 @@ class NubeDatos {
     fun punto(uuid: String?): PuntoDto? = puntos.firstOrNull { it.id == uuid }
     fun puntoPorNombre(nombre: String): PuntoDto? = puntos.firstOrNull { it.nombre == nombre }
 
-    /** "Biblioteca Central · Ciudad Universitaria · planta baja" */
+    /** "Facultad de Ingeniería · Ciudad Universitaria · edificio ING4" */
     fun textoPunto(uuid: String?): String =
         punto(uuid)?.let { p -> listOfNotNull(p.nombre, p.descripcion).joinToString(" · ") } ?: "Ciudad Universitaria"
 

@@ -5,13 +5,13 @@
    "carrera": "Ing. en Ciencias de la Computación",
    "reputacion": 4.8,
    "ventas": 12,
-   "dondeEntregas": "En la Biblioteca Central o en la Cafetería FCC",
+   "dondeEntregas": "En la Facultad de Computación o en la Facultad de Ingeniería",
    "horario": "Lun a Vie, 10:00 a 16:00",
    "aceptaTarjeta": false,
-   "puntoEntrega": "Biblioteca Central · Ciudad Universitaria · planta baja",
+   "puntoEntrega": "Facultad de Ciencias de la Computación · Ciudad Universitaria · Av. San Claudio y 14 Sur",
    "puntos": [
-    "Biblioteca Central",
-    "Cafetería FCC"
+    "Facultad de Ciencias de la Computación",
+    "Facultad de Ingeniería"
    ],
    "horarios": [
     "Lun 11:00",
@@ -25,13 +25,13 @@
    "carrera": "Ing. en Tecnologías de la Información",
    "reputacion": 4.5,
    "ventas": 8,
-   "dondeEntregas": "En la Cafetería FCC o en el Comedor universitario",
+   "dondeEntregas": "En la Facultad de Electrónica o en la Facultad de Ciencias Químicas",
    "horario": "Mar y Jue, 12:00 a 18:00",
    "aceptaTarjeta": true,
-   "puntoEntrega": "Cafetería FCC · Edificio CCO1",
+   "puntoEntrega": "Facultad de Ciencias de la Electrónica · Ciudad Universitaria · edificio FCE1",
    "puntos": [
-    "Cafetería FCC",
-    "Comedor universitario"
+    "Facultad de Ciencias de la Electrónica",
+    "Facultad de Ciencias Químicas"
    ],
    "horarios": [
     "Mar 12:00",
@@ -45,13 +45,13 @@
    "carrera": "Ing. Mecatrónica",
    "reputacion": 5.0,
    "ventas": 5,
-   "dondeEntregas": "En la Explanada de Ingeniería o en la Biblioteca Central",
+   "dondeEntregas": "En la Facultad de Ingeniería o en la Facultad de Arquitectura",
    "horario": "Lun, Mié y Vie, 11:00 a 15:00",
    "aceptaTarjeta": false,
-   "puntoEntrega": "Explanada de Ingeniería · Ciudad Universitaria · frente a la Facultad",
+   "puntoEntrega": "Facultad de Ingeniería · Ciudad Universitaria · edificio ING4",
    "puntos": [
-    "Explanada de Ingeniería",
-    "Biblioteca Central"
+    "Facultad de Ingeniería",
+    "Facultad de Arquitectura"
    ],
    "horarios": [
     "Lun 11:00",
@@ -64,13 +64,13 @@
    "carrera": "Lic. en Diseño Digital",
    "reputacion": 4.2,
    "ventas": 3,
-   "dondeEntregas": "En el Comedor universitario o en la Explanada de Ingeniería",
+   "dondeEntregas": "En la Facultad de Derecho o en el CCU",
    "horario": "Lun a Jue, 13:00 a 17:00",
    "aceptaTarjeta": true,
-   "puntoEntrega": "Comedor universitario · Ciudad Universitaria · entrada principal",
+   "puntoEntrega": "Facultad de Derecho · Ciudad Universitaria · edificio DER3",
    "puntos": [
-    "Comedor universitario",
-    "Explanada de Ingeniería"
+    "Facultad de Derecho",
+    "Complejo Cultural Universitario (CCU)"
    ],
    "horarios": [
     "Lun 13:00",

@@ -23,11 +23,26 @@ object DatosSimulados {
         "Otra carrera"
     )
 
+    /**
+     * Puntos seguros: las facultades de Ciudad Universitaria y el CCU (nombres de buap.mx/content/unidades-académicas).
+     * Deben ser los mismos que en scripts/seed_base.sql.
+     */
     val puntosEntrega = listOf(
-        PuntoEntrega("Biblioteca Central", "Ciudad Universitaria · planta baja"),
-        PuntoEntrega("Cafetería FCC", "Edificio CCO1"),
-        PuntoEntrega("Explanada de Ingeniería", "Ciudad Universitaria · frente a la Facultad"),
-        PuntoEntrega("Comedor universitario", "Ciudad Universitaria · entrada principal")
+        PuntoEntrega("Facultad de Administración", "Ciudad Universitaria · edificio ADM1"),
+        PuntoEntrega("Facultad de Arquitectura", "Ciudad Universitaria · Blvd. Valsequillo"),
+        PuntoEntrega("Facultad de Ciencias Biológicas", "Ciudad Universitaria · edificio 112-A"),
+        PuntoEntrega("Facultad de Ciencias de la Computación", "Ciudad Universitaria · Av. San Claudio y 14 Sur"),
+        PuntoEntrega("Facultad de Ciencias de la Electrónica", "Ciudad Universitaria · edificio FCE1"),
+        PuntoEntrega("Facultad de Ciencias Físico Matemáticas", "Ciudad Universitaria · edificio FM1"),
+        PuntoEntrega("Facultad de Ciencias Políticas y Sociales", "Ciudad Universitaria · Av. San Claudio y 22 Sur"),
+        PuntoEntrega("Facultad de Ciencias Químicas", "Ciudad Universitaria · edificio FCQ1"),
+        PuntoEntrega("Facultad de Contaduría Pública", "Ciudad Universitaria · Blvd. Valsequillo"),
+        PuntoEntrega("Facultad de Cultura Física", "Ciudad Universitaria · edificio 1FCF3"),
+        PuntoEntrega("Facultad de Derecho", "Ciudad Universitaria · edificio DER3"),
+        PuntoEntrega("Facultad de Economía", "Ciudad Universitaria · Calle de la Academia"),
+        PuntoEntrega("Facultad de Ingeniería", "Ciudad Universitaria · edificio ING4"),
+        PuntoEntrega("Facultad de Ingeniería Química", "Ciudad Universitaria · edificio 106H"),
+        PuntoEntrega("Complejo Cultural Universitario (CCU)", "Vía Atlixcáyotl 2299")
     )
 
     /** IMEI y series reportados (tabla `imei_bloqueados`). Los dos IMEI son válidos con Luhn, para probar el rechazo. */

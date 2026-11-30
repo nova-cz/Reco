@@ -7,10 +7,21 @@ insert into puntos_entrega (universidad_id, nombre, descripcion)
 select u.id, p.nombre, p.descripcion
 from universidades u,
   (values
-    ('Biblioteca Central',      'Ciudad Universitaria · planta baja'),
-    ('Cafetería FCC',           'Edificio CCO1'),
-    ('Explanada de Ingeniería', 'Ciudad Universitaria · frente a la Facultad'),
-    ('Comedor universitario',   'Ciudad Universitaria · entrada principal')
+    ('Facultad de Administración', 'Ciudad Universitaria · edificio ADM1'),
+    ('Facultad de Arquitectura', 'Ciudad Universitaria · Blvd. Valsequillo'),
+    ('Facultad de Ciencias Biológicas', 'Ciudad Universitaria · edificio 112-A'),
+    ('Facultad de Ciencias de la Computación', 'Ciudad Universitaria · Av. San Claudio y 14 Sur'),
+    ('Facultad de Ciencias de la Electrónica', 'Ciudad Universitaria · edificio FCE1'),
+    ('Facultad de Ciencias Físico Matemáticas', 'Ciudad Universitaria · edificio FM1'),
+    ('Facultad de Ciencias Políticas y Sociales', 'Ciudad Universitaria · Av. San Claudio y 22 Sur'),
+    ('Facultad de Ciencias Químicas', 'Ciudad Universitaria · edificio FCQ1'),
+    ('Facultad de Contaduría Pública', 'Ciudad Universitaria · Blvd. Valsequillo'),
+    ('Facultad de Cultura Física', 'Ciudad Universitaria · edificio 1FCF3'),
+    ('Facultad de Derecho', 'Ciudad Universitaria · edificio DER3'),
+    ('Facultad de Economía', 'Ciudad Universitaria · Calle de la Academia'),
+    ('Facultad de Ingeniería', 'Ciudad Universitaria · edificio ING4'),
+    ('Facultad de Ingeniería Química', 'Ciudad Universitaria · edificio 106H'),
+    ('Complejo Cultural Universitario (CCU)', 'Vía Atlixcáyotl 2299')
   ) as p(nombre, descripcion)
 where u.dominio = 'alumno.buap.mx'
   and not exists (select 1 from puntos_entrega x where x.universidad_id = u.id and x.nombre = p.nombre);

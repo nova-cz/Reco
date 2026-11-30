@@ -54,7 +54,7 @@ class PerfilPublicoViewModel(aplicacion: Application, handle: SavedStateHandle) 
         val resenas = Repositorios.calificaciones.resenasDe(vendedor)
         val aLaVenta = Repositorios.productos.obtenerPorVendedor(nombre)
         val elegidos = if (esPropio) sesion?.vendedor?.puntosElegidos.orEmpty() else vendedor.puntos
-        val puntos = elegidos.map { "$it · CU" }.ifEmpty { aLaVenta.map { it.puntoEntrega }.distinct() }
+        val puntos = elegidos.ifEmpty { aLaVenta.map { it.puntoEntrega }.distinct() }
         EstadoPerfilPublico(
             vendedor = vendedor,
             miembroDesde = if (esPropio) sesion?.creado ?: 0L else miembroSimulado(nombre),
