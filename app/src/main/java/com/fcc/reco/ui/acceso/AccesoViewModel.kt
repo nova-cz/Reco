@@ -7,11 +7,12 @@ import androidx.lifecycle.viewModelScope
 import com.fcc.reco.R
 import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.model.Sesion
-import com.fcc.reco.data.remote.Nube
 import com.fcc.reco.data.repository.AuthRepository
+import com.fcc.reco.data.repository.Entrada
 import com.fcc.reco.data.repository.PerfilRepository
 import com.fcc.reco.data.repository.VerificacionRepository
-import com.fcc.reco.domain.ValidadorAcceso
+import com.fcc.reco.domain.ErrorCuenta
+import com.fcc.reco.domain.FalloCuenta
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,21 +20,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
-/** Error de un campo del formulario (o general, si [campo] es null). */
-data class ErrorAcceso(val campo: Campo?, val mensaje: Int) {
-    enum class Campo { CORREO, CLAVE }
-}
-
+/** [error] es el aviso general del formulario (lo de cada campo lo pone la propia pantalla). */
 data class EstadoAcceso(
     val cargando: Boolean = false,
-    val error: ErrorAcceso? = null
+    val error: Int? = null
 )
+
+/** Para qué es el código que llegó al correo. */
+enum class Proposito { REGISTRO, RECUPERACION, VERIFICACION }
 
 /** Cosas que el ViewModel le pide hacer a la pantalla (se consumen una sola vez). */
 sealed interface EventoAcceso {
     data object IrAVerificar : EventoAcceso
     data object MostrarCarrera : EventoAcceso
     data object AbrirApp : EventoAcceso
+    data class IrACodigo(val proposito: Proposito, val correo: String) : EventoAcceso
+    data object IrANuevaClave : EventoAcceso
     data class Mensaje(val texto: Int) : EventoAcceso
 }
 
@@ -51,54 +53,153 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     private val _eventos = Channel<EventoAcceso>(Channel.BUFFERED)
     val eventos = _eventos.receiveAsFlow()
 
+    /**
+     * La contraseña escrita al registrarse, solo en memoria. Al confirmar el código se vuelve a guardar: si otra persona
+     * registró antes ese correo, su contraseña deja de servir.
+     */
+    private var clavePendiente: String? = null
+
     fun sesion(): Sesion? = auth.sesionActual()
 
     fun limpiarError() {
         _estado.value = _estado.value.copy(error = null)
     }
 
-    fun recuperarClave(correo: String) {
-        if (!ValidadorAcceso.correoValido(correo)) {
-            _estado.value = EstadoAcceso(error = ErrorAcceso(ErrorAcceso.Campo.CORREO, R.string.error_correo))
-            return
-        }
-        viewModelScope.launch {
-            val mensaje = if (auth.recuperarClave(correo).isSuccess) R.string.clave_correo_enviado else R.string.error_red
-            _eventos.send(EventoAcceso.Mensaje(mensaje))
-        }
-    }
-
-    fun iniciar(correo: String, clave: String, esRegistro: Boolean) {
-        if (!ValidadorAcceso.correoValido(correo)) {
-            _estado.value = EstadoAcceso(error = ErrorAcceso(ErrorAcceso.Campo.CORREO, R.string.error_correo))
-            return
-        }
-        if (!ValidadorAcceso.claveValida(clave)) {
-            _estado.value = EstadoAcceso(error = ErrorAcceso(ErrorAcceso.Campo.CLAVE, R.string.error_contrasena))
-            return
-        }
-        entrar { if (esRegistro) auth.registrarConCorreo(correo, clave) else auth.iniciarConCorreo(correo, clave) }
-    }
-
-    private fun entrar(accion: suspend () -> Result<Sesion>) {
-        if (_estado.value.cargando) return
-        viewModelScope.launch {
-            _estado.value = EstadoAcceso(cargando = true)
-            val resultado = accion()
-            _estado.value = EstadoAcceso()
-            resultado.onSuccess { sesion ->
-                when {
-                    sesion.completa -> abrirApp()
-                    sesion.verificado -> _eventos.send(EventoAcceso.MostrarCarrera)
-                    else -> _eventos.send(EventoAcceso.IrAVerificar)
+    fun iniciar(correo: String, clave: String, esRegistro: Boolean) = ocupado {
+        val resultado = if (esRegistro) auth.registrarConCorreo(correo, clave) else auth.iniciarConCorreo(correo, clave)
+        resultado.fold(
+            onSuccess = { entrada ->
+                when (entrada) {
+                    is Entrada.Dentro -> continuar(entrada.sesion)
+                    is Entrada.FaltaCodigo -> {
+                        clavePendiente = clave
+                        _eventos.send(EventoAcceso.IrACodigo(Proposito.REGISTRO, entrada.correo))
+                        if (!entrada.enviado) _eventos.send(EventoAcceso.Mensaje(R.string.codigo_no_reenviado))
+                    }
                 }
-            }.onFailure {
-                _estado.value = EstadoAcceso(error = ErrorAcceso(null, R.string.error_sesion))
+            },
+            onFailure = { error ->
+                val mensaje = when (falloDe(error)) {
+                    FalloCuenta.YA_EXISTE -> R.string.error_cuenta_existe
+                    FalloCuenta.CLAVE_DEBIL -> R.string.error_clave_debil
+                    FalloCuenta.ESPERA -> R.string.error_espera
+                    else -> R.string.error_sesion
+                }
+                _estado.value = EstadoAcceso(error = mensaje)
             }
+        )
+    }
+
+    /** "¿Olvidaste tu contraseña?": manda el código y abre la pantalla para escribirlo. */
+    fun recuperarClave(correo: String) = ocupado {
+        val resultado = auth.recuperarClave(correo)
+        val reciente = resultado.exceptionOrNull()?.let { falloDe(it) } == FalloCuenta.ESPERA
+        if (resultado.isSuccess || reciente) {
+            _eventos.send(EventoAcceso.IrACodigo(Proposito.RECUPERACION, correo.trim().lowercase()))
+            if (reciente) _eventos.send(EventoAcceso.Mensaje(R.string.codigo_no_reenviado))
+        } else _eventos.send(EventoAcceso.Mensaje(R.string.error_codigo_envio))
+    }
+
+    /** Verificar estudiante: el código va al correo institucional de la cuenta abierta. */
+    fun pedirCodigoVerificacion() = ocupado {
+        val correo = sesion()?.correo ?: return@ocupado
+        verificacion.enviarCodigo(correo).fold(
+            onSuccess = { enviado ->
+                _eventos.send(EventoAcceso.IrACodigo(Proposito.VERIFICACION, correo))
+                if (!enviado) _eventos.send(EventoAcceso.Mensaje(R.string.codigo_no_reenviado))
+            },
+            onFailure = { _eventos.send(EventoAcceso.Mensaje(R.string.error_codigo_envio)) }
+        )
+    }
+
+    fun confirmarCodigo(proposito: Proposito, correo: String, codigo: String) = ocupado {
+        when (proposito) {
+            Proposito.REGISTRO -> auth.confirmarRegistro(correo, codigo)
+                .onSuccess { sesion -> guardarClaveDeRegistro(sesion) }
+                .onFailure { mostrarFalloDeCodigo(it) }
+
+            Proposito.RECUPERACION -> auth.confirmarRecuperacion(correo, codigo)
+                .onSuccess { _eventos.send(EventoAcceso.IrANuevaClave) }
+                .onFailure { mostrarFalloDeCodigo(it) }
+
+            Proposito.VERIFICACION -> verificacion.confirmarCodigo(correo, codigo)
+                .onSuccess { continuar(it) }
+                .onFailure { mostrarFalloDeCodigo(it) }
         }
     }
 
-    /** Regreso del login institucional por `reco://verificado`. */
+    private suspend fun guardarClaveDeRegistro(sesion: Sesion) {
+        val clave = clavePendiente
+        // Sin la contraseña en memoria (la app se cerró mientras se buscaba el código) se vuelve a pedir.
+        val guardada = clave?.let { auth.cambiarClave(it).getOrNull() }
+        if (guardada == null) _eventos.send(EventoAcceso.IrANuevaClave)
+        else {
+            clavePendiente = null
+            continuar(guardada.takeIf { it.verificado } ?: sesion)
+        }
+    }
+
+    private fun mostrarFalloDeCodigo(error: Throwable) {
+        val mensaje = when (falloDe(error)) {
+            FalloCuenta.CODIGO -> R.string.error_codigo
+            FalloCuenta.ESPERA -> R.string.error_espera
+            else -> R.string.error_red
+        }
+        _estado.value = EstadoAcceso(error = mensaje)
+    }
+
+    fun reenviarCodigo(proposito: Proposito, correo: String) = ocupado {
+        val resultado = when (proposito) {
+            Proposito.REGISTRO -> auth.reenviarRegistro(correo)
+            Proposito.RECUPERACION -> auth.recuperarClave(correo)
+            Proposito.VERIFICACION -> verificacion.enviarCodigo(correo).mapCatching { if (!it) throw ErrorCuenta(FalloCuenta.ESPERA) }
+        }
+        val mensaje = when {
+            resultado.isSuccess -> R.string.codigo_reenviado
+            falloDe(resultado.exceptionOrNull()) == FalloCuenta.ESPERA -> R.string.error_espera
+            else -> R.string.error_codigo_envio
+        }
+        _eventos.send(EventoAcceso.Mensaje(mensaje))
+    }
+
+    fun guardarClaveNueva(clave: String) = ocupado {
+        auth.cambiarClave(clave).fold(
+            onSuccess = { sesion ->
+                clavePendiente = null
+                _eventos.send(EventoAcceso.Mensaje(R.string.clave_guardada))
+                continuar(sesion)
+            },
+            onFailure = {
+                val mensaje = if (falloDe(it) == FalloCuenta.CLAVE_DEBIL) R.string.error_clave_debil else R.string.error_red
+                _estado.value = EstadoAcceso(error = mensaje)
+            }
+        )
+    }
+
+    /** Salir sin escribir la contraseña nueva: no se queda una sesión a medias. */
+    fun cancelarClaveNueva() {
+        clavePendiente = null
+        Repositorios.cerrarSesion()
+    }
+
+    private suspend fun continuar(sesion: Sesion) {
+        // Con la carrera pendiente, Verificar estudiante la pide al abrirse.
+        if (sesion.completa) abrirApp() else _eventos.send(EventoAcceso.IrAVerificar)
+    }
+
+    private fun falloDe(error: Throwable?): FalloCuenta = (error as? ErrorCuenta)?.fallo ?: FalloCuenta.RED
+
+    /** Una sola operación a la vez; el botón queda deshabilitado mientras tanto. */
+    private fun ocupado(accion: suspend () -> Unit) {
+        if (_estado.value.cargando) return
+        _estado.value = EstadoAcceso(cargando = true)
+        viewModelScope.launch {
+            accion()
+            _estado.value = _estado.value.copy(cargando = false)
+        }
+    }
+
+    /** Regreso del login institucional por `reco://verificado` (datos simulados). */
     fun procesarDeepLink(uri: Uri) {
         viewModelScope.launch {
             verificacion.procesarDeepLink(uri).fold(
@@ -112,26 +213,16 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     }
 
     fun continuarConGoogle() {
-        Nube.esperarGoogle(getApplication(), true)
         viewModelScope.launch {
-            auth.iniciarGoogle().onFailure {
-                Nube.esperarGoogle(getApplication(), false)
-                _eventos.send(EventoAcceso.Mensaje(R.string.error_google))
-            }
+            auth.iniciarGoogle().onFailure { _eventos.send(EventoAcceso.Mensaje(R.string.error_google)) }
         }
     }
 
-    /** Volvió de Google con sesión: a la app, a elegir carrera o a verificarse. */
+    /** Volvió de Google con sesión: a la app o a verificarse. */
     fun googleDeVuelta() {
         viewModelScope.launch {
             auth.completarGoogle().fold(
-                onSuccess = { sesion ->
-                    when {
-                        sesion.completa -> abrirApp()
-                        sesion.verificado -> _eventos.send(EventoAcceso.MostrarCarrera)
-                        else -> _eventos.send(EventoAcceso.IrAVerificar)
-                    }
-                },
+                onSuccess = { continuar(it) },
                 onFailure = { _eventos.send(EventoAcceso.Mensaje(R.string.error_google)) }
             )
         }
@@ -139,44 +230,6 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
 
     fun errorDeGoogle() {
         viewModelScope.launch { _eventos.send(EventoAcceso.Mensaje(R.string.error_google)) }
-    }
-
-    /** Plan A: login de Microsoft en el navegador; regresa por `reco://auth` y sigue en [microsoftDeVuelta]. */
-    fun verificarConMicrosoft() {
-        Nube.esperarGoogle(getApplication(), false)
-        viewModelScope.launch {
-            verificacion.iniciarMicrosoft().onFailure { _eventos.send(EventoAcceso.Mensaje(R.string.error_microsoft)) }
-        }
-    }
-
-    /** Volvió del login de Microsoft: el servidor comprueba la identidad y el dominio. */
-    fun microsoftDeVuelta() {
-        viewModelScope.launch { terminarVerificacion(verificacion.completarVerificacion()) }
-    }
-
-    /** El enlace de regreso trajo un error (por ejemplo, la cuenta de Microsoft ya está ligada a otra cuenta de Reco). */
-    fun errorDeRegreso() {
-        viewModelScope.launch { _eventos.send(EventoAcceso.Mensaje(R.string.error_microsoft)) }
-    }
-
-    /** Plan B, paso 1: manda el código al correo institucional. */
-    suspend fun enviarCodigo(correo: String): Result<Unit> {
-        if (!verificacion.dominioValido(correo)) return Result.failure(IllegalArgumentException("dominio"))
-        return verificacion.enviarCodigo(correo)
-    }
-
-    /** Plan B, paso 2: confirma el código y verifica en el servidor. */
-    suspend fun confirmarCodigo(correo: String, codigo: String): Result<Unit> {
-        val resultado = verificacion.confirmarCodigo(correo, codigo)
-        if (resultado.isSuccess) terminarVerificacion(resultado)
-        return resultado.map { }
-    }
-
-    private suspend fun terminarVerificacion(resultado: Result<Sesion>) {
-        resultado.fold(
-            onSuccess = { sesion -> if (sesion.completa) abrirApp() else _eventos.send(EventoAcceso.MostrarCarrera) },
-            onFailure = { _eventos.send(EventoAcceso.Mensaje(R.string.error_no_institucional)) }
-        )
     }
 
     fun elegirCarrera(carrera: String) {

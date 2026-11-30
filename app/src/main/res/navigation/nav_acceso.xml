@@ -24,4 +24,14 @@
         android:id="@+id/verificarEstudiante"
         android:name="com.fcc.reco.ui.acceso.VerificarEstudianteFragment"
         tools:layout="@layout/fragment_verificar_estudiante" />
+
+    <fragment
+        android:id="@+id/codigo"
+        android:name="com.fcc.reco.ui.acceso.CodigoFragment"
+        tools:layout="@layout/fragment_codigo" />
+
+    <fragment
+        android:id="@+id/nuevaClave"
+        android:name="com.fcc.reco.ui.acceso.NuevaClaveFragment"
+        tools:layout="@layout/fragment_nueva_clave" />
 </navigation>

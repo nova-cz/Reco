@@ -2,6 +2,7 @@ package com.fcc.reco.ui.acceso
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -12,8 +13,11 @@ import androidx.navigation.fragment.findNavController
 import com.fcc.reco.R
 import com.fcc.reco.data.Repositorios
 import com.fcc.reco.data.remote.Nube
+import com.fcc.reco.domain.Campos
 import com.fcc.reco.domain.ValidadorAcceso
 import com.fcc.reco.databinding.FragmentIniciarSesionBinding
+import com.fcc.reco.ui.comun.Dato
+import com.fcc.reco.ui.comun.Formulario
 import com.fcc.reco.ui.comun.ajustarPorBarrasDelSistema
 import kotlinx.coroutines.launch
 
@@ -29,12 +33,36 @@ class IniciarSesionFragment : Fragment(R.layout.fragment_iniciar_sesion) {
         esRegistro = arguments?.getBoolean("modoRegistro") ?: false
         aplicarModo(b)
 
+        viewModel.limpiarError()
         b.botonAtras.setOnClickListener { findNavController().popBackStack() }
+
+        val formulario = Formulario {}
+        formulario.campo(b.campoCorreo, Dato.CORREO, Campos::correo)
+        formulario.campo(b.campoContrasena, Dato.CLAVE, Campos::clave)
+        fun pintarBotones(cargando: Boolean) {
+            b.botonPrincipal.isEnabled = formulario.valido && !cargando
+            b.botonGoogle.isEnabled = !cargando
+            // Para recuperar la contraseña basta con un correo bien escrito.
+            b.olvidaste.isEnabled = !cargando && Campos.correo(b.campoCorreo.texto) == null
+            b.olvidaste.alpha = if (b.olvidaste.isEnabled) 1f else 0.5f
+            b.botonPrincipal.text = when {
+                cargando -> getString(R.string.entrando)
+                esRegistro -> getString(R.string.crear_cuenta)
+                else -> getString(R.string.iniciar_sesion)
+            }
+        }
+        listOf(b.campoCorreo, b.campoContrasena).forEach { campo ->
+            campo.editText.doAfterTextChanged {
+                viewModel.limpiarError()
+                pintarBotones(viewModel.estado.value.cargando)
+            }
+        }
         b.olvidaste.setOnClickListener { viewModel.recuperarClave(b.campoCorreo.texto) }
         b.enlaceCambio.setOnClickListener {
             esRegistro = !esRegistro
             viewModel.limpiarError()
             aplicarModo(b)
+            pintarBotones(viewModel.estado.value.cargando)
         }
         b.botonPrincipal.setOnClickListener {
             viewModel.iniciar(b.campoCorreo.texto, b.campoContrasena.texto, esRegistro)
@@ -42,26 +70,13 @@ class IniciarSesionFragment : Fragment(R.layout.fragment_iniciar_sesion) {
         b.bloqueGoogle.visibility =
             if (ValidadorAcceso.ofreceGoogle(Nube.googleActivo, Repositorios.usaNube)) View.VISIBLE else View.GONE
         b.botonGoogle.setOnClickListener { viewModel.continuarConGoogle() }
-        b.campoCorreo.editText.doAfterTextChanged { viewModel.limpiarError() }
-        b.campoContrasena.editText.doAfterTextChanged { viewModel.limpiarError() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.estado.collect { estado ->
-                    val error = estado.error
-                    b.campoCorreo.ponerError(
-                        error?.takeIf { it.campo == ErrorAcceso.Campo.CORREO }?.let { getString(it.mensaje) }
-                    )
-                    b.campoContrasena.ponerError(
-                        error?.takeIf { it.campo == ErrorAcceso.Campo.CLAVE }?.let { getString(it.mensaje) }
-                    )
-                    b.botonPrincipal.isEnabled = !estado.cargando
-                    b.botonGoogle.isEnabled = !estado.cargando
-                    b.botonPrincipal.text = when {
-                        estado.cargando -> getString(R.string.entrando)
-                        esRegistro -> getString(R.string.crear_cuenta)
-                        else -> getString(R.string.iniciar_sesion)
-                    }
+                    pintarBotones(estado.cargando)
+                    b.error.isVisible = estado.error != null
+                    estado.error?.let { b.error.setText(it) }
                 }
             }
         }

@@ -39,7 +39,6 @@
     <string name="campo_correo_hint">tucorreo@ejemplo.com</string>
     <string name="campo_contrasena">Contraseña</string>
     <string name="campo_contrasena_hint">Mínimo 6 caracteres</string>
-    <string name="clave_correo_enviado">Si la cuenta existe, te llegó un correo para cambiar tu contraseña.</string>
     <string name="separador_o">o</string>
     <string name="continuar_google">Continuar con Google</string>
     <string name="error_google">No se pudo entrar con Google. Inténtalo de nuevo o usa tu correo.</string>
@@ -49,7 +48,6 @@
     <string name="sin_cuenta">¿No tienes cuenta? Crear cuenta</string>
     <string name="con_cuenta">¿Ya tienes cuenta? Iniciar sesión</string>
     <string name="error_correo">Escribe un correo válido</string>
-    <string name="error_contrasena">La contraseña debe tener al menos 6 caracteres</string>
 
     <!-- Verificación -->
     <string name="verificacion">Verificación</string>
@@ -68,21 +66,50 @@
     <string name="error_sesion">No se pudo entrar. Revisa tu correo y contraseña, o tu conexión.</string>
     <string name="error_red">No se pudo conectar. Revisa tu internet e intenta de nuevo.</string>
     <string name="error_pedido">No se pudo completar la compra. Puede que el equipo ya se haya vendido.</string>
-    <string name="verificar_con_buap">Verificar con mi correo BUAP</string>
     <string name="recibir_codigo">Recibir un código en mi correo</string>
-    <string name="codigo_titulo">Código por correo</string>
-    <string name="codigo_pide_correo">Escribe tu correo institucional (@alumno.buap.mx) y te enviamos un código.</string>
-    <string name="codigo_pide_codigo">Escribe el código que enviamos a %1$s.</string>
-    <string name="codigo_enviar">Enviar código</string>
-    <string name="codigo_verificar">Verificar</string>
-    <string name="error_microsoft">No se pudo verificar con Microsoft. Intenta de nuevo o pide un código por correo.</string>
-    <string name="error_no_institucional">No pudimos comprobar que tu cuenta sea de la BUAP. Usa tu correo @alumno.buap.mx.</string>
+    <string name="codigo_titulo">Escribe tu código</string>
     <string name="error_codigo">El código no es válido o ya venció.</string>
     <string name="error_codigo_envio">No se pudo enviar el código. Revisa el correo e intenta en unos minutos.</string>
     <string name="error_dominio">Usa tu correo institucional, ej. nombre.apellido@alumno.buap.mx</string>
-    <string name="verificacion_pronto">La verificación con tu correo de Microsoft estará disponible pronto.</string>
+    <string name="verificacion_pronto">La verificación con tu correo institucional estará disponible pronto.</string>
     <string name="error_enlace">El enlace de verificación no es válido</string>
 
+    <string name="codigo_enviado_a">Te enviamos un código de 6 dígitos a %1$s. Revisa también el correo no deseado.</string>
+    <string name="codigo_campo">Código</string>
+    <string name="codigo_hint">6 dígitos</string>
+    <string name="codigo_confirmar">Confirmar código</string>
+    <string name="codigo_reenviar">Reenviar código</string>
+    <string name="codigo_reenviado">Te enviamos otro código.</string>
+    <string name="codigo_no_reenviado">No pudimos mandar uno nuevo. Si ya te llegó un código, escríbelo.</string>
+    <string name="error_espera">Espera un minuto antes de pedir otro código.</string>
+    <string name="error_cuenta_existe">Ya hay una cuenta con ese correo. Inicia sesión o recupera tu contraseña.</string>
+    <string name="error_clave_debil">Esa contraseña es muy fácil de adivinar. Usa una distinta.</string>
+    <string name="clave_nueva_titulo">Nueva contraseña</string>
+    <string name="clave_nueva_subtitulo">Escríbela dos veces. Se cerrarán las demás sesiones de tu cuenta.</string>
+    <string name="clave_nueva">Contraseña nueva</string>
+    <string name="clave_repetir">Repite la contraseña</string>
+    <string name="clave_repetir_hint">Igual que arriba</string>
+    <string name="clave_guardar">Guardar contraseña</string>
+    <string name="clave_guardada">Tu contraseña quedó guardada.</string>
+    <string name="verifica_codigo_desc">Te enviaremos un código de 6 dígitos a %1$s.</string>
+    <string name="verifica_codigo_paso_1">Te llega un código a tu correo institucional</string>
+    <string name="verifica_codigo_paso_2">Lo escribes en Reco</string>
+    <string name="verifica_otro_correo">Tu cuenta usa %1$s. Para comprar y vender, crea tu cuenta con tu correo @alumno.buap.mx.</string>
+    <string name="verifica_crear_institucional">Salir y crear cuenta con mi correo BUAP</string>
+    <string name="campo_obligatorio">Este dato es obligatorio</string>
+    <string name="campo_espacios">Quita los espacios del inicio, del final o repetidos</string>
+    <string name="campo_corto">Mínimo %1$d caracteres</string>
+    <string name="campo_largo">Máximo %1$d caracteres</string>
+    <string name="campo_solo_letras">Solo letras y espacios</string>
+    <string name="campo_apodo_caracteres">Solo letras, números, espacios, punto y guiones</string>
+    <string name="campo_sin_signos">Sin comillas, emojis ni signos raros</string>
+    <string name="campo_caracteres">Tiene caracteres que no se aceptan</string>
+    <string name="campo_dos_palabras">Escribe nombre y apellido</string>
+    <string name="campo_codigo_digitos">El código tiene 6 dígitos</string>
+    <string name="campo_bateria_rango">Escribe un número de 1 a 100</string>
+    <string name="campo_solo_numeros">Solo números, sin puntos ni comas</string>
+    <string name="campo_fuera_de_rango">Está fuera del rango permitido</string>
+    <string name="campo_no_coincide">Las contraseñas no coinciden</string>
     <!-- Portal simulado -->
     <string name="portal_titulo">Portal institucional</string>
     <string name="portal_universidad">Benemérita Universidad Autónoma de Puebla</string>

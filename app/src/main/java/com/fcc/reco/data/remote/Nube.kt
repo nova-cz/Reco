@@ -21,19 +21,19 @@ import kotlinx.coroutines.SupervisorJob
 object Nube {
     val configurada: Boolean get() = BuildConfig.SUPABASE_URL.isNotBlank() && BuildConfig.SUPABASE_ANON_KEY.isNotBlank()
 
-    /** Verdadero cuando Azure está activo en Supabase (VERIFICACION_REAL=true en local.properties). */
-    val verificacionRealActiva: Boolean get() = BuildConfig.VERIFICACION_REAL
-
     /** Verdadero cuando Google está activo en Supabase (GOOGLE_ACTIVO=true en local.properties). */
     val googleActivo: Boolean get() = BuildConfig.GOOGLE_ACTIVO
 
-    /** Verdadero cuando Supabase manda correos con SMTP propio (SMTP_ACTIVO=true en local.properties). */
+    /**
+     * Verdadero cuando Supabase manda correos con SMTP propio (SMTP_ACTIVO=true en local.properties): activa la
+     * verificación con código y "¿Olvidaste tu contraseña?".
+     */
     val smtpActivo: Boolean get() = BuildConfig.SMTP_ACTIVO
 
     val cliente: SupabaseClient by lazy {
         createSupabaseClient(BuildConfig.SUPABASE_URL, BuildConfig.SUPABASE_ANON_KEY) {
             install(Auth) {
-                // Regreso del login con Microsoft: reco://auth (también está en el manifiesto y en Supabase).
+                // Regreso del login en el navegador (Google): reco://auth (también está en el manifiesto y en Supabase).
                 scheme = "reco"
                 host = "auth"
                 // PKCE: el enlace de regreso solo trae un código que no sirve sin el verificador guardado en el teléfono
@@ -49,18 +49,6 @@ object Nube {
     /** Para escrituras "en segundo plano" (favoritos, confirmaciones) que no bloquean la pantalla. */
     val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val escrituras = Escrituras(alcance)
-
-    // ---- Qué login está en el navegador (los dos regresan por reco://auth) ----
-    private const val ESPERA_GOOGLE = "esperando_google"
-
-    fun esperarGoogle(contexto: Context, esperando: Boolean) =
-        contexto.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(ESPERA_GOOGLE, esperando) }
-
-    /** Verdadero (una sola vez) si el regreso del navegador es de "Continuar con Google". */
-    fun consumirEsperaGoogle(contexto: Context): Boolean {
-        val prefs = contexto.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return prefs.getBoolean(ESPERA_GOOGLE, false).also { prefs.edit { remove(ESPERA_GOOGLE) } }
-    }
 
     // ---- Switch de datos (solo se cambia desde el botón de debug de la Bienvenida) ----
     private const val PREFS = "reco_config"

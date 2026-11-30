@@ -9,11 +9,14 @@ import com.fcc.reco.data.remote.Nube
 import com.fcc.reco.data.remote.NubeDatos
 import com.fcc.reco.data.remote.PerfilDto
 import com.fcc.reco.data.remote.epochDe
+import com.fcc.reco.domain.ErrorCuenta
+import com.fcc.reco.domain.FalloCuenta
 import com.fcc.reco.domain.HorariosEntrega
 import com.fcc.reco.domain.ValidadorAcceso
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.OtpType
-import io.github.jan.supabase.auth.providers.Azure
+import io.github.jan.supabase.auth.SignOutScope
+import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.providers.builtin.OTP
@@ -24,6 +27,7 @@ import io.github.jan.supabase.storage.storage
 import io.ktor.http.ContentType
 import java.io.File
 import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -89,20 +93,73 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
 
     override fun sesionActual(): Sesion? = local.leer()
 
-    override suspend fun registrarConCorreo(correo: String, clave: String): Result<Sesion> = runCatching {
+    override suspend fun registrarConCorreo(correo: String, clave: String): Result<Entrada> = intentar {
         val limpio = correo.trim().lowercase()
-        Nube.cliente.auth.signUpWith(Email) { email = limpio; password = clave }
-        // Con la confirmación de correo desactivada el registro ya inicia sesión; si no, se intenta entrar.
-        if (Nube.cliente.auth.currentSessionOrNull() == null) {
-            Nube.cliente.auth.signInWith(Email) { email = limpio; password = clave }
+        val pendiente = try {
+            Nube.cliente.auth.signUpWith(Email) { email = limpio; password = clave }
+        } catch (e: AuthRestException) {
+            // Se registró hace un momento: el código que ya llegó sigue sirviendo.
+            if (fallo(e) == FalloCuenta.ESPERA) return@intentar Entrada.FaltaCodigo(limpio, enviado = false)
+            throw e
         }
+        when {
+            // Sin confirmación de correo activada, el registro ya deja la sesión abierta.
+            Nube.cliente.auth.currentSessionOrNull() != null -> dentro()
+            // Supabase no dice que el correo ya existe: responde un usuario sin identidades y no manda nada.
+            pendiente?.identities?.isEmpty() == true -> throw ErrorCuenta(FalloCuenta.YA_EXISTE)
+            else -> Entrada.FaltaCodigo(limpio, enviado = true)
+        }
+    }
+
+    override suspend fun iniciarConCorreo(correo: String, clave: String): Result<Entrada> = intentar {
+        val limpio = correo.trim().lowercase()
+        try {
+            Nube.cliente.auth.signInWith(Email) { email = limpio; password = clave }
+            dentro()
+        } catch (e: AuthRestException) {
+            if (fallo(e) != FalloCuenta.SIN_CONFIRMAR) throw e
+            Entrada.FaltaCodigo(limpio, enviado = reenviarRegistro(limpio).isSuccess)
+        }
+    }
+
+    override suspend fun confirmarRegistro(correo: String, codigo: String): Result<Sesion> = intentar {
+        Nube.cliente.auth.verifyEmailOtp(type = OtpType.Email.EMAIL, email = correo, token = codigo)
+        val sesion = sesionNube.refrescar() ?: error("Sin perfil")
+        // El mismo código prueba que el correo es suyo: si es institucional, queda verificada sin pedir otro.
+        if (ValidadorAcceso.correoInstitucionalValido(correo)) {
+            runCatching { Nube.cliente.postgrest.rpc("verificar_estudiante") }
+            sesionNube.refrescar() ?: sesion
+        } else sesion
+    }
+
+    override suspend fun reenviarRegistro(correo: String): Result<Unit> = intentar {
+        Nube.cliente.auth.resendEmail(OtpType.Email.SIGNUP, correo)
+    }
+
+    override suspend fun recuperarClave(correo: String): Result<Unit> = intentar {
+        Nube.cliente.auth.resetPasswordForEmail(correo.trim().lowercase())
+    }
+
+    override suspend fun confirmarRecuperacion(correo: String, codigo: String): Result<Unit> = intentar {
+        Nube.cliente.auth.verifyEmailOtp(type = OtpType.Email.RECOVERY, email = correo.trim().lowercase(), token = codigo)
+        Unit
+    }
+
+    override suspend fun cambiarClave(clave: String): Result<Sesion> = intentar {
+        try {
+            Nube.cliente.auth.updateUser { password = clave }
+        } catch (e: AuthRestException) {
+            // Ya era su contraseña: no hay nada que cambiar.
+            if (fallo(e) != FalloCuenta.MISMA_CLAVE) throw e
+        }
+        // Quien la tuviera abierta en otro lado (o la hubiera registrado antes que su dueño) queda fuera.
+        runCatching { Nube.cliente.auth.signOut(SignOutScope.OTHERS) }
         sesionNube.refrescar() ?: error("Sin perfil")
     }
 
-    override suspend fun iniciarConCorreo(correo: String, clave: String): Result<Sesion> = runCatching {
-        Nube.cliente.auth.signInWith(Email) { email = correo.trim().lowercase(); password = clave }
-        sesionNube.refrescar() ?: error("Sin perfil")
-    }
+    private suspend fun dentro() = Entrada.Dentro(sesionNube.refrescar() ?: error("Sin perfil"))
+
+    private fun fallo(e: AuthRestException) = FalloCuenta.de(e.errorCode?.value ?: e.error)
 
     override suspend fun iniciarGoogle(): Result<Unit> = runCatching {
         // Que Google pregunte con qué cuenta entrar, para no usar la equivocada sin darse cuenta.
@@ -111,10 +168,6 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
 
     override suspend fun completarGoogle(): Result<Sesion> = runCatching { sesionNube.refrescar() ?: error("Sin perfil") }
 
-    override suspend fun recuperarClave(correo: String): Result<Unit> = runCatching {
-        Nube.cliente.auth.resetPasswordForEmail(correo.trim().lowercase())
-    }
-
     override fun cerrarSesion() {
         local.borrar()
         Nube.alcance.launch { runCatching { Nube.cliente.auth.signOut() } }
@@ -122,8 +175,8 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
 }
 
 /**
- * Verificación real: identidad Microsoft (Entra ID) o código OTP al correo institucional.
- * Quien decide es el servidor (`verificar_estudiante()`); la app ya no manda ningún correo para verificar.
+ * Verificación real: un código de 6 dígitos al correo institucional de la cuenta.
+ * Quien decide es el servidor (`verificar_estudiante()` exige una sesión abierta con código y un correo permitido).
  * El portal simulado no existe con Supabase (solo con datos simulados).
  */
 class VerificacionRepositorySupabase(private val sesionNube: SesionNube) : VerificacionRepository {
@@ -133,26 +186,36 @@ class VerificacionRepositorySupabase(private val sesionNube: SesionNube) : Verif
 
     override suspend fun procesarDeepLink(uri: Uri): Result<Sesion> = Result.failure(IllegalArgumentException("enlace"))
 
-    override suspend fun iniciarMicrosoft(): Result<Unit> = runCatching {
-        val auth = Nube.cliente.auth
-        if (auth.currentSessionOrNull() != null) auth.linkIdentity(Azure) { scopes.add("email") }
-        else auth.signInWith(Azure) { scopes.add("email") }
+    override suspend fun enviarCodigo(correo: String): Result<Boolean> = intentar {
+        try {
+            // createUser = false: solo para la cuenta que ya está abierta, nunca crea ni cambia de cuenta.
+            Nube.cliente.auth.signInWith(OTP) { email = correo.trim().lowercase(); createUser = false }
+            true
+        } catch (e: AuthRestException) {
+            if (FalloCuenta.de(e.errorCode?.value ?: e.error) != FalloCuenta.ESPERA) throw e
+            false
+        }
     }
 
-    override suspend fun completarVerificacion(): Result<Sesion> = runCatching {
+    override suspend fun confirmarCodigo(correo: String, codigo: String): Result<Sesion> = intentar {
+        Nube.cliente.auth.verifyEmailOtp(type = OtpType.Email.EMAIL, email = correo.trim().lowercase(), token = codigo)
+        sesionNube.refrescar() ?: error("Sin perfil")
         Nube.cliente.postgrest.rpc("verificar_estudiante")
         sesionNube.refrescar() ?: error("Sin perfil")
     }
+}
 
-    override suspend fun enviarCodigo(correo: String): Result<Unit> = runCatching {
-        Nube.cliente.auth.signInWith(OTP) { email = correo.trim().lowercase(); createUser = true }
-    }
-
-    override suspend fun confirmarCodigo(correo: String, codigo: String): Result<Sesion> = runCatching {
-        Nube.cliente.auth.verifyEmailOtp(type = OtpType.Email.EMAIL, email = correo.trim().lowercase(), token = codigo.trim())
-        sesionNube.refrescar() ?: error("Sin perfil")
-        completarVerificacion().getOrThrow()
-    }
+/** Corre [accion] y traduce cualquier fallo a [ErrorCuenta]. */
+private suspend fun <T> intentar(accion: suspend () -> T): Result<T> = try {
+    Result.success(accion())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: ErrorCuenta) {
+    Result.failure(e)
+} catch (e: AuthRestException) {
+    Result.failure(ErrorCuenta(FalloCuenta.de(e.errorCode?.value ?: e.error)))
+} catch (e: Exception) {
+    Result.failure(ErrorCuenta(FalloCuenta.RED))
 }
 
 class PerfilRepositorySupabase(

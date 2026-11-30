@@ -31,7 +31,10 @@ fun Fragment.recolectarEventosAcceso(viewModel: AccesoViewModel) {
             viewModel.eventos.collect { evento ->
                 when (evento) {
                     EventoAcceso.IrAVerificar ->
-                        if (findNavController().currentDestination?.id != R.id.verificarEstudiante) {
+                        // Si ya está debajo (se vino de ahí a escribir el código) se regresa; si no, se abre.
+                        if (findNavController().currentDestination?.id != R.id.verificarEstudiante &&
+                            !findNavController().popBackStack(R.id.verificarEstudiante, false)
+                        ) {
                             findNavController().irA(R.id.verificarEstudiante, popHasta = R.id.bienvenida)
                         }
                     EventoAcceso.MostrarCarrera ->
@@ -39,6 +42,9 @@ fun Fragment.recolectarEventosAcceso(viewModel: AccesoViewModel) {
                             CarreraBottomSheet().show(parentFragmentManager, CarreraBottomSheet.TAG)
                         }
                     EventoAcceso.AbrirApp -> requireActivity().abrirAppYTerminar()
+                    is EventoAcceso.IrACodigo ->
+                        findNavController().irA(R.id.codigo, CodigoFragment.argumentos(evento.proposito, evento.correo))
+                    EventoAcceso.IrANuevaClave -> findNavController().irA(R.id.nuevaClave, popHasta = R.id.bienvenida)
                     is EventoAcceso.Mensaje ->
                         Toast.makeText(requireContext(), evento.texto, Toast.LENGTH_LONG).show()
                 }

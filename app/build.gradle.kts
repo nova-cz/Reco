@@ -24,10 +24,8 @@ android {
         versionName = "1.0"
 
         buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("SUPABASE_URL", "")}\"")
-        // Pon VERIFICACION_REAL=true en local.properties cuando Azure (Microsoft) esté activo en Supabase: hasta entonces
-        // la pantalla Verificar estudiante no muestra los botones de Microsoft ni de código por correo.
-        buildConfigField("boolean", "VERIFICACION_REAL", localProps.getProperty("VERIFICACION_REAL", "false").trim())
-        // Pon SMTP_ACTIVO=true en local.properties cuando Supabase tenga SMTP propio: muestra "¿Olvidaste tu contraseña?".
+        // Pon SMTP_ACTIVO=true en local.properties cuando Supabase tenga SMTP propio: activa la verificación con código
+        // al correo y "¿Olvidaste tu contraseña?".
         buildConfigField("boolean", "SMTP_ACTIVO", localProps.getProperty("SMTP_ACTIVO", "false").trim())
         // Pon GOOGLE_ACTIVO=true en local.properties cuando el proveedor Google esté activo en Supabase.
         buildConfigField("boolean", "GOOGLE_ACTIVO", localProps.getProperty("GOOGLE_ACTIVO", "false").trim())

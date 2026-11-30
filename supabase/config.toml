@@ -3,30 +3,25 @@
 project_id = "reco"
 
 [auth]
-# Permite ligar la identidad Microsoft a una cuenta que ya inició sesión (linkIdentity).
+# A futuro (Microsoft): permite ligar otra identidad a una cuenta que ya inició sesión (linkIdentity).
 enable_manual_linking = true
-# Regreso a la app (deep link) después del login con Microsoft.
+# Regreso a la app (deep link) después de un login en el navegador (Google).
 additional_redirect_urls = ["reco://auth"]
 
 [auth.email]
-# Proyecto escolar: el registro con contraseña entra directo. La verificación de estudiante NO depende de esto:
-# exige una identidad Microsoft o una sesión abierta con un código OTP (ver verificar_estudiante).
+# Los códigos que llegan al correo (confirmar cuenta, verificar estudiante, cambiar contraseña) son de 6 dígitos.
+otp_length = 6
+# Sin SMTP propio no se puede confirmar el correo (el plan gratis no manda correos a cualquiera ni deja cambiar
+# plantillas). `python3 scripts/activar_correo.py` pone aquí la confirmación, el SMTP de Gmail y las plantillas.
 enable_confirmations = false
-
-# Para que el correo OTP lleve el CÓDIGO (y no solo el enlace) hace falta SMTP propio: en el plan gratis con el
-# SMTP por defecto Supabase no deja cambiar plantillas. Con SMTP propio, descomentar y empujar:
-# [auth.email.template.magic_link]
-# subject = "Tu código de Reco"
-# content_path = "./supabase/templates/codigo.html"
-# [auth.email.template.confirmation]
-# subject = "Tu código de Reco"
-# content_path = "./supabase/templates/codigo.html"
+# --- correo ---
 
 # [auth.external.google]  # se activa cuando estén el client ID y el secret (ver CLAUDE.md)
 # enabled = true
 # client_id = "env(GOOGLE_CLIENT_ID)"
 # secret = "env(GOOGLE_SECRET)"
 
+# A futuro (ver MicrosoftAFuturo.kt):
 # [auth.external.azure]  # se activa cuando estén el client ID y el secret (ver CLAUDE.md)
 # enabled = true
 # client_id = "env(AZURE_CLIENT_ID)"
