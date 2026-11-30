@@ -17,13 +17,19 @@ interface AuthRepository {
     fun sesionActual(): Sesion?
     suspend fun registrarConCorreo(correo: String, clave: String): Result<Entrada>
     suspend fun iniciarConCorreo(correo: String, clave: String): Result<Entrada>
-    /** Confirma la cuenta nueva con el código y, si el correo es institucional, verifica al estudiante. */
-    suspend fun confirmarRegistro(correo: String, codigo: String): Result<Sesion> = sinCorreo()
+    /**
+     * Confirma la cuenta nueva con el código. Todavía no deja la sesión lista: la base borra la contraseña escrita antes
+     * de confirmar y hay que guardarla con [cambiarClave].
+     */
+    suspend fun confirmarRegistro(correo: String, codigo: String): Result<Unit> = sinCorreo()
     suspend fun reenviarRegistro(correo: String): Result<Unit> = sinCorreo()
     /** Manda el código para cambiar la contraseña. */
     suspend fun recuperarClave(correo: String): Result<Unit> = sinCorreo()
     suspend fun confirmarRecuperacion(correo: String, codigo: String): Result<Unit> = sinCorreo()
-    /** Guarda la contraseña de la cuenta abierta con un código y cierra sus otras sesiones. */
+    /**
+     * Guarda la contraseña de la cuenta abierta con un código, cierra sus otras sesiones, verifica al estudiante si el
+     * correo es institucional y deja la sesión lista.
+     */
     suspend fun cambiarClave(clave: String): Result<Sesion> = sinCorreo()
     fun cerrarSesion()
     /** Abre Google en el navegador (solo con Supabase). Regresa por `reco://auth` y sigue en [completarGoogle]. */

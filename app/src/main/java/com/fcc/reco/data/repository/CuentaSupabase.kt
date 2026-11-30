@@ -95,6 +95,9 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
 
     override suspend fun registrarConCorreo(correo: String, clave: String): Result<Entrada> = intentar {
         val limpio = correo.trim().lowercase()
+        // Que no quede la sesión de otra cuenta (por ejemplo, una recuperación a medias) y se tome por la nueva.
+        Nube.cierre?.join()
+        Nube.cliente.auth.clearSession()
         val pendiente = try {
             Nube.cliente.auth.signUpWith(Email) { email = limpio; password = clave }
         } catch (e: AuthRestException) {
@@ -104,7 +107,7 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
         }
         when {
             // Sin confirmación de correo activada, el registro ya deja la sesión abierta.
-            Nube.cliente.auth.currentSessionOrNull() != null -> dentro()
+            Nube.cliente.auth.currentSessionOrNull()?.user?.email.equals(limpio, ignoreCase = true) -> dentro()
             // Supabase no dice que el correo ya existe: responde un usuario sin identidades y no manda nada.
             pendiente?.identities?.isEmpty() == true -> throw ErrorCuenta(FalloCuenta.YA_EXISTE)
             else -> Entrada.FaltaCodigo(limpio, enviado = true)
@@ -113,6 +116,7 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
 
     override suspend fun iniciarConCorreo(correo: String, clave: String): Result<Entrada> = intentar {
         val limpio = correo.trim().lowercase()
+        Nube.cierre?.join()
         try {
             Nube.cliente.auth.signInWith(Email) { email = limpio; password = clave }
             dentro()
@@ -122,14 +126,9 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
         }
     }
 
-    override suspend fun confirmarRegistro(correo: String, codigo: String): Result<Sesion> = intentar {
+    override suspend fun confirmarRegistro(correo: String, codigo: String): Result<Unit> = intentar {
         Nube.cliente.auth.verifyEmailOtp(type = OtpType.Email.EMAIL, email = correo, token = codigo)
-        val sesion = sesionNube.refrescar() ?: error("Sin perfil")
-        // El mismo código prueba que el correo es suyo: si es institucional, queda verificada sin pedir otro.
-        if (ValidadorAcceso.correoInstitucionalValido(correo)) {
-            runCatching { Nube.cliente.postgrest.rpc("verificar_estudiante") }
-            sesionNube.refrescar() ?: sesion
-        } else sesion
+        Unit
     }
 
     override suspend fun reenviarRegistro(correo: String): Result<Unit> = intentar {
@@ -154,7 +153,12 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
         }
         // Quien la tuviera abierta en otro lado (o la hubiera registrado antes que su dueño) queda fuera.
         runCatching { Nube.cliente.auth.signOut(SignOutScope.OTHERS) }
-        sesionNube.refrescar() ?: error("Sin perfil")
+        val sesion = sesionNube.refrescar() ?: error("Sin perfil")
+        // El código que abrió esta sesión prueba que el correo es suyo: si es institucional, queda verificada.
+        if (!sesion.verificado && ValidadorAcceso.correoInstitucionalValido(sesion.correo)) {
+            runCatching { Nube.cliente.postgrest.rpc("verificar_estudiante") }
+            sesionNube.refrescar() ?: sesion
+        } else sesion
     }
 
     private suspend fun dentro() = Entrada.Dentro(sesionNube.refrescar() ?: error("Sin perfil"))
@@ -170,7 +174,12 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
 
     override fun cerrarSesion() {
         local.borrar()
-        Nube.alcance.launch { runCatching { Nube.cliente.auth.signOut() } }
+        Nube.cierre = Nube.alcance.launch {
+            Nube.cliente.auth.awaitInitialization()
+            runCatching { Nube.cliente.auth.signOut() }
+            // Sin internet el servidor no se entera, pero en el teléfono no se queda abierta.
+            runCatching { Nube.cliente.auth.clearSession() }
+        }
     }
 }
 

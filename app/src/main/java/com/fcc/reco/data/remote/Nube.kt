@@ -12,6 +12,7 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.storage.Storage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 
 /**
@@ -49,6 +50,8 @@ object Nube {
     /** Para escrituras "en segundo plano" (favoritos, confirmaciones) que no bloquean la pantalla. */
     val alcance = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val escrituras = Escrituras(alcance)
+    /** El cierre de sesión en curso: se espera antes de entrar con otra cuenta, para que no la cierre. */
+    @Volatile var cierre: Job? = null
 
     // ---- Switch de datos (solo se cambia desde el botón de debug de la Bienvenida) ----
     private const val PREFS = "reco_config"

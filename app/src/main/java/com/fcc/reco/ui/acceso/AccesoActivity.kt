@@ -46,6 +46,7 @@ class AccesoActivity : AppCompatActivity() {
             return
         }
 
+        if (sesion == null && savedInstanceState == null && intent.data == null) viewModel.descartarSesionAMedias()
         setContentView(R.layout.activity_acceso)
         if (savedInstanceState == null) {
             val navController = (supportFragmentManager.findFragmentById(R.id.nav_host) as NavHostFragment).navController

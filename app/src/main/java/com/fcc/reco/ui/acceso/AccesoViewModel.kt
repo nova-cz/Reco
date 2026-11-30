@@ -53,13 +53,15 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     private val _eventos = Channel<EventoAcceso>(Channel.BUFFERED)
     val eventos = _eventos.receiveAsFlow()
 
-    /**
-     * La contraseña escrita al registrarse, solo en memoria. Al confirmar el código se vuelve a guardar: si otra persona
-     * registró antes ese correo, su contraseña deja de servir.
-     */
+    /** La contraseña escrita al registrarse, solo en memoria: se guarda al confirmar el código (la base borra la previa). */
     private var clavePendiente: String? = null
 
     fun sesion(): Sesion? = auth.sesionActual()
+
+    /** Al abrir la app sin sesión: una que haya quedado a medias (código confirmado sin contraseña) se descarta. */
+    fun descartarSesionAMedias() {
+        if (Repositorios.usaNube) auth.cerrarSesion()
+    }
 
     fun limpiarError() {
         _estado.value = _estado.value.copy(error = null)
@@ -115,7 +117,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
     fun confirmarCodigo(proposito: Proposito, correo: String, codigo: String) = ocupado {
         when (proposito) {
             Proposito.REGISTRO -> auth.confirmarRegistro(correo, codigo)
-                .onSuccess { sesion -> guardarClaveDeRegistro(sesion) }
+                .onSuccess { guardarClaveDeRegistro() }
                 .onFailure { mostrarFalloDeCodigo(it) }
 
             Proposito.RECUPERACION -> auth.confirmarRecuperacion(correo, codigo)
@@ -128,14 +130,13 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         }
     }
 
-    private suspend fun guardarClaveDeRegistro(sesion: Sesion) {
-        val clave = clavePendiente
-        // Sin la contraseña en memoria (la app se cerró mientras se buscaba el código) se vuelve a pedir.
-        val guardada = clave?.let { auth.cambiarClave(it).getOrNull() }
-        if (guardada == null) _eventos.send(EventoAcceso.IrANuevaClave)
+    private suspend fun guardarClaveDeRegistro() {
+        // Sin la contraseña en memoria (la app se cerró mientras se buscaba el código) o si no se pudo guardar, se pide.
+        val sesion = clavePendiente?.let { auth.cambiarClave(it).getOrNull() }
+        if (sesion == null) _eventos.send(EventoAcceso.IrANuevaClave)
         else {
             clavePendiente = null
-            continuar(guardada.takeIf { it.verificado } ?: sesion)
+            continuar(sesion)
         }
     }
 
