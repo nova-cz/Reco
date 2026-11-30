@@ -513,6 +513,7 @@
     <string name="revision_conversaciones">Conversaciones reportadas</string>
     <string name="revision_conversacion">Conversación</string>
     <string name="revision_partes">Compra %1$s · Vende %2$s</string>
+    <string name="revision_autor">%1$s (%2$s) · %3$s</string>
     <string name="revision_comprador">compra</string>
     <string name="revision_vendedor_papel">vende</string>
     <string name="revision_ver_conversacion">Ver conversación</string>

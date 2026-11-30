@@ -9,6 +9,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
@@ -25,6 +26,7 @@ import com.fcc.reco.data.model.AnuncioPorRevisar
 import com.fcc.reco.data.model.ConversacionReportada
 import com.fcc.reco.databinding.FragmentRevisionBinding
 import com.fcc.reco.databinding.ItemConversacionBinding
+import com.fcc.reco.databinding.ItemMensajeBinding
 import com.fcc.reco.databinding.ItemRevisionBinding
 import com.fcc.reco.domain.ReglasModeracion
 import kotlinx.coroutines.channels.Channel
@@ -101,24 +103,43 @@ class RevisionFragment : Fragment(R.layout.fragment_revision) {
         val v = ItemConversacionBinding.inflate(LayoutInflater.from(requireContext()), padre, false)
         v.titulo.text = c.equipo
         v.partes.text = getString(R.string.revision_partes, c.comprador, c.vendedor)
-        v.motivos.text = c.motivos.joinToString("\n• ", "• ")
+        v.motivos.text = c.motivos.joinToString("\n") { "• " + ReglasModeracion.enUnaLinea(it) }
         v.botonVer.setOnClickListener { verConversacion(c) }
         v.botonRevisada.isEnabled = !ocupado
         v.botonRevisada.setOnClickListener { viewModel.revisarConversacion(c.pedidoId) }
         return v.root
     }
 
-    /** Solo lectura: quien modera no escribe en la conversación. */
+    /**
+     * Solo lectura: quien modera no escribe en la conversación. Cada mensaje va en su propia burbuja, para que su texto
+     * no pueda hacerse pasar por un mensaje de la otra persona.
+     */
     private fun verConversacion(c: ConversacionReportada) {
-        val texto = c.mensajes.joinToString("\n\n") { m ->
+        val margen = (16 * resources.displayMetrics.density).toInt()
+        val lista = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(margen, 0, margen, margen)
+        }
+        c.mensajes.forEach { m ->
+            val v = ItemMensajeBinding.inflate(LayoutInflater.from(requireContext()), lista, false)
+            (v.burbuja.layoutParams as FrameLayout.LayoutParams).apply {
+                width = FrameLayout.LayoutParams.MATCH_PARENT
+                if (m.mio) marginStart = margen * 2 else marginEnd = margen * 2
+            }
+            v.burbuja.setBackgroundResource(if (m.mio) R.drawable.bg_nota_azul else R.drawable.bg_tarjeta)
             val papel = getString(if (m.mio) R.string.revision_comprador else R.string.revision_vendedor_papel)
-            "${m.autor} ($papel) · ${m.creado.comoFechaHora()}\n${m.texto}"
-        }.ifEmpty { getString(R.string.chat_vacio_moderador) }
-        AlertDialog.Builder(requireContext())
+            v.autor.text = getString(R.string.revision_autor, ReglasModeracion.enUnaLinea(m.autor), papel, m.creado.comoFechaHora())
+            v.texto.text = m.texto
+            v.propuestaEstado.visibility = View.GONE
+            v.botonAceptar.visibility = View.GONE
+            lista.addView(v.root)
+        }
+        val dialogo = AlertDialog.Builder(requireContext())
             .setTitle(R.string.revision_conversacion)
-            .setMessage(texto)
             .setPositiveButton(R.string.entendido, null)
-            .show()
+        if (c.mensajes.isEmpty()) dialogo.setMessage(R.string.chat_vacio_moderador)
+        else dialogo.setView(ScrollView(requireContext()).apply { addView(lista) })
+        dialogo.show()
     }
 
     private fun tarjeta(inflater: LayoutInflater, padre: ViewGroup, a: AnuncioPorRevisar, ocupado: Boolean): View {
@@ -152,7 +173,7 @@ class RevisionFragment : Fragment(R.layout.fragment_revision) {
         val avisos = buildList {
             if (a.revisionManual) add(getString(R.string.revision_precio_fuera))
             if (a.pideCertificado) add(getString(R.string.revision_pide_certificado))
-            if (a.reportes.isNotEmpty()) add(getString(R.string.revision_reportes, a.reportes.size, a.reportes.joinToString("\n• ", "• ")))
+            if (a.reportes.isNotEmpty()) add(getString(R.string.revision_reportes, a.reportes.size, a.reportes.joinToString("\n") { "• " + ReglasModeracion.enUnaLinea(it) }))
         }
         c.avisos.text = avisos.joinToString("\n")
         c.avisos.visibility = if (avisos.isEmpty()) View.GONE else View.VISIBLE

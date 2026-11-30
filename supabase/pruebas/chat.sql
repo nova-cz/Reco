@@ -172,6 +172,26 @@ begin
   assert not exists (select 1 from mensajes where pedido_id = pedido), 'revisada, el moderador ya no la lee';
   assert not exists (select 1 from conversaciones_reportadas()  c where c.pedido_id = pedido), 'sigue en la lista';
 
+  -- Conflicto de interés: quien modera no ve ni cierra los reportes de sus propios pedidos.
+  execute 'reset role';
+  insert into moderadores (usuario_id) values (vendedor);
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims', json_build_object('sub', comprador, 'role', 'authenticated')::text, true);
+  insert into reportes (pedido_id, usuario_id, motivo, conversacion) values (pedido, comprador, 'Acoso o insultos', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', vendedor, 'role', 'authenticated')::text, true);
+  assert not exists (select 1 from conversaciones_reportadas() c where c.pedido_id = pedido), 've el reporte de su propio pedido';
+  assert not exists (select 1 from reportes where reportado_id = vendedor), 'lee reportes en su contra';
+  begin
+    perform revisar_conversacion(pedido);
+    raise exception 'FALLA: cerró un reporte contra sí mismo';
+  exception when others then
+    if sqlerrm like 'FALLA:%' then raise; end if;
+    assert sqlerrm like '%propio%', sqlerrm;
+  end;
+  perform set_config('request.jwt.claims', json_build_object('sub', moderador, 'role', 'authenticated')::text, true);
+  assert exists (select 1 from conversaciones_reportadas() c where c.pedido_id = pedido), 'otro moderador sí debe verlo';
+  execute 'reset role';
+
   execute 'set local role anon';
   begin
     perform count(*) from mensajes;

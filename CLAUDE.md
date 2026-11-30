@@ -152,7 +152,7 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 - Abierta hasta que el pedido queda `liberado` o `cancelado`; después, solo lectura.
 - Cambiar la cita: solo antes de la entrega, entre los puntos y horarios del vendedor; la acepta la otra persona y actualiza `pedidos.punto_id` y `horario`.
 - Entradas: Detalle de pedido (comprador) y Mis ventas (vendedor). Realtime en la publicación `supabase_realtime`; además se recarga al abrir y al volver.
-- "Reportar" crea un reporte con `conversacion = true`; los moderadores la ven en Revisión (`conversaciones_reportadas`, `revisar_conversacion`) y solo mientras el reporte esté pendiente.
+- "Reportar" crea un reporte con `conversacion = true`; los moderadores la ven en Revisión (`conversaciones_reportadas`, `revisar_conversacion`) y solo mientras el reporte esté pendiente. Quien modera no ve ni cierra los reportes que lo involucran, y ve cada mensaje en su propia burbuja. Al cerrar sesión con Supabase se crean repositorios nuevos para no dejar datos de la cuenta anterior en memoria.
 - En la demo se guarda en el teléfono; en debug hay un botón "Que responda la otra persona".
 
 ## Pedidos y pago

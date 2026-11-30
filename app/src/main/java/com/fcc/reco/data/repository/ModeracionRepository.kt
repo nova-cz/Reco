@@ -133,7 +133,10 @@ class ModeracionRepositorySupabase(
     }
 
     override suspend fun refrescar(): Result<Unit> = runCatching {
-        _conversaciones.value = leerConversaciones()
+        // Si ya no hay permiso (o no se pudo leer), no se deja a la vista lo que se había leído antes.
+        _conversaciones.value = runCatching { leerConversaciones() }
+            .onFailure { _conversaciones.value = emptyList(); _pendientes.value = emptyList() }
+            .getOrThrow()
         val filas = Nube.cliente.from("productos").select(ProductoRepositorySupabase.COLUMNAS) {
             filter { eq("estado", "en_revision") }
             order("creado", Order.ASCENDING)

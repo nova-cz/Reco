@@ -103,6 +103,7 @@ object Repositorios {
     private val turno = Mutex()
 
     private lateinit var local: SesionLocal
+    private lateinit var anunciosJson: AlmacenJson
     private var nubeProductos: ProductoRepositorySupabase? = null
     private var nubePedidos: PedidoRepositorySupabase? = null
     private var nubeFavoritos: FavoritoRepositorySupabase? = null
@@ -116,7 +117,7 @@ object Repositorios {
         local = SesionLocal(contexto)
         usaNube = Nube.usarNube(contexto)
         pagos = PagoRepositorySimulado()
-        val anunciosJson = AlmacenJson(contexto, "anuncios")
+        anunciosJson = AlmacenJson(contexto, "anuncios")
         if (usaNube) iniciarNube(anunciosJson) else iniciarSimulado(contexto, anunciosJson)
     }
 
@@ -260,6 +261,8 @@ object Repositorios {
     fun cerrarSesion() {
         auth.cerrarSesion()
         frescura.olvidar()
-        if (usaNube) listo = false
+        // Con Supabase se crean repositorios nuevos: así la siguiente cuenta no ve mensajes, pedidos ni la revisión
+        // que quedaron en memoria.
+        if (usaNube) iniciarNube(anunciosJson)
     }
 }
