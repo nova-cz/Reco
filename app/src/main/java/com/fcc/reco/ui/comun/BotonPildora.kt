@@ -32,6 +32,8 @@ class BotonPildora @JvmOverloads constructor(
             aplicarEstilo()
         }
 
+    /** Va antes del bloque init: ahí se aplica el primer estilo. */
+    private var listo = false
     private var iconoRes = 0
     private var iconoConTinte = true
 
@@ -65,8 +67,14 @@ class BotonPildora @JvmOverloads constructor(
     }
 
     private fun aplicarEstilo() {
+        listo = true
         val color: Int
-        if (estilo == Estilo.PRIMARIO) {
+        if (estilo == Estilo.PRIMARIO && !isEnabled) {
+            // Deshabilitado va opaco: los botones flotantes dejaban ver el contenido a través.
+            setBackgroundResource(R.drawable.bg_button_desactivado)
+            color = ContextCompat.getColor(context, R.color.texto_secundario)
+            elevation = 0f
+        } else if (estilo == Estilo.PRIMARIO) {
             setBackgroundResource(R.drawable.bg_button_primary)
             color = Color.WHITE
             elevation = dpF(8f)
@@ -85,6 +93,9 @@ class BotonPildora @JvmOverloads constructor(
 
     override fun setEnabled(enabled: Boolean) {
         super.setEnabled(enabled)
-        alpha = if (enabled) 1f else 0.4f
+        // Durante la construcción de la vista todavía no hay estilo (se aplica en init).
+        if (!listo) return
+        alpha = if (enabled || estilo == Estilo.PRIMARIO) 1f else 0.4f
+        aplicarEstilo()
     }
 }

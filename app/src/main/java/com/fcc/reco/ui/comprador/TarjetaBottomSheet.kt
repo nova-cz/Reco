@@ -13,7 +13,6 @@ import com.fcc.reco.domain.Campos
 import com.fcc.reco.domain.ValidadorPago
 import com.fcc.reco.ui.comun.Dato
 import com.fcc.reco.ui.comun.Formulario
-import com.fcc.reco.ui.comun.dejarSitioAlTeclado
 import com.fcc.reco.ui.comun.expandirHoja
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import java.util.Calendar
@@ -35,7 +34,6 @@ class TarjetaBottomSheet : BottomSheetDialogFragment() {
             Campos.vencimiento(it, hoy.get(Calendar.YEAR), hoy.get(Calendar.MONTH) + 1)
         }
         formulario.campo(b.campoCvc, Dato.CVC, Campos::cvc)
-        b.root.dejarSitioAlTeclado()
         b.botonGuardar.setOnClickListener {
             if (!formulario.valido) return@setOnClickListener
             viewModel.cambiarTarjeta(ValidadorPago.ultimos4(b.campoNumero.texto))

@@ -4,7 +4,6 @@ import android.content.res.ColorStateList
 import com.fcc.reco.ui.comun.textoDeError
 import com.fcc.reco.ui.comun.limitarA
 import com.fcc.reco.ui.comun.expandirHoja
-import com.fcc.reco.ui.comun.dejarSitioAlTeclado
 import com.fcc.reco.ui.comun.Dato
 import com.fcc.reco.domain.ErrorCampo
 import com.fcc.reco.domain.Campos
@@ -78,8 +77,6 @@ class CalificarBottomSheet : BottomSheetDialogFragment() {
         b.comentario.limitarA(Dato.COMENTARIO)
         b.comentario.doAfterTextChanged { revisarComentario(b) }
         revisarComentario(b)
-        // Con el teclado abierto la hoja deja ese espacio abajo: el botón queda justo encima.
-        b.root.dejarSitioAlTeclado()
 
         b.botonEnviar.setOnClickListener {
             val comentario = b.comentario.text.toString()

@@ -107,8 +107,6 @@ class ReporteBottomSheet : BottomSheetDialogFragment() {
         b.comentario.limitarA(Dato.REPORTE)
         b.comentario.doAfterTextChanged { revisar() }
         revisar()
-        // Con el teclado abierto la hoja deja ese espacio abajo: el botón queda justo encima.
-        b.root.dejarSitioAlTeclado()
         b.botonEnviar.setOnClickListener { viewModel.enviar(vendedor, pedidoId, b.comentario.text.toString(), conversacion) }
 
         viewLifecycleOwner.lifecycleScope.launch {

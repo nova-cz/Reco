@@ -339,7 +339,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
             app:campoEtiqueta="@string/registro_telefono"
-            app:campoHint="222 123 4567"
+            app:campoHint="2221234567"
             app:campoIcono="@drawable/ic_telefono"
             app:campoTipo="numero" />
 
@@ -417,7 +417,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             app:campoEtiqueta="@string/registro_clabe"
-            app:campoHint="0021 8000 1234 5678 34"
+            app:campoHint="002180001234567834"
             app:campoIcono="@drawable/ic_banco"
             app:campoTipo="numero" />
 
