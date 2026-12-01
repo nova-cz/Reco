@@ -57,6 +57,10 @@ object CuadriculaProductos {
         }
     }
 
+    /** Solo con dos columnas se igualan las alturas: una tarjeta sola quedaría del alto del hueco (invisible). */
+    fun altoDeColumna(igualarAlturas: Boolean, enLaFila: Int): Int =
+        if (igualarAlturas && enLaFila == 2) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+
     fun <T> armarFilas(
         contenedor: LinearLayout,
         elementos: List<T>,
@@ -70,7 +74,7 @@ object CuadriculaProductos {
             val fila = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
             grupo.forEachIndexed { columna, elemento ->
                 fila.addView(crearVista(fila, elemento), LinearLayout.LayoutParams(
-                    0, if (igualarAlturas) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+                    0, altoDeColumna(igualarAlturas, grupo.size), 1f
                 ).apply { if (columna == 1) marginStart = espacio })
             }
             if (grupo.size == 1) {
