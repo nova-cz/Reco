@@ -36,7 +36,11 @@ begin
     format($q$insert into productos (vendedor_id, modelo_id, color, grado, salud_bateria, imei, precio, estado, descripcion) values (%L, %L, 'Negro', 'A', 90, 'SERIE123456', %s, 'en_revision', 'Una descripción suficientemente larga.')$q$, v, laptop, ref * 30 / 100 - 1),
     format($q$insert into productos (vendedor_id, modelo_id, color, grado, imei, precio, estado, descripcion) values (%L, %L, 'Negro', 'A', 'SERIE123456', %s, 'en_revision', 'Una descripción suficientemente larga.')$q$, v, laptop, ref),
     format($q$insert into productos (vendedor_id, modelo_id, color, grado, salud_bateria, imei, precio, estado, descripcion) values (%L, %L, 'Negro', 'A', 90, 'AB-1', %s, 'en_revision', 'Una descripción suficientemente larga.')$q$, v, laptop, ref),
-    format($q$insert into productos (vendedor_id, modelo_id, color, grado, salud_bateria, imei, precio, estado, descripcion) values (%L, %L, 'Negro', 'A', 90, '490154203237519', %s, 'en_revision', 'Una descripción suficientemente larga.')$q$, v, cel, ref_cel)
+    format($q$insert into productos (vendedor_id, modelo_id, color, grado, salud_bateria, imei, precio, estado, descripcion) values (%L, %L, 'Negro', 'A', 90, '490154203237519', %s, 'en_revision', 'Una descripción suficientemente larga.')$q$, v, cel, ref_cel),
+    -- Serie en minúsculas (se saltaría la lista de bloqueados), accesorios nulos o anidados.
+    format($q$insert into productos (vendedor_id, modelo_id, color, grado, salud_bateria, imei, precio, estado, descripcion, accesorios) values (%L, %L, 'Negro', 'A', 90, 'serie123456', %s, 'en_revision', 'Una descripción suficientemente larga.', array['Cargador'])$q$, v, laptop, ref),
+    format($q$insert into productos (vendedor_id, modelo_id, color, grado, salud_bateria, imei, precio, estado, descripcion, accesorios) values (%L, %L, 'Negro', 'A', 90, 'SERIE123456', %s, 'en_revision', 'Una descripción suficientemente larga.', array['Cargador', null]::text[])$q$, v, laptop, ref),
+    format($q$insert into productos (vendedor_id, modelo_id, color, grado, salud_bateria, imei, precio, estado, descripcion, accesorios) values (%L, %L, 'Negro', 'A', 90, 'SERIE123456', %s, 'en_revision', 'Una descripción suficientemente larga.', array[array['Caja'], array['Funda']])$q$, v, laptop, ref)
   ];
   foreach q in array malas loop
     begin
@@ -64,7 +68,9 @@ begin
     format($q$insert into reportes (vendedor_id, usuario_id, motivo) values (%L, %L, 'Otro')$q$, v, c),
     format($q$insert into reportes (vendedor_id, usuario_id, motivo, comentario) values (%L, %L, 'Otro', 'Me dijo "paga ya" ayer')$q$, v, c),
     format($q$insert into calificaciones (pedido_id, estrellas, comentario) values (%L, 2, 'mal')$q$, pedido),
-    format($q$insert into calificaciones (pedido_id, estrellas, comentario) values (%L, 5, repeat('a', 201))$q$, pedido)
+    format($q$insert into calificaciones (pedido_id, estrellas, comentario) values (%L, 5, repeat('a', 201))$q$, pedido),
+    format($q$insert into calificaciones (pedido_id, estrellas, etiquetas) values (%L, 5, array['Amable', null]::text[])$q$, pedido),
+    format($q$insert into calificaciones (pedido_id, estrellas, etiquetas) values (%L, 5, array[array['Amable'], array['Puntual']])$q$, pedido)
   ];
   foreach q in array malas loop
     begin
