@@ -163,7 +163,7 @@ class AuthRepositorySupabase(private val local: SesionLocal, private val sesionN
 
     private suspend fun dentro() = Entrada.Dentro(sesionNube.refrescar() ?: error("Sin perfil"))
 
-    private fun fallo(e: AuthRestException) = FalloCuenta.de(e.errorCode?.value ?: e.error)
+    private fun fallo(e: AuthRestException) = FalloCuenta.de(e.errorCode?.value ?: e.error, e.message)
 
     override suspend fun iniciarGoogle(): Result<Unit> = runCatching {
         // Que Google pregunte con qué cuenta entrar, para no usar la equivocada sin darse cuenta.
@@ -201,7 +201,7 @@ class VerificacionRepositorySupabase(private val sesionNube: SesionNube) : Verif
             Nube.cliente.auth.signInWith(OTP) { email = correo.trim().lowercase(); createUser = false }
             true
         } catch (e: AuthRestException) {
-            if (FalloCuenta.de(e.errorCode?.value ?: e.error) != FalloCuenta.ESPERA) throw e
+            if (FalloCuenta.de(e.errorCode?.value ?: e.error, e.message) != FalloCuenta.ESPERA) throw e
             false
         }
     }

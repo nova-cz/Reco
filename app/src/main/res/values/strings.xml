@@ -82,6 +82,7 @@
     <string name="codigo_reenviado">Te enviamos otro código.</string>
     <string name="codigo_no_reenviado">No pudimos mandar uno nuevo. Si ya te llegó un código, escríbelo.</string>
     <string name="error_espera">Espera un minuto antes de pedir otro código.</string>
+    <string name="error_limite">Se alcanzó el límite de intentos y no se envió el código. Prueba más tarde.</string>
     <string name="error_cuenta_existe">Ya hay una cuenta con ese correo. Inicia sesión o recupera tu contraseña.</string>
     <string name="error_clave_debil">Esa contraseña es muy fácil de adivinar. Usa una distinta.</string>
     <string name="clave_nueva_titulo">Nueva contraseña</string>

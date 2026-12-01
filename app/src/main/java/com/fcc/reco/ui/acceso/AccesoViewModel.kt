@@ -85,6 +85,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
                     FalloCuenta.YA_EXISTE -> R.string.error_cuenta_existe
                     FalloCuenta.CLAVE_DEBIL -> R.string.error_clave_debil
                     FalloCuenta.ESPERA -> R.string.error_espera
+                    FalloCuenta.LIMITE -> R.string.error_limite
                     else -> R.string.error_sesion
                 }
                 _estado.value = EstadoAcceso(error = mensaje)
@@ -144,6 +145,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         val mensaje = when (falloDe(error)) {
             FalloCuenta.CODIGO -> R.string.error_codigo
             FalloCuenta.ESPERA -> R.string.error_espera
+            FalloCuenta.LIMITE -> R.string.error_limite
             else -> R.string.error_red
         }
         _estado.value = EstadoAcceso(error = mensaje)
@@ -158,6 +160,7 @@ class AccesoViewModel(aplicacion: Application) : AndroidViewModel(aplicacion) {
         val mensaje = when {
             resultado.isSuccess -> R.string.codigo_reenviado
             falloDe(resultado.exceptionOrNull()) == FalloCuenta.ESPERA -> R.string.error_espera
+            falloDe(resultado.exceptionOrNull()) == FalloCuenta.LIMITE -> R.string.error_limite
             else -> R.string.error_codigo_envio
         }
         _eventos.send(EventoAcceso.Mensaje(mensaje))
