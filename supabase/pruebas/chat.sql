@@ -139,15 +139,15 @@ begin
   select * into fila from reportes where pedido_id = pedido and conversacion;
   assert fila.reportado_id = comprador and fila.vendedor_id = vendedor and fila.producto_id is null, 'el reporte apunta mal';
   begin
-    insert into reportes (pedido_id, usuario_id, motivo, conversacion) values (pedido, vendedor, 'Otro', true);
+    insert into reportes (pedido_id, usuario_id, motivo, conversacion) values (pedido, vendedor, 'Parece falso', true);
     raise exception 'FALLA: reportó dos veces la misma conversación';
   exception when unique_violation then null; end;
   perform set_config('request.jwt.claims', json_build_object('sub', comprador, 'role', 'authenticated')::text, true);
-  insert into reportes (pedido_id, usuario_id, motivo, conversacion) values (pedido, comprador, 'Otro', true);
+  insert into reportes (pedido_id, usuario_id, motivo, conversacion) values (pedido, comprador, 'Parece falso', true);
   assert (select reportado_id = vendedor from reportes where pedido_id = pedido and usuario_id = comprador and conversacion), 'el comprador reporta a la vendedora';
   perform set_config('request.jwt.claims', json_build_object('sub', ajeno, 'role', 'authenticated')::text, true);
   begin
-    insert into reportes (pedido_id, usuario_id, motivo, conversacion) values (pedido, ajeno, 'Otro', true);
+    insert into reportes (pedido_id, usuario_id, motivo, conversacion) values (pedido, ajeno, 'Parece falso', true);
     raise exception 'FALLA: un ajeno reportó la conversación';
   exception when others then if sqlerrm like 'FALLA:%' then raise; end if; end;
   begin

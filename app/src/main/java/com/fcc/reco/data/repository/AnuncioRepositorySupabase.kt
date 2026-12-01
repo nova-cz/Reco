@@ -180,6 +180,10 @@ class AnuncioRepositorySupabase(
         return when {
             "Máximo 3 anuncios" in texto -> ErrorEnvio.LIMITE_ACTIVOS
             "IMEI bloqueado" in texto -> ErrorEnvio.ID_BLOQUEADO
+            "La descripción" in texto -> ErrorEnvio.DESCRIPCION
+            "El precio está fuera" in texto -> ErrorEnvio.PRECIO
+            "salud de la batería" in texto -> ErrorEnvio.BATERIA
+            "IMEI o número de serie" in texto -> ErrorEnvio.ID_FORMATO
             "productos_imei_activo" in texto || "duplicate key" in texto -> ErrorEnvio.ID_DUPLICADO
             else -> ErrorEnvio.RED
         }

@@ -21,14 +21,14 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', sin_verificar, 'role', 'authenticated')::text, true);
   begin
-    insert into reportes (producto_id, usuario_id, motivo) values (a, sin_verificar, 'Otro');
+    insert into reportes (producto_id, usuario_id, motivo) values (a, sin_verificar, 'Parece falso');
     raise exception 'FALLA: reportó una cuenta sin verificar';
   exception when insufficient_privilege then null;
   end;
 
   perform set_config('request.jwt.claims', json_build_object('sub', vendedor, 'role', 'authenticated')::text, true);
   begin
-    insert into reportes (producto_id, usuario_id, motivo) values (a, vendedor, 'Otro');
+    insert into reportes (producto_id, usuario_id, motivo) values (a, vendedor, 'Parece falso');
     raise exception 'FALLA: el vendedor se reportó a sí mismo';
   exception when others then
     if sqlerrm like 'FALLA:%' then raise; end if;
@@ -39,7 +39,7 @@ begin
   select * into fila from reportes where producto_id = a and usuario_id = r1;
   assert fila.vendedor_id = vendedor and not fila.resuelto, 'el servidor debe llenar el vendedor y dejarlo sin resolver';
   begin
-    insert into reportes (producto_id, usuario_id, motivo) values (a, r1, 'Otro');
+    insert into reportes (producto_id, usuario_id, motivo) values (a, r1, 'Parece falso');
     raise exception 'FALLA: la misma persona reportó dos veces';
   exception when unique_violation then null;
   end;
@@ -48,7 +48,7 @@ begin
   insert into reportes (producto_id, usuario_id, motivo) values (a, r2, 'Parece falso');
   -- Un reporte del perfil en general no cuenta contra ningún anuncio.
   perform set_config('request.jwt.claims', json_build_object('sub', r3, 'role', 'authenticated')::text, true);
-  insert into reportes (vendedor_id, usuario_id, motivo) values (vendedor, r3, 'Otro');
+  insert into reportes (vendedor_id, usuario_id, motivo) values (vendedor, r3, 'Parece falso');
   execute 'reset role';
   assert (select estado = 'publicado' from productos where id = a), 'con 2 reportes sigue publicado';
 
@@ -60,11 +60,11 @@ begin
   -- Un anuncio pausado con 3 reportes no se activa solo (así no se salta el límite de anuncios)...
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', r1, 'role', 'authenticated')::text, true);
-  insert into reportes (producto_id, usuario_id, motivo) values (e, r1, 'Otro');
+  insert into reportes (producto_id, usuario_id, motivo) values (e, r1, 'Parece falso');
   perform set_config('request.jwt.claims', json_build_object('sub', r2, 'role', 'authenticated')::text, true);
-  insert into reportes (producto_id, usuario_id, motivo) values (e, r2, 'Otro');
+  insert into reportes (producto_id, usuario_id, motivo) values (e, r2, 'Parece falso');
   perform set_config('request.jwt.claims', json_build_object('sub', r3, 'role', 'authenticated')::text, true);
-  insert into reportes (producto_id, usuario_id, motivo) values (e, r3, 'Otro');
+  insert into reportes (producto_id, usuario_id, motivo) values (e, r3, 'Parece falso');
   execute 'reset role';
   assert (select estado = 'pausado' from productos where id = e), 'el pausado se queda pausado';
 
@@ -101,7 +101,7 @@ begin
   assert fila.producto_id = c and fila.vendedor_id = vendedor, 'el reporte del pedido debe apuntar al equipo y al vendedor';
   perform set_config('request.jwt.claims', json_build_object('sub', r2, 'role', 'authenticated')::text, true);
   begin
-    insert into reportes (pedido_id, usuario_id, motivo) values (pedido, r2, 'Otro');
+    insert into reportes (pedido_id, usuario_id, motivo) values (pedido, r2, 'Parece falso');
     raise exception 'FALLA: reportó un pedido ajeno';
   exception when others then
     if sqlerrm like 'FALLA:%' then raise; end if;

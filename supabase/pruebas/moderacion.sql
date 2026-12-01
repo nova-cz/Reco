@@ -6,15 +6,15 @@ declare
   uni uuid; modelo uuid; equipo uuid := gen_random_uuid(); u uuid; fila productos;
 begin
   select id into uni from universidades limit 1;
-  select id into modelo from modelos where categoria = 'laptops' limit 1;
+  select id into modelo from modelos where categoria = 'laptops' and precio_referencia between 5000 and 16000 limit 1;
   insert into auth.users (instance_id, id, aud, role, email)
     select '00000000-0000-0000-0000-000000000000', x, 'authenticated', 'authenticated', x || '@example.invalid'
     from unnest(array[vendedor, moderador, otro, r1, r2, r3]) x;
   insert into perfiles (id, nombre, universidad_id, verificado, es_vendedor)
     select x, 'Prueba', uni, true, x = vendedor from unnest(array[vendedor, moderador, otro, r1, r2, r3]) x;
   insert into moderadores (usuario_id) values (moderador);
-  insert into productos (id, vendedor_id, modelo_id, color, grado, imei, precio, estado, certificar)
-    values (equipo, vendedor, modelo, 'Negro', 'A', 'PRUEBAMOD1', 5000, 'en_revision', true);
+  insert into productos (id, vendedor_id, modelo_id, color, grado, imei, precio, estado, certificar, salud_bateria, descripcion)
+    values (equipo, vendedor, modelo, 'Negro', 'A', 'PRUEBAMOD1', 5000, 'en_revision', true, 90, 'Equipo de prueba para la moderación.');
   insert into productos (vendedor_id, modelo_id, color, grado, imei, precio, estado)
     select vendedor, modelo, 'Negro', 'A', 'PRUEBAMOD' || n, 5000, 'publicado' from generate_series(2, 4) n;
   insert into fotos (producto_id, url, orden, es_portada) values (equipo, 'https://ejemplo.invalid/1.jpg', 0, true);
@@ -81,13 +81,13 @@ begin
   execute 'set local role authenticated';
   foreach u in array array[r1, r2, r3] loop
     perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
-    insert into reportes (producto_id, usuario_id, motivo) values (equipo, u, 'Otro');
+    insert into reportes (producto_id, usuario_id, motivo) values (equipo, u, 'Parece falso');
   end loop;
   perform set_config('request.jwt.claims', json_build_object('sub', moderador, 'role', 'authenticated')::text, true);
   assert (select count(*) = 3 from reportes where producto_id = equipo and not resuelto), 'el moderador no ve los reportes';
   perform moderar_anuncio(equipo, true);
   perform set_config('request.jwt.claims', json_build_object('sub', r1, 'role', 'authenticated')::text, true);
-  insert into reportes (producto_id, usuario_id, motivo) values (equipo, r1, 'Otro');
+  insert into reportes (producto_id, usuario_id, motivo) values (equipo, r1, 'Parece falso');
   execute 'reset role';
   assert (select estado = 'publicado' from productos where id = equipo), 'un solo reporte nuevo no debe ocultarlo';
 
