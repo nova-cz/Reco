@@ -2,7 +2,7 @@
 
 App Android de compraventa de electrónica usada **entre estudiantes universitarios verificados**, con pago retenido, revisión de calidad y entrega en el campus. Proyecto final de Desarrollo de Aplicaciones Móviles, BUAP, Otoño 2026. Profesor: Abraham Sánchez López. Autor: Miguel Angel Cruz Reyes.
 
-La fuente completa es el documento ERS (IEEE 830). Este archivo resume el estado real del proyecto al 22 de noviembre de 2026.
+La fuente completa es el documento ERS (IEEE 830). Este archivo resume el estado real del proyecto al 30 de noviembre de 2026.
 
 ## Enlaces
 
@@ -40,18 +40,38 @@ Las 18 pantallas en 5 flujos: **Entrar** (Bienvenida, Iniciar sesión, Verificar
 
 ## Verificación de estudiante
 
-Sin verificación no se puede comprar ni vender (`crear_pedido` y `activar_vendedor` lo exigen). Quien decide es el servidor, con `verificar_estudiante()` (sin parámetros): **la app ya no manda ningún correo**.
+Sin verificación no se puede comprar ni vender (`crear_pedido` y `activar_vendedor` lo exigen). Quien decide es el servidor, con `verificar_estudiante()`: exige una sesión abierta con un **código** (`amr` otp del JWT) y que el correo de la cuenta, ya confirmado, sea de un dominio de `dominios_permitidos` (hoy `alumno.buap.mx`; para otra universidad se inserta una fila; sin políticas RLS).
 
-- **Plan A, Microsoft** (la BUAP usa Microsoft 365): botón "Verificar con mi correo BUAP". La app usa `auth.linkIdentity(Azure)` (o `signInWith(Azure)` si no hay sesión) con scope `email` y regresa por el deep link `reco://auth`. El servidor exige una identidad `azure` en `auth.identities` cuyo correo termine en un dominio de `dominios_permitidos` y, si la fila tiene `azure_tenant_id`, que el `iss` sea de ese tenant.
-- **Plan B, código por correo**: "Recibir un código en mi correo" (`signInWith(OTP)` y `verifyEmailOtp`). El servidor exige que la sesión se haya abierto con un código OTP (`amr` del JWT) y que el correo de la cuenta, ya confirmado, sea de un dominio permitido. Un registro con contraseña (que entra sin confirmar) **no** basta.
-- **Dominios**: tabla `dominios_permitidos` (hoy `alumno.buap.mx`). Para otra universidad se inserta una fila. Sin políticas RLS: solo la leen las funciones.
-- **Tenant de la BUAP**: la columna `azure_tenant_id` está vacía; en cuanto se conozca (viene en `identity_data ->> 'iss'` tras el primer login) hay que cargarla: `update dominios_permitidos set azure_tenant_id = '<tenant>' where dominio = 'alumno.buap.mx';`. Mientras esté vacía, basta con que el correo de Microsoft sea del dominio, y como el correo de Microsoft no está verificado por Microsoft, otra organización podría poner el mismo.
-- **Portal simulado** (`PortalSimuladoActivity`, `reco://verificado`): es lo que se muestra con **datos simulados** (la demo). Valida el formato `^[a-z0-9]+(\.[a-z0-9]+)*@alumno\.buap\.mx$` (se compara en minúsculas) y, si no cumple, dice "Usa tu correo institucional, ej. nombre.apellido@alumno.buap.mx"; el error se quita al editar el correo.
-- **Botones de Microsoft y de código** (solo con Supabase): se muestran únicamente cuando `VERIFICACION_REAL=true` en `local.properties` (hazlo cuando Azure esté activo). Con Supabase y sin esa bandera, Verificar muestra solo "La verificación con tu correo de Microsoft estará disponible pronto", para que nada falle en una presentación. Con Supabase no hay otra forma de verificar sin Microsoft ni código.
+**Decisiones del 30 de noviembre**: verificación real con **código al correo institucional + SMTP de Gmail**; **sin Microsoft/Azure** (queda a futuro) y **Google apagado**.
 
-**Nombre**: sale del correo y lleva solo nombre y primer apellido (`ValidadorAcceso.nombreDesdeCorreo`). En `@alumno.buap.mx` se quitan las 2 letras del segundo apellido (`miguel.cruzre` es "Miguel Cruz") si lo que queda tiene al menos 3 letras; los nombres guardados con el formato anterior se corrigen al leerlos.
+- **Registro** (Supabase): correo y contraseña → código de 6 dígitos (`CodigoFragment`) → se confirma, se guarda la contraseña y, si el correo es institucional, queda verificada sin pedir otro código.
+- **Verificar estudiante**: manda el código **solo al correo de la cuenta abierta** (`createUser = false`). Si la cuenta usa otro correo, ofrece salir y crear una con el correo BUAP. Sin `SMTP_ACTIVO` dice "disponible pronto".
+- **¿Olvidaste tu contraseña?**: código al correo → `NuevaClaveFragment` (dos veces) → cierra las demás sesiones.
+- **Seguridad**: la base borra la contraseña escrita antes de confirmar el correo (trigger `reco_clave_sin_confirmar` en `auth.users`), para que quien registre un correo ajeno no conserve acceso. La app guarda la sesión local solo después de poner la contraseña y descarta sesiones a medias al abrir.
+- **Datos simulados** (la demo): sigue el **portal simulado** (`PortalSimuladoActivity`, `reco://verificado`), que valida `^[a-z0-9]+(\.[a-z0-9]+)*@alumno\.buap\.mx$`.
+- **A futuro, Microsoft**: el código quedó en `data/repository/MicrosoftAFuturo.kt` (con los pasos para retomarlo); el servidor aún acepta la identidad `azure` y existe la columna `azure_tenant_id`. No hay botón ni flujo.
+
+**Nombre**: sale del correo, solo letras, nombre y primer apellido (`ValidadorAcceso.nombreDesdeCorreo`); en `@alumno.buap.mx` se quitan las 2 letras del segundo apellido (`miguel.cruzre` es "Miguel Cruz"). Con solo matrícula queda "Estudiante" hasta que se edite en Mis datos.
+
+## Activar el correo (SMTP) — falta hacerlo
+
+1. Cuenta de Google con verificación en 2 pasos → crear una **contraseña de aplicación** (16 letras).
+2. En `supabase/.env.local` (ignorado por git): `SMTP_USER=...@gmail.com` y `SMTP_PASS=...`.
+3. `python3 scripts/activar_correo.py`: pone en `config.toml` la confirmación de correo, el SMTP (`smtp.gmail.com:465`) y las plantillas (`supabase/templates/`), hace `config push` y agrega `SMTP_ACTIVO=true` a `local.properties`.
+4. Recompilar y probar un registro real.
+
+Los códigos ya son de 6 dígitos en Supabase. Mientras no se active, la confirmación está apagada (el registro entra directo) y no sale ningún correo.
+
+## Validación de campos
+
+- Reglas en `domain/Campos.kt` (con pruebas) y `ValidadorPublicacion` (IMEI/serie, precio). La UI usa `ui/comun/Formulario.kt`: error bajo cada campo y botón deshabilitado mientras haya errores.
+- Datos cortos sin espacios al inicio, final o dobles; nombre solo letras y espacios (2+ palabras, hasta 60); apodo 2–24 (letras, números, espacio, `_ . -`); acerca de ≤160; teléfono 10 dígitos; CLABE 18; contraseña 6–72; descripción 20–500; comentario 5–200 (obligatorio con ≤3 estrellas); reporte 10–500 y motivo de rechazo 5–200 sin comillas, emojis ni signos raros; mensajes 1–300. Los textos libres se guardan recortados.
+- El servidor aplica lo mismo a los clientes (migraciones `validacion_campos` y `validacion_nulos`).
+- Hojas con campos: contenido desplazable y botón fuera; abrir con `expandirHoja()` (no agregar margen del teclado: se cuenta doble).
 
 ## Activar Google
+
+**Apagado por decisión** (`GOOGLE_ACTIVO` en falso). Los pasos quedan para después.
 
 Usa el login OAuth en el navegador (regresa por `reco://auth`), no Credential Manager: basta un cliente OAuth **web**, sin SHA-1.
 
@@ -123,16 +143,14 @@ scripts/
 - **IMEI bloqueado**: además de la app, lo rechaza un trigger del servidor (`imei_bloqueados`).
 - **Anónimo (anon key)**: puede leer solo anuncios publicados, sus fotos, modelos y puntos de entrega. Todo lo demás exige sesión.
 - **Reseñas**: la vista `resenas_publicas` expone quién calificó, a quién y qué equipo.
-- **Auth**: correo y contraseña (sin confirmación por correo, para la demo), Microsoft (Azure) y código OTP. `enable_manual_linking = true` y `reco://auth` están en `config.toml`. **Google** está preparado pero sin activar: el botón "Continuar con Google" solo aparece con Supabase y `GOOGLE_ACTIVO=true` (ver "Activar Google"). "¿Olvidaste tu contraseña?" solo aparece con Supabase y `SMTP_ACTIVO=true` en `local.properties`; manda el correo de recuperación, pero todavía no hay pantalla para escribir la contraseña nueva.
-- **Correo OTP**: para que el correo lleve el **código** (y no solo el enlace) hay que cambiar la plantilla (`supabase/templates/codigo.html`), y el plan gratis con el SMTP por defecto no lo permite; hace falta SMTP propio. Ese SMTP también quita el límite de correos por hora y que solo llegue a miembros de la organización.
-- **Secretos de Microsoft**: `AZURE_CLIENT_ID` y `AZURE_SECRET` van en `supabase/.env.local` (ignorado por git); `config.toml` los lee con `env(...)`.
+- **Auth**: correo y contraseña; códigos de 6 dígitos (confirmar cuenta, verificar, recuperar) una vez activado el SMTP. `reco://auth` queda para Google (preparado, apagado: el botón solo sale con Supabase y `GOOGLE_ACTIVO=true`). "¿Olvidaste tu contraseña?" solo con Supabase y `SMTP_ACTIVO=true`.
 
 ## Reglas de publicación
 
 1. Solo electrónica que encienda y funcione. Prohibido: bloqueo de iCloud o Google, IMEI reportado, réplicas, baterías infladas, equipos para piezas.
 2. Celulares y tablets llevan IMEI de 15 dígitos con Luhn; el resto, número de serie. No puede estar bloqueado ni repetido en otro anuncio vivo. Al comprador solo se le muestran los últimos 4 dígitos.
-3. De 2 a 8 fotos reales.
-4. Precio entre 30 % y 100 % del precio de referencia del modelo; fuera de ese rango va a revisión manual.
+3. De 2 a 8 fotos reales y una descripción de 20 a 500 caracteres (paso 3), visible en Detalle.
+4. Precio entre 30 % y 100 % del precio de referencia del modelo; fuera de ese rango **no se puede enviar** (app y servidor).
 5. Grados: A Excelente, B Muy bueno, C Bueno.
 6. Máximo 3 anuncios activos por vendedor (la carga inicial de prueba lo salta).
 7. Con 3 reportes el anuncio vuelve a revisión; con 3 rechazos la cuenta se suspende.
@@ -157,11 +175,11 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 
 ## Pedidos y pago
 
-- **Pago simulado** (pantalla de tarjeta propia con Luhn; tarjeta de prueba 4242 4242 4242 4242). No hay Stripe ni Edge Function.
+- **Pago solo digital simulado** (sin efectivo ni Stripe): se acepta únicamente la tarjeta de prueba 4242 4242 4242 4242.
 - Estados: pagado_retenido → entregado (lo marca el vendedor) → liberado (lo confirma el comprador, que luego califica). También en_reclamo y cancelado.
-- Cada equipo es pieza única: sale del catálogo cuando se compra.
+- Cada equipo es pieza única: al comprarse sale del catálogo y en Mis ventas queda **Vendido** (trigger `validar_pedido`; prueba `supabase/pruebas/compra.sql`).
 - Comisión **13.6 % + $8 MXN** por pedido (`domain/Comision.kt` y `calcular_comision` en la base).
-- Puntos de entrega: Biblioteca Central, Cafetería FCC, Explanada de Ingeniería y Comedor universitario. Horario 10:00 a 18:00.
+- Puntos de entrega: las 14 facultades de Ciudad Universitaria y el Complejo Cultural Universitario (CCU); nombres de buap.mx/content/unidades-académicas, ubicación según el sitio de cada unidad. Horario 10:00 a 18:00. La lista vive en `DatosSimulados.puntosEntrega`, `scripts/seed_base.sql` y `seed_catalogo.py`.
 
 ## Stack y convenciones
 
@@ -176,17 +194,16 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 
 ## Pendientes
 
-1. **Cuenta del autor en Supabase**: al 30 de noviembre no existe (el insert de moderador no encontró a quién). Registrarse en la app en modo Supabase y luego, con su correo:
+1. **SMTP**: faltan el Gmail y la contraseña de aplicación (ver "Activar el correo"). Después, probar con correos reales registro, verificación y recuperación (se probaron en el emulador con códigos generados desde el servidor, sin envío).
+2. **Cuenta del autor en Supabase**: al 30 de noviembre no existe. Registrarse en modo Supabase y después:
    `supabase db query --remote "update perfiles set verificado = true, universidad_id = (select id from universidades limit 1) where id = (select id from auth.users where email = '<correo>'); insert into moderadores (usuario_id) select id from auth.users where email = '<correo>' on conflict do nothing;"`
-2. **Verificar estudiante** con Supabase dice "disponible pronto" sin `VERIFICACION_REAL`. Para otras cuentas se verifica desde el servidor con el comando de arriba; la app lo detecta al volver a esa pantalla.
-3. **Activar Google** (ver su sección): falta la configuración en Google Cloud y Supabase; no se ha probado un inicio de sesión real. Antes de abrirlo a usuarios, confirmar correos (SMTP).
-4. Activar Azure, probar con una cuenta `@alumno.buap.mx` y cargar `azure_tenant_id`; el plan B (código) necesita SMTP propio.
+3. **Moderación**: la aprobación no está atada al contenido revisado (se puede editar mientras está En revisión) y quien modera puede aprobar un anuncio propio sin reportes.
+4. En Supabase, la reputación del perfil propio y las reseñas de un perfil se buscan por nombre corto: dos personas con el mismo nombre se mezclarían.
 5. **Borradores en Supabase**: solo viven en el teléfono hasta enviar a revisión.
-6. Recuperar contraseña (`SMTP_ACTIVO`): manda el correo, pero falta la pantalla para escribir la nueva.
-7. Chat: sin notificaciones ni indicador de mensajes sin leer.
-8. Fotos: 11 equipos del catálogo tienen una sola foto exacta y 7 una genérica (`generica: true`). Especificaciones y precios sin cotejar con fuentes.
-9. Detalles: el asistente de publicar no pide descripción; un vendedor sin ventas aparece como "★ 0.0"; en la hoja de calificar hay que cerrar el teclado para ver el botón; los puntos del carrusel de fotos casi no se ven sobre fotos oscuras.
-10. Puntos de entrega reales de CU.
+6. Chat: sin notificaciones ni indicador de mensajes sin leer.
+7. Fotos: 11 equipos del catálogo tienen una sola foto exacta y 7 una genérica (`generica: true`). Especificaciones y precios sin cotejar con fuentes.
+8. Confirmar en campo las ubicaciones de los puntos de entrega dentro de CU.
+9. A futuro: Microsoft (`MicrosoftAFuturo.kt`) y Google.
 
 ## Fuera de alcance
 
