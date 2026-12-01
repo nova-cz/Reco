@@ -53,14 +53,16 @@ Sin verificación no se puede comprar ni vender (`crear_pedido` y `activar_vende
 
 **Nombre**: sale del correo, solo letras, nombre y primer apellido (`ValidadorAcceso.nombreDesdeCorreo`); en `@alumno.buap.mx` se quitan las 2 letras del segundo apellido (`miguel.cruzre` es "Miguel Cruz"). Con solo matrícula queda "Estudiante" hasta que se edite en Mis datos.
 
-## Activar el correo (SMTP) — falta hacerlo
+## Correo (SMTP) — activo desde el 30 de noviembre
+
+Para activarlo en otro proyecto o cambiar de cuenta:
 
 1. Cuenta de Google con verificación en 2 pasos → crear una **contraseña de aplicación** (16 letras).
-2. En `supabase/.env.local` (ignorado por git): `SMTP_USER=...@gmail.com` y `SMTP_PASS=...`.
-3. `python3 scripts/activar_correo.py`: pone en `config.toml` la confirmación de correo, el SMTP (`smtp.gmail.com:465`) y las plantillas (`supabase/templates/`), hace `config push` y agrega `SMTP_ACTIVO=true` a `local.properties`.
+2. En `supabase/.env.local` (ignorado por git): `SMTP_USER=...@gmail.com` (la **misma** cuenta que creó la contraseña; si no, Gmail responde `535 BadCredentials`) y `SMTP_PASS=...`.
+3. `python3 scripts/activar_correo.py`: pone en `config.toml` la confirmación de correo, el SMTP (`smtp.gmail.com:465`), el límite de 30 correos por hora y las plantillas (`supabase/templates/`), hace `config push` y agrega `SMTP_ACTIVO=true` a `local.properties`.
 4. Recompilar y probar un registro real.
 
-Los códigos ya son de 6 dígitos en Supabase. Mientras no se active, la confirmación está apagada (el registro entra directo) y no sale ningún correo.
+Los códigos son de 6 dígitos. La app distingue la espera de un minuto entre códigos (el anterior sigue sirviendo) del límite por hora (no se envió nada).
 
 ## Validación de campos
 
@@ -111,7 +113,7 @@ app/src/main/java/com/fcc/reco/data/
   repository/*Supabase.kt    # implementaciones reales (Producto, Pedido, Favorito, Calificacion, Cuenta)
   repository/*Simulado       # implementaciones locales
 supabase/
-  config.toml                # solo declara lo que se empuja (confirmación de correo desactivada)
+  config.toml                # solo declara lo que se empuja (confirmación de correo, SMTP y plantillas)
   migrations/                # esquema (init), seguridad del IMEI y vista resenas_publicas
   seed.sql                   # generado por scripts/seed_catalogo.py
 scripts/
@@ -143,7 +145,7 @@ scripts/
 - **IMEI bloqueado**: además de la app, lo rechaza un trigger del servidor (`imei_bloqueados`).
 - **Anónimo (anon key)**: puede leer solo anuncios publicados, sus fotos, modelos y puntos de entrega. Todo lo demás exige sesión.
 - **Reseñas**: la vista `resenas_publicas` expone quién calificó, a quién y qué equipo.
-- **Auth**: correo y contraseña; códigos de 6 dígitos (confirmar cuenta, verificar, recuperar) una vez activado el SMTP. `reco://auth` queda para Google (preparado, apagado: el botón solo sale con Supabase y `GOOGLE_ACTIVO=true`). "¿Olvidaste tu contraseña?" solo con Supabase y `SMTP_ACTIVO=true`.
+- **Auth**: correo y contraseña con confirmación de correo; códigos de 6 dígitos (confirmar cuenta, verificar, recuperar). `reco://auth` queda para Google (preparado, apagado: el botón solo sale con Supabase y `GOOGLE_ACTIVO=true`). "¿Olvidaste tu contraseña?" solo con Supabase y `SMTP_ACTIVO=true`.
 
 ## Reglas de publicación
 
@@ -194,8 +196,8 @@ Estados del anuncio: Borrador, En revisión, Publicado, Rechazado, Reservado, Ve
 
 ## Pendientes
 
-1. **SMTP**: faltan el Gmail y la contraseña de aplicación (ver "Activar el correo"). Después, probar con correos reales registro, verificación y recuperación (se probaron en el emulador con códigos generados desde el servidor, sin envío).
-2. **Cuenta del autor en Supabase**: al 30 de noviembre no existe. Registrarse en modo Supabase y después:
+1. **Correo**: el registro con código real funcionó (30 de noviembre). Falta probar con correos reales la recuperación de contraseña y "Verificar estudiante".
+2. **Moderador en Supabase**: la cuenta del autor (correo BUAP) ya existe y está verificada, pero no es moderadora. Para serlo:
    `supabase db query --remote "update perfiles set verificado = true, universidad_id = (select id from universidades limit 1) where id = (select id from auth.users where email = '<correo>'); insert into moderadores (usuario_id) select id from auth.users where email = '<correo>' on conflict do nothing;"`
 3. **Moderación**: la aprobación no está atada al contenido revisado (se puede editar mientras está En revisión) y quien modera puede aprobar un anuncio propio sin reportes.
 4. En Supabase, la reputación del perfil propio y las reseñas de un perfil se buscan por nombre corto: dos personas con el mismo nombre se mezclarían.

@@ -41,6 +41,10 @@ content_path = "./supabase/templates/codigo.html"
 [auth.email.template.recovery]
 subject = "Cambia tu contraseña de Reco"
 content_path = "./supabase/templates/recuperar.html"
+
+# Con SMTP propio: 30 correos por hora (el valor inicial, 2, es el del correo de prueba de Supabase).
+[auth.rate_limit]
+email_sent = 30
 '''
 
 
