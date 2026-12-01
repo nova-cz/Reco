@@ -59,7 +59,7 @@ class MisVentasFragment : Fragment(R.layout.fragment_mis_ventas) {
                     b.subtitulo.text = Reputacion.visible(e.reputacion)?.let { getString(R.string.panel_vendedor_verificado_rep, it) }
                         ?: getString(R.string.panel_vendedor_nuevo)
                     b.gananciasTitulo.text = getString(R.string.panel_ganancias, e.mes)
-                    b.chipVentas.text = getString(R.string.panel_mas_ventas, e.ventasMes)
+                    b.chipVentas.text = resources.getQuantityString(R.plurals.panel_mas_ventas, e.ventasMes, e.ventasMes)
                     b.chipVentas.visibility = if (e.ventasMes > 0) View.VISIBLE else View.GONE
                     b.gananciasTotal.text = e.ganancias.comoPrecio()
                     b.disponible.text = e.disponible.comoPrecio()

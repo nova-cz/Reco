@@ -139,8 +139,8 @@ class DetallePedidoFragment : Fragment(R.layout.fragment_detalle_pedido) {
         // Vendedor
         b.avatar.configurarVendedor(p.vendedor)
         b.vendedor.text = p.vendedor.nombre
-        b.vendedorDatos.text = getString(
-            R.string.vendedor_resumen, requireContext().textoCalificacion(p.vendedor.reputacion), p.vendedor.ventas, p.vendedor.carrera
+        b.vendedorDatos.text = resources.getQuantityString(
+            R.plurals.vendedor_resumen, p.vendedor.ventas, requireContext().textoCalificacion(p.vendedor.reputacion), p.vendedor.ventas, p.vendedor.carrera
         )
 
         // Entrega

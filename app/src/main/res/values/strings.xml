@@ -152,7 +152,10 @@
     <string name="grado_etiqueta">Grado %1$s · %2$s</string>
     <string name="grado_corto">Grado %1$s</string>
     <string name="bateria_valor">Batería %1$d%%</string>
-    <string name="reputacion_ventas">%1$s · %2$d ventas</string>
+    <plurals name="reputacion_ventas">
+        <item quantity="one">%1$s · %2$d venta</item>
+        <item quantity="other">%1$s · %2$d ventas</item>
+    </plurals>
     <string name="carrera_facultad">%1$s · %2$s</string>
     <string name="categoria_marca">%1$s · %2$s</string>
 
@@ -243,7 +246,10 @@
     <string name="detalle_grado">Grado %s</string>
     <string name="vendedor_nuevo">Nuevo</string>
     <string name="panel_vendedor_nuevo">Nuevo · Vendedor verificado</string>
-    <string name="vendedor_resumen">%1$s · %2$d ventas · %3$s</string>
+    <plurals name="vendedor_resumen">
+        <item quantity="one">%1$s · %2$d venta · %3$s</item>
+        <item quantity="other">%1$s · %2$d ventas · %3$s</item>
+    </plurals>
     <string name="fecha_y_hora">Fecha y hora</string>
     <string name="codigo_entrega">Código de entrega</string>
     <string name="aviso_confirmar">Confirma solo cuando tengas el equipo y lo hayas revisado.</string>
@@ -386,7 +392,10 @@
     <string name="panel_vendedor_verificado">Vendedor verificado</string>
     <string name="panel_vendedor_verificado_rep">★ %1$.1f · Vendedor verificado</string>
     <string name="panel_ganancias">Ganancias de %s</string>
-    <string name="panel_mas_ventas">+%d ventas</string>
+    <plurals name="panel_mas_ventas">
+        <item quantity="one">+%d venta</item>
+        <item quantity="other">+%d ventas</item>
+    </plurals>
     <string name="panel_disponible">Disponible</string>
     <string name="panel_retenido">Retenido</string>
     <string name="panel_activos">Activos</string>
@@ -467,7 +476,10 @@
     <string name="perfil_publico_titulo">Perfil del vendedor</string>
     <string name="perfil_estudiante_verificado">Estudiante verificado</string>
     <string name="perfil_entrega_puntual">Entrega puntual</string>
-    <string name="perfil_n_resenas">%d reseñas</string>
+    <plurals name="perfil_n_resenas">
+        <item quantity="one">%d reseña</item>
+        <item quantity="other">%d reseñas</item>
+    </plurals>
     <string name="perfil_donde_entrega">Dónde entrega</string>
     <string name="perfil_sobre">Sobre %1$s</string>
     <string name="perfil_sobre_simulado">Estudiante de %1$s. Vendo los equipos que ya no uso; todo funciona y con caja.</string>

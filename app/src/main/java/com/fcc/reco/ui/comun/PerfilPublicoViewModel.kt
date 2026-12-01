@@ -64,7 +64,7 @@ class PerfilPublicoViewModel(aplicacion: Application, handle: SavedStateHandle) 
             puntual = InsigniaPuntual.gana(resenas),
             ventas = if (esPropio) pedidos.count { it.comprador.isNotEmpty() && it.estado == EstadoPedido.LIBERADO } else vendedor.ventas,
             puntos = puntos,
-            sobre = if (esPropio) sesion?.vendedor?.acerca.orEmpty() else getApplication<Application>().getString(R.string.perfil_sobre_simulado, vendedor.carrera),
+            sobre = if (esPropio) sesion?.vendedor?.acerca.orEmpty() else vendedor.sobre(getApplication<Application>().getString(R.string.perfil_sobre_simulado, vendedor.carrera)),
             aLaVenta = aLaVenta, favoritos = favoritos, esPropio = esPropio, tab = tabActual
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EstadoPerfilPublico(tab = tab.value))

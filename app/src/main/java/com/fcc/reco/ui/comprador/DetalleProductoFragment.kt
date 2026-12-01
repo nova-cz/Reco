@@ -122,8 +122,8 @@ class DetalleProductoFragment : Fragment(R.layout.fragment_detalle_producto) {
         // La calificación de su cuenta (no se busca por nombre: dos personas pueden llamarse igual).
         val promedio = Reputacion.visible(v.reputacion)
         b.vendedorEstrella.isVisible = promedio != null
-        b.vendedorReputacion.text = getString(
-            R.string.reputacion_ventas, promedio?.let { "%.1f".format(Locale.US, it) } ?: getString(R.string.vendedor_nuevo), v.ventas
+        b.vendedorReputacion.text = resources.getQuantityString(
+            R.plurals.reputacion_ventas, v.ventas, promedio?.let { "%.1f".format(Locale.US, it) } ?: getString(R.string.vendedor_nuevo), v.ventas
         )
 
         // Especificaciones

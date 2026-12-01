@@ -20,8 +20,13 @@ data class VendedorResumen(
     val puntos: List<String> = emptyList(),
     val horarios: List<String> = emptyList(),
     /** Foto de perfil (URL o archivo interno); null = iniciales. */
-    val foto: String? = null
+    val foto: String? = null,
+    /** "Acerca de" de su cuenta (vacío si no escribió); null en los vendedores simulados. */
+    val acerca: String? = null
 ) {
+    /** Texto de "Sobre ..." en su perfil; [plantilla] solo vale para los vendedores simulados. */
+    fun sobre(plantilla: String): String = acerca ?: plantilla
+
     val iniciales: String
         get() = nombre.split(" ").filter { it.isNotEmpty() }.take(2).joinToString("") { it.first().uppercase() }
 }
